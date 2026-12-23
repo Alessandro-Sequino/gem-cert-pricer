@@ -200,7 +200,7 @@ const Sync = (() => {
     try { for (const s of SDK) await loadScript(s); }
     catch (e) { S.state = 'sdk'; updateGate(); return; }
     // la copia offline (sw.js) non include l'SDK: lo salva chi lo usa davvero
-    navigator.serviceWorker?.ready.then(() => SDK.forEach(f => fetch(f).catch(() => { /* offline */ })));
+    navigator.serviceWorker?.ready.then(() => caches.keys()).then(ks => Promise.all(ks.filter(k => k.startsWith('gestionale-')).map(k => caches.open(k).then(c => c.addAll(SDK))))).catch(() => { /* offline: è già salvato */ });
     const main = firebase.initializeApp(cfg), second = firebase.initializeApp(cfg, 'admin');
     [db, auth, adb, aauth] = [main.firestore(), main.auth(), second.firestore(), second.auth()];
     if (cfg.emulator) {   // solo per i test in locale
