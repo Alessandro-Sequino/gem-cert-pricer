@@ -559,6 +559,7 @@ table.rt { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
 .inst-grid .panel + .panel { margin-top: 0; }
 .inst-card h3 { font-size: 1.35rem; margin-bottom: var(--s2); }
 .inst-card p { color: var(--muted); font-size: var(--text-sm); }
+.inst-cmd { margin-top: var(--s3); padding: .8rem 1rem; background: var(--ink-3); border-radius: var(--r-sm); overflow-wrap: anywhere; user-select: all; }
 .foot-link { color: var(--gold); text-decoration: none; font-weight: 600; }
 .foot-link:hover { color: var(--gold-hi); }
 .foot .locked-only { display: none; }
@@ -1523,6 +1524,8 @@ const I18N = {
     inst_eyebrow: 'App',
     inst_h1: 'Installa <em>Gem Cert Pricer</em>',
     inst_intro: 'L\'app si installa dal browser, senza store: si apre in una finestra sua, con l\'icona tra le applicazioni.',
+    inst_file: 'Stai usando la versione su <strong>file</strong>: non si può installare, perché Chrome ed Edge installano solo le app aperte da un sito.',
+    inst_file_how: 'Per aprirla in una finestra sua, crea un collegamento sul desktop (clic destro → Nuovo → Collegamento) e incolla questo percorso:',
     inst_ready: 'Il tuo browser può installare l\'app: premi il pulsante e conferma.',
     inst_already: '<strong>L\'app è già installata</strong> e la stai usando ora.',
     inst_manual: 'Il pulsante di installazione compare con <strong>Chrome</strong> o <strong>Edge</strong>. Negli altri browser segui le istruzioni qui sotto. Se l\'app è già installata, aprila dalle tue applicazioni.',
@@ -1880,6 +1883,8 @@ const I18N = {
     inst_eyebrow: 'App',
     inst_h1: 'Install <em>Gem Cert Pricer</em>',
     inst_intro: 'The app installs from the browser, no store needed: it opens in its own window, with an icon among your applications.',
+    inst_file: 'You are using the <strong>file</strong> version: it can\'t be installed, because Chrome and Edge only install apps opened from a website.',
+    inst_file_how: 'To open it in its own window, create a desktop shortcut (right click → New → Shortcut) and paste this path:',
     inst_ready: 'Your browser can install the app: press the button and confirm.',
     inst_already: '<strong>The app is already installed</strong> and you are using it now.',
     inst_manual: 'The install button appears in <strong>Chrome</strong> or <strong>Edge</strong>. In other browsers follow the steps below. If the app is already installed, open it from your applications.',
@@ -3777,6 +3782,11 @@ function updateInstallUI() {
 function renderInstall() {
   const box = $('#install-root');
   let main;
+  if (location.protocol === 'file:') {   // un file aperto dal PC non si può installare: si crea un collegamento
+    box.innerHTML = `<div class="notice"><p>${t('inst_file')}</p></div>
+      <div class="panel" style="margin-top:var(--s4)"><p>${t('inst_file_how')}</p><p class="inst-cmd"><code>${esc(`chrome.exe --app="${location.href.split('#')[0]}"`)}</code></p></div>`;
+    return;
+  }
   if (isStandalone()) main = `<div class="notice client-notice"><p>${t('inst_already')}</p></div>`;
   else if (installPrompt) main = `<div class="panel install-cta"><p>${t('inst_ready')}</p><button type="button" class="btn btn-gold btn-lg" data-install-now>${t('install_btn')}</button></div>`;
   else main = `<div class="notice"><p>${t('inst_manual')}</p></div>`;
