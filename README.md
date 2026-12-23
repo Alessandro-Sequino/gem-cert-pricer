@@ -33,6 +33,9 @@ I dati vivono in uno di questi due modi:
 | **Inventario** | Materiali per funzione o priorità d'ordine, scorte esatte, stimate o a livello, data dell'ultimo controllo, lista ordini |
 | **Cash** | Controlli periodici: cash reale, cash che dovrebbe esserci, differenza; righe incollabili da Excel |
 | **Take-in** | Entrate della propria sede, filtrate dall'Excel «Take-In Details»: Reception, Re-Entry, Altro e Da valutare |
+| **Pagamenti** | Fattura, importo, bonifico o cash e incassato di ogni entrata; estrazione per l'Excel condiviso |
+| **Statistiche** | Riepilogo per mese, trimestre, anno o date a scelta (solo amministratore) |
+| **Note prezzi** | Accordi e prezzi personalizzati per cliente |
 | **Registro** | Chi ha fatto cosa e quando (solo amministratore) |
 | **Utenti e dati** | Utenti dell'app, password dell'amministratore, copia di sicurezza |
 | **Stima certificato** | Pietra sciolta (diamante, gemma di colore, semiprezioso) · Montato (gemma di colore, semiprezioso o lab-grown) · Tennis, con confronto T1/T2/T3 e fasce evidenziate |
@@ -64,6 +67,14 @@ L'Excel «Take-In Details» contiene anche le entrate dell'altra sede. Il file s
 Ogni entrata tenuta ha tre stati da toccare: **In ufficio / Fuori**, **Out a sistema** (registrato) e **Fattura** (stampata). Si filtrano le entrate ancora in ufficio, gli out da registrare, le fatture da stampare, e si possono aggiornare tutte insieme quelle mostrate.
 
 Le scelte sui nomi spettano all'amministratore e l'app le ricorda. Tutti possono caricare un file: con uno più recente l'app aggiunge le entrate nuove e aggiorna le altre, riconoscendole dal *Doc #* e conservando gli stati. Un documento già presente si conta una volta sola, tranne quando torna come *Re-Entry*: in quel caso è un'entrata a sé.
+
+### Pagamenti, estrazione e statistiche
+
+- **Pagamenti** parte dalle entrate tenute nel Take-in e aggiunge numero di fattura, importo, metodo (bonifico o cash) e incassato. Le fatture non incassate da oltre 30 giorni sono evidenziate.
+- **Estrai per Excel** produce le colonne `DATE, DOC, CUST, TYPE, QTY, inv, amnt, paid, rcvd`, da copiare o scaricare in `.xlsx`. Dopo *Segna come riportate* propone solo le righe nuove o modificate.
+- **Compila da un Excel** fa il contrario: riempie i pagamenti da un file già esistente, abbinando le righe per numero di documento.
+- **Statistiche** si basa sulla data di entrata e segnala quante entrate non hanno ancora un importo.
+- Le **note prezzi** compaiono anche nei Pagamenti, accanto al cliente. Le modifica l'amministratore, come l'estrazione.
 
 ### Preventivo con più pezzi
 
@@ -325,6 +336,7 @@ gem-cert-pricer/
 ├── index.html              # Pagine, stile di base, stima, tariffe, clienti e preventivi
 ├── gestionale.js / .css    # Utenti, inventario, cash, registro
 ├── takein.js              # Entrate dall'Excel «Take-In Details»
+├── pagamenti.js           # Pagamenti, estrazione Excel, note prezzi, statistiche
 ├── sync.js                 # Sincronizzazione con Firebase
 ├── firebase-config.js      # Progetto Firebase da collegare (null = solo locale)
 ├── firestore.rules         # Regole di accesso ai dati online
