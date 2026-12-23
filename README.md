@@ -61,7 +61,9 @@ L'Excel «Take-In Details» contiene anche le entrate dell'altra sede. Il file s
 - **Da valutare**: finiscono in una scheda a parte, dove l'amministratore le tiene o le scarta una per una.
 - **Scarta**: le righe non vengono salvate né inviate online.
 
-Le scelte sui nomi spettano all'amministratore e l'app le ricorda. Tutti possono caricare un file: con uno più recente l'app aggiunge le entrate nuove e aggiorna le altre, riconoscendole dal *Doc #*.
+Ogni entrata tenuta ha tre stati da toccare: **In ufficio / Fuori**, **Out a sistema** (registrato) e **Fattura** (stampata). Si filtrano le entrate ancora in ufficio, gli out da registrare, le fatture da stampare, e si possono aggiornare tutte insieme quelle mostrate.
+
+Le scelte sui nomi spettano all'amministratore e l'app le ricorda. Tutti possono caricare un file: con uno più recente l'app aggiunge le entrate nuove e aggiorna le altre, riconoscendole dal *Doc #* e conservando gli stati. Un documento già presente si conta una volta sola, tranne quando torna come *Re-Entry*: in quel caso è un'entrata a sé.
 
 ### Preventivo con più pezzi
 

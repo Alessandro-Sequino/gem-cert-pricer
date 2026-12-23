@@ -6,7 +6,8 @@
    le righe di chi non interessa si scartano subito e non vengono mai salvate.
    Ogni nome in «Received By» è: own (nostro), review (da valutare) o skip.
    Un'entrata si riconosce dal «Doc #»: ricaricare un file più recente aggiunge
-   le nuove e aggiorna le altre, senza perdere le scelte già fatte.
+   le nuove e aggiorna le altre, senza perdere le scelte e gli stati già messi.
+   Un Re-Entry con lo stesso numero di una Reception è un'entrata a sé.
    ═══════════════════════════════════════════════════════════════════════════ */
 const STORE_TAKEIN = 'gcp3_takein';
 const TI_TABS = ['reception', 'reentry', 'other', 'review'];
@@ -30,6 +31,10 @@ Object.assign(I18N.it, {
   ti_none: 'Nessuna entrata con questi filtri.', ti_more: 'Mostra altre {n}',
   ti_st_todo: 'Da decidere', ti_st_keep: 'Tenute', ti_st_drop: 'Scartate', ti_state: 'Stato', ti_keep: 'Tieni', ti_drop: 'Scarta', ti_undo: 'Ripensaci', ti_kept: 'tenuta', ti_drop_all: 'Scarta tutte le {n} mostrate', ti_drop_conf: 'Scartare tutte le {n} entrate mostrate con questi filtri? Restano recuperabili in «Scartate».',
   ti_review_p: 'Entrate di {who}. Quelle che tieni compaiono insieme alle nostre in Reception, Re-Entry o Altro.', ti_review_ro: 'Solo l\'amministratore può decidere quali tenere.', ti_names_ro: 'Solo l\'amministratore può cambiare queste scelte.', ti_review_none: 'Non hai indicato nessun nome da valutare: lo scegli quando carichi un file.',
+  ti_in: 'In ufficio', ti_out: 'Fuori', ti_reg: 'Out a sistema', ti_inv: 'Fattura', ti_reg_on: 'Out registrato', ti_inv_on: 'Fattura stampata', ti_b_all: 'Tutto concluso',
+  ti_fl_all: 'Tutti gli stati', ti_fl_in: 'In ufficio', ti_fl_noreg: 'Fuori, out da registrare', ti_fl_noinv: 'Fattura da stampare', ti_fl_done: 'Concluse',
+  ti_bulk: 'Aggiorna insieme le {n} mostrate', ti_bulk_conf: 'Segnare «{w}» su {n} entrate? Vale per tutte quelle che rispettano i filtri attivi.', ti_undo_p: 'Hai aggiornato {n} entrate insieme.', ti_undo_b: 'Annulla modifica',
+  ti_dup: '{n} doppioni nel file, contati una volta sola.', act_ti_flag: 'ha aggiornato lo stato di', act_ti_unbulk: 'ha annullato l\'aggiornamento di',
   ti_last: 'Ultimo file caricato {when} da {who} · entrate fino al {d}',
   act_ti_import: 'ha caricato', act_ti_keep: 'ha tenuto', act_ti_drop: 'ha scartato', act_ti_undo: 'ha rimesso da valutare', ti_n_rows: '{n} entrate',
 });
@@ -49,6 +54,10 @@ Object.assign(I18N.en, {
   ti_none: 'No receptions match these filters.', ti_more: 'Show {n} more',
   ti_st_todo: 'To decide', ti_st_keep: 'Kept', ti_st_drop: 'Discarded', ti_state: 'Status', ti_keep: 'Keep', ti_drop: 'Discard', ti_undo: 'Undo', ti_kept: 'kept', ti_drop_all: 'Discard all {n} shown', ti_drop_conf: 'Discard all {n} receptions shown with these filters? You can recover them under “Discarded”.',
   ti_review_p: 'Receptions by {who}. The ones you keep appear with ours in Reception, Re-Entry or Other.', ti_review_ro: 'Only the administrator can decide which ones to keep.', ti_names_ro: 'Only the administrator can change these choices.', ti_review_none: 'No name is set to be reviewed: choose it when you load a file.',
+  ti_in: 'In the office', ti_out: 'Out', ti_reg: 'Out in system', ti_inv: 'Invoice', ti_reg_on: 'Out registered', ti_inv_on: 'Invoice printed', ti_b_all: 'All completed',
+  ti_fl_all: 'All statuses', ti_fl_in: 'In the office', ti_fl_noreg: 'Out, to be registered', ti_fl_noinv: 'Invoice to print', ti_fl_done: 'Completed',
+  ti_bulk: 'Update all {n} shown together', ti_bulk_conf: 'Mark “{w}” on {n} receptions? This applies to all those matching the active filters.', ti_undo_p: 'You updated {n} receptions together.', ti_undo_b: 'Undo change',
+  ti_dup: '{n} duplicates in the file, counted once.', act_ti_flag: 'updated the status of', act_ti_unbulk: 'undid the update of',
   ti_last: 'Last file loaded {when} by {who} · receptions up to {d}',
   act_ti_import: 'loaded', act_ti_keep: 'kept', act_ti_drop: 'discarded', act_ti_undo: 'put back for review', ti_n_rows: '{n} receptions',
 });
@@ -115,6 +124,10 @@ function tiDate(s) {
 }
 function hash36(s) { let a = 5381, b = 52711; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); a = (a * 33 ^ c) >>> 0; b = (b * 31 + c) >>> 0; } return a.toString(36) + b.toString(36); }
 
+const tiKind = e => (/^reception$/i.test(e.kind) ? 'reception' : /^re-?entry$/i.test(e.kind) ? 'reentry' : 'other');
+// Le «non certification» hanno tutte Doc # 0: si riconoscono dal contenuto
+const tiKey = e => (e.doc ? `d${e.doc}${tiKind(e) === 'reentry' ? 'r' : ''}` : 'z' + hash36([e.ts, e.who, e.cust, e.kind, e.prog].join('|')));
+
 async function readTakein(file) {
   const zip = await unzip(await file.arrayBuffer());
   const shared = [...(await zip.text('xl/sharedStrings.xml')).matchAll(/<(?:\w+:)?si>([\s\S]*?)<\/(?:\w+:)?si>/g)].map(m => texts(m[1]));
@@ -127,24 +140,24 @@ async function readTakein(file) {
       if (TI_MUST.every(k => found[k])) { cols = found; at = i; }
     }
     if (!cols) continue;
-    const out = [], used = new Map(); let bad = 0;
+    const out = new Map(), dup = []; let bad = 0;
     for (const r of rows.slice(at + 1)) {
       const g = k => r[cols[k]] ?? '', who = clean(g('who'), 40).toLowerCase();
       if (!who || !/^\d+$/.test(String(g('doc')).trim())) continue;   // totali e righe vuote
       const ts = tiDate(g('ts')); if (!ts) { bad++; continue; }
-      const e = { doc: Number(g('doc')), ts, who, kind: clean(g('kind'), 60), prog: clean(g('prog'), 60), item: clean(g('item'), 40), cust: clean(g('cust'), 120), memo: clean(g('memo'), 60), rep: tiNum(g('rep')), st: tiNum(g('st')), pk: tiNum(g('pk')), wt: tiNum(g('wt')), com: clean(g('com'), 200), dec: '' };
-      // le «non certification» hanno tutte Doc # 0: si riconoscono dal contenuto
-      let key = e.doc ? 'd' + e.doc : 'z' + hash36([ts, who, e.cust, e.kind, e.prog].join('|'));
-      const n = used.get(key) || 0; used.set(key, n + 1); if (n) key += '_' + n;
-      out.push({ k: key, ...e });
+      const e = { doc: Number(g('doc')), ts, who, kind: clean(g('kind'), 60), prog: clean(g('prog'), 60), item: clean(g('item'), 40), cust: clean(g('cust'), 120), memo: clean(g('memo'), 60), rep: tiNum(g('rep')), st: tiNum(g('st')), pk: tiNum(g('pk')), wt: tiNum(g('wt')), com: clean(g('com'), 200), ...tiMine() };
+      const k = tiKey(e);
+      if (out.has(k)) dup.push(who);   // stesso documento due volte: se ne tiene uno
+      out.set(k, { k, ...e });
     }
-    if (out.length) return { file: file.name, rows: out, bad };
+    if (out.size) return { file: file.name, rows: [...out.values()], dup, bad };
   }
   throw new Error(t('ti_bad'));
 }
 
 /* ─── Archivio: un documento per mese, così online costa poche letture ─── */
-const TI_FIELDS = ['doc', 'ts', 'who', 'kind', 'prog', 'item', 'cust', 'memo', 'rep', 'st', 'pk', 'wt', 'com', 'dec'];
+const TI_FIELDS = ['doc', 'ts', 'who', 'kind', 'prog', 'item', 'cust', 'memo', 'rep', 'st', 'pk', 'wt', 'com', 'dec', 'out', 'reg', 'inv'];
+const tiMine = e => ({ dec: e?.dec || '', out: e?.out || '', reg: e?.reg || '', inv: e?.inv || '' });   // ciò che si decide nell'app
 const TI_NUMS = ['doc', 'rep', 'st', 'pk', 'wt'];
 const tiPack = e => TI_FIELDS.map(f => e[f]);
 function tiUnpack(k, a) {
@@ -152,6 +165,8 @@ function tiUnpack(k, a) {
   const e = { k };
   TI_FIELDS.forEach((f, i) => { e[f] = TI_NUMS.includes(f) ? Number(a[i]) || 0 : String(a[i] ?? ''); });
   if (!['', 'k', 'x'].includes(e.dec)) e.dec = '';
+  for (const f of ['out', 'reg', 'inv']) e[f] = e[f] ? '1' : '';
+  if (e.doc) e.k = tiKey(e);
   return e;
 }
 const tiMonth = e => e.ts.slice(0, 7);
@@ -163,10 +178,10 @@ function takeinDocs() {
 // merge: al primo collegamento le entrate presenti solo qui si aggiungono a quelle online
 function applyTakein(month, data, merge = false) {
   if (!merge) for (const e of [...TAKEIN.values()]) if (tiMonth(e) === month) TAKEIN.delete(e.k);
-  for (const [k, a] of Object.entries(data || {})) { const e = tiUnpack(k, a); if (e) TAKEIN.set(k, e); }
+  for (const [k, a] of Object.entries(data || {})) { const e = tiUnpack(k, a); if (e) TAKEIN.set(e.k, e); }
 }
 const takeinExport = () => Object.fromEntries([...TAKEIN.values()].map(e => [e.k, tiPack(e)]));
-function takeinImport(d) { TAKEIN = new Map(); for (const [k, a] of Object.entries(d || {})) { const e = tiUnpack(k, a); if (e) TAKEIN.set(k, e); } storeTakein(); }
+function takeinImport(d) { TAKEIN = new Map(); for (const [k, a] of Object.entries(d || {})) { const e = tiUnpack(k, a); if (e) TAKEIN.set(e.k, e); } storeTakein(); }
 function loadTakein() { try { takeinImport(JSON.parse(localStorage.getItem(STORE_TAKEIN) || '{}')); } catch (e) { TAKEIN = new Map(); } }
 function storeTakein() {
   try { localStorage.setItem(STORE_TAKEIN, JSON.stringify(takeinExport())); return true; }
@@ -176,12 +191,11 @@ function saveTakein() { storeTakein(); saveOffice(); }
 
 /* ─── Chi è nostro ─────────────────────────────────────────────────────── */
 const tiClass = who => OFFICE.tiNames[who] || (OFFICE.users.some(u => u.name.trim().toLowerCase() === who) ? 'own' : 'skip');
-const tiKind = e => (/^reception$/i.test(e.kind) ? 'reception' : /^re-?entry$/i.test(e.kind) ? 'reentry' : 'other');
 const isOurs = e => { const c = tiClass(e.who); return c === 'own' || (c === 'review' && e.dec === 'k'); };
 const cap = s => s.replace(/(^|\s)\S/g, c => c.toUpperCase());
 
 /* ─── Pagina ───────────────────────────────────────────────────────────── */
-const ti = { tab: 'reception', q: '', who: '', month: '', kind: '', prog: '', state: 'todo', max: TI_PAGE, load: null };
+const ti = { tab: 'reception', q: '', who: '', month: '', kind: '', prog: '', state: 'todo', flag: '', max: TI_PAGE, load: null, undo: null };
 const ctFmt = v => v.toLocaleString(locale(), { minimumFractionDigits: 2, maximumFractionDigits: 3, useGrouping: 'always' });
 const intFmt = v => v.toLocaleString(locale(), { useGrouping: 'always' });
 const tiWhen = e => new Date(e.ts).toLocaleDateString(locale(), { day: '2-digit', month: '2-digit', year: 'numeric' });
@@ -193,13 +207,14 @@ function tiFiltered(skip = '') {
   return [...TAKEIN.values()].filter(e => tiInTab(ti.tab, e) && (ti.tab !== 'review' || skip === 'state' || tiState(e) === ti.state)
     && (!ti.who || skip === 'who' || e.who === ti.who) && (!ti.month || skip === 'month' || tiMonth(e) === ti.month)
     && (!ti.kind || skip === 'kind' || e.kind === ti.kind) && (!ti.prog || skip === 'prog' || e.prog === ti.prog)
+    && (!ti.flag || ti.tab === 'review' || tiFlagOk[ti.flag](e))
     && (!q || `${e.doc} ${e.cust} ${e.memo} ${e.com}`.toLowerCase().includes(q)))
     .sort((a, b) => (a.ts < b.ts ? 1 : a.ts > b.ts ? -1 : b.doc - a.doc));
 }
 
 function renderTakein(parts = []) {
   const box = $('#takein-root');
-  if (TI_TABS.includes(parts[0]) && parts[0] !== ti.tab) Object.assign(ti, { tab: parts[0], who: '', kind: '', prog: '', state: 'todo', max: TI_PAGE });
+  if (TI_TABS.includes(parts[0]) && parts[0] !== ti.tab) Object.assign(ti, { tab: parts[0], who: '', kind: '', prog: '', state: 'todo', flag: '', max: TI_PAGE, undo: null });
   if (ti.load) { box.innerHTML = tiPreviewHTML(); tiPreviewSum(); return; }
   const loadBtn = `<button type="button" class="btn btn-gold" data-ta="pick">${t('ti_load')}</button>`;
   if (!TAKEIN.size) { box.innerHTML = `<div class="panel empty-state"><h2>${t('ti_empty_h')}</h2><p>${t('ti_empty')}</p><div class="empty-act">${loadBtn}</div></div>`; return; }
@@ -223,26 +238,64 @@ function tiBodyHTML() {
   return `${review ? `<p class="hint">${esc(t('ti_review_p', { who: reviewers.map(cap).join(', ') }))}${isAdmin() ? '' : ' ' + t('ti_review_ro')}</p>
       <div class="seg ti-state" role="group" aria-label="${esc(t('ti_state'))}">${['todo', 'keep', 'drop'].map(s => `<button type="button" data-ts="${s}" aria-pressed="${ti.state === s}">${t('ti_st_' + s)} · ${tiFiltered('state').filter(e => tiState(e) === s).length}</button>`).join('')}</div>` : ''}
     <div class="inv-filters"><input type="search" class="text-in" id="ti-q" value="${esc(ti.q)}" placeholder="${esc(t('ti_search'))}" aria-label="${esc(t('ti_search'))}" autocomplete="off">
-      ${sel('month', 'ti_all_months', mName)}${review && reviewers.length < 2 ? '' : sel('who', 'ti_all_who', cap)}${review || ti.tab === 'other' ? sel('kind', 'ti_all_kind') : ''}${sel('prog', 'ti_all_prog')}</div>
+      ${sel('month', 'ti_all_months', mName)}${review && reviewers.length < 2 ? '' : sel('who', 'ti_all_who', cap)}${review || ti.tab === 'other' ? sel('kind', 'ti_all_kind') : ''}${sel('prog', 'ti_all_prog')}${review ? '' : `<select class="text-in" data-tf="flag" aria-label="${esc(t('ti_state'))}">${opts([['', t('ti_fl_all')], ...Object.keys(tiFlagOk).map(k => [k, t('ti_fl_' + k)])], ti.flag)}</select>`}</div>
     <div id="ti-list">${tiListHTML()}</div>`;
 }
 
+// Stato di un'entrata: dove si trova e cosa resta da fare
+const tiFlagOk = { in: e => !e.out, noreg: e => e.out && !e.reg, noinv: e => !e.inv, done: e => e.out && e.reg && e.inv };
+const tiFlagText = e => [t(e.out ? 'ti_out' : 'ti_in'), e.reg && t('ti_reg_on'), e.inv && t('ti_inv_on')].filter(Boolean).join(' · ');
+function tiFlagsHTML(e) {
+  const chip = (f, label, cls) => `<button type="button" class="ti-chip ${cls}" data-fl="${f}" aria-pressed="${!!e[f]}">${label}</button>`;
+  return `<div class="ti-flags">${chip('out', t(e.out ? 'ti_out' : 'ti_in'), e.out ? 'is-out' : 'is-in')}${chip('reg', `${e.reg ? '✓' : '○'} ${t('ti_reg')}`, e.reg ? 'is-ok' : e.out ? 'is-late' : '')}${chip('inv', `${e.inv ? '✓' : '○'} ${t('ti_inv')}`, e.inv ? 'is-ok' : '')}</div>`;
+}
+function tiRow(e) {
+  const review = ti.tab === 'review', cell = (k, v, cls = '') => `<td class="${cls}" data-l="${esc(t(k))}">${v}</td>`;
+  const who = `<small>${esc(cap(e.who))}${!review && tiClass(e.who) === 'review' ? ` <span class="custom-chip">${t('ti_kept')}</span>` : ''}</small>`;
+  const act = !review ? tiFlagsHTML(e) : !isAdmin() ? '' : `<div class="ti-act">${e.dec ? `<button type="button" class="btn btn-sm" data-ta="undo">${t('ti_undo')}</button>` : `<button type="button" class="btn btn-sm btn-gold" data-ta="keep">${t('ti_keep')}</button><button type="button" class="btn btn-sm" data-ta="drop">${t('ti_drop')}</button>`}</div>`;
+  return `<tr data-k="${esc(e.k)}"${!review && tiFlagOk.done(e) ? ' class="is-done"' : ''}><th scope="row">${e.doc || `<small>${t('ti_no_doc')}</small>`}</th>
+    ${cell('ti_date', esc(tiWhen(e)) + who)}
+    <td class="ti-c"><b>${esc(e.cust || '—')}</b>${[review || ti.tab === 'other' ? `<span class="cat-chip">${esc(e.kind)}</span>` : '', e.memo && esc(`${t('ti_memo')} ${e.memo}`), e.com && esc(e.com)].filter(Boolean).map(x => `<small>${x}</small>`).join('')}</td>
+    <td class="ti-p">${esc(e.prog)}<small>${esc(e.item)}</small></td>
+    ${cell('ti_rep', intFmt(e.rep), 'r')}${cell('ti_st', intFmt(e.st) + (e.pk ? `<small>${esc(t('ti_pk'))} ${intFmt(e.pk)}</small>` : ''), 'r')}${cell('ti_wt', e.wt ? ctFmt(e.wt) : '—', 'r')}
+    <td class="ti-w">${act}</td></tr>`;
+}
 function tiListHTML() {
   const list = tiFiltered(), sum = k => list.reduce((s, e) => s + e[k], 0), review = ti.tab === 'review';
-  if (!list.length) return `<p class="clients-empty">${t('ti_none')}</p>`;
-  const cell = (k, v, cls = '') => `<td class="${cls}" data-l="${esc(t(k))}">${v}</td>`;
+  if (!list.length) return `${tiUndoHTML()}<p class="clients-empty">${t('ti_none')}</p>`;
   const tile = (k, v) => `<div class="tile sm"><span class="tile-l">${t(k)}</span><b class="num">${v}</b></div>`;
-  const rest = list.length - ti.max;
-  return `<div class="tiles four">${tile('ti_n', intFmt(list.length))}${tile('ti_rep', intFmt(sum('rep')))}${tile('ti_st', intFmt(sum('st')))}${tile('ti_wt', ctFmt(sum('wt')))}</div>
-    ${review && isAdmin() && ti.state === 'todo' ? `<div class="form-act"><button type="button" class="btn btn-sm" data-ta="dropall">${t('ti_drop_all', { n: list.length })}</button></div>` : ''}
-    <div class="ti-wrap"><table class="ti"><thead><tr>${['ti_doc', 'ti_date', 'ti_cust', 'ti_prog', 'ti_rep', 'ti_st', 'ti_wt', 'ti_who'].map((k, i) => `<th scope="col"${i > 3 && i < 7 ? ' class="r"' : ''}>${t(k)}</th>`).join('')}</tr></thead><tbody>
-    ${list.slice(0, ti.max).map(e => `<tr data-k="${esc(e.k)}"><th scope="row">${e.doc || `<small>${t('ti_no_doc')}</small>`}</th>
-      ${cell('ti_date', esc(tiWhen(e)))}
-      <td class="ti-c"><b>${esc(e.cust || '—')}</b>${[review || ti.tab === 'other' ? `<span class="cat-chip">${esc(e.kind)}</span>` : '', e.memo && esc(`${t('ti_memo')} ${e.memo}`), e.com && esc(e.com)].filter(Boolean).map(x => `<small>${x}</small>`).join('')}</td>
-      <td class="ti-p">${esc(e.prog)}<small>${esc(e.item)}</small></td>
-      ${cell('ti_rep', intFmt(e.rep), 'r')}${cell('ti_st', intFmt(e.st) + (e.pk ? `<small>${esc(t('ti_pk'))} ${intFmt(e.pk)}</small>` : ''), 'r')}${cell('ti_wt', e.wt ? ctFmt(e.wt) : '—', 'r')}
-      <td class="ti-w" data-l="${esc(t('ti_who'))}"><span>${esc(cap(e.who))}${!review && tiClass(e.who) === 'review' ? ` <span class="custom-chip">${t('ti_kept')}</span>` : ''}</span>${review && isAdmin() ? `<span class="ti-act">${e.dec ? `<button type="button" class="btn btn-sm" data-ta="undo">${t('ti_undo')}</button>` : `<button type="button" class="btn btn-sm btn-gold" data-ta="keep">${t('ti_keep')}</button><button type="button" class="btn btn-sm" data-ta="drop">${t('ti_drop')}</button>`}</span>` : ''}</td></tr>`).join('')}
+  const rest = list.length - ti.max, n = list.length;
+  const bulk = review ? (isAdmin() && ti.state === 'todo' ? `<div class="form-act"><button type="button" class="btn btn-sm" data-ta="dropall">${t('ti_drop_all', { n })}</button></div>` : '')
+    : `<details class="ti-bulk"><summary>${t('ti_bulk', { n: intFmt(n) })}</summary><div class="tool-row">${[['out', 'ti_out'], ['reg', 'ti_reg_on'], ['inv', 'ti_inv_on'], ['all', 'ti_b_all']].map(([f, k]) => `<button type="button" class="btn btn-sm" data-bulk="${f}">${t(k)}</button>`).join('')}</div></details>`;
+  return `<div class="tiles four">${tile('ti_n', intFmt(n))}${tile('ti_rep', intFmt(sum('rep')))}${tile('ti_st', intFmt(sum('st')))}${tile('ti_wt', ctFmt(sum('wt')))}</div>
+    ${bulk}${tiUndoHTML()}
+    <div class="ti-wrap"><table class="ti"><thead><tr>${['ti_doc', 'ti_date', 'ti_cust', 'ti_prog', 'ti_rep', 'ti_st', 'ti_wt', 'ti_state'].map((k, i) => `<th scope="col"${i > 3 && i < 7 ? ' class="r"' : ''}>${t(k)}</th>`).join('')}</tr></thead><tbody>
+    ${list.slice(0, ti.max).map(tiRow).join('')}
     </tbody></table></div>${rest > 0 ? `<div class="empty-act"><button type="button" class="btn" data-ta="more">${t('ti_more', { n: Math.min(rest, TI_PAGE) })}</button></div>` : ''}`;
+}
+const tiUndoHTML = () => (ti.undo ? `<div class="notice ti-undo"><p>${esc(t('ti_undo_p', { n: intFmt(ti.undo.size) }))}</p><button type="button" class="btn btn-sm" data-ta="unbulk">${t('ti_undo_b')}</button></div>` : '');
+
+function toggleFlag(e, f) {
+  const from = tiFlagText(e);
+  e[f] = e[f] ? '' : '1'; ti.undo = null; saveTakein();
+  logLater('ti:' + e.k, 'takein', 'ti_flag', () => tiLabel(e), from, () => tiFlagText(e));
+  // si aggiorna solo la riga: con un filtro attivo non sparisce sotto le dita
+  const row = $$('table.ti tr[data-k]').find(r => r.dataset.k === e.k);
+  row.outerHTML = tiRow(e);
+  $$('table.ti tr[data-k]').find(r => r.dataset.k === e.k).querySelector(`[data-fl="${f}"]`).focus({ preventScroll: true });
+}
+function bulkFlag(f) {
+  const fs = f === 'all' ? ['out', 'reg', 'inv'] : [f], l = tiFiltered().filter(e => fs.some(x => !e[x]));
+  const what = t({ out: 'ti_out', reg: 'ti_reg_on', inv: 'ti_inv_on', all: 'ti_b_all' }[f]);
+  if (!l.length || !confirm(t('ti_bulk_conf', { n: intFmt(l.length), w: what }))) return;
+  ti.undo = new Map(l.map(e => [e.k, [e.out, e.reg, e.inv]]));
+  l.forEach(e => fs.forEach(x => { e[x] = '1'; }));
+  saveTakein(); logAct('takein', 'ti_flag', { what: t('ti_n_rows', { n: l.length }), to: what }); renderTakein();
+}
+function undoBulk() {
+  const u = ti.undo; ti.undo = null;
+  for (const [k, [out, reg, inv]] of u) { const e = TAKEIN.get(k); if (e) Object.assign(e, { out, reg, inv }); }
+  saveTakein(); logAct('takein', 'ti_unbulk', { what: t('ti_n_rows', { n: u.size }) }); renderTakein();
 }
 
 /* ─── Caricamento con anteprima ────────────────────────────────────────── */
@@ -261,11 +314,13 @@ function tiPlan() {
     const c = L.names[r.who]; out[c]++;
     if (c === 'skip') continue;
     seen.add(r.k);
-    const old = TAKEIN.get(r.k), rec = { ...r, dec: old?.dec || '' };
+    const old = TAKEIN.get(r.k), rec = { ...r, ...tiMine(old) };
     if (!old) out.add.push(rec); else if (JSON.stringify(tiPack(old)) !== JSON.stringify(tiPack(rec))) out.upd.push(rec); else out.same++;
   }
-  for (const e of TAKEIN.values()) if (!seen.has(e.k) && e.ts >= a && e.ts <= b && (L.names[e.who] ?? tiClass(e.who)) !== 'skip') out.gone.push(e);
-  return { ...out, from: a.slice(0, 10), to: b.slice(0, 10) };
+  const back = new Set(L.rows.filter(r => r.doc && tiKind(r) === 'reentry').map(r => r.doc));   // tornate come Re-Entry: la prima entrata resta
+  for (const e of TAKEIN.values()) if (!seen.has(e.k) && !back.has(e.doc) && e.ts >= a && e.ts <= b && (L.names[e.who] ?? tiClass(e.who)) !== 'skip') out.gone.push(e);
+  out.skip += L.dup.filter(w => L.names[w] === 'skip').length;
+  return { ...out, dup: L.dup.filter(w => L.names[w] !== 'skip').length, from: a.slice(0, 10), to: b.slice(0, 10) };
 }
 function tiPreviewHTML() {
   const L = ti.load, n = {}; L.rows.forEach(r => { n[r.who] = (n[r.who] || 0) + 1; });
@@ -273,7 +328,7 @@ function tiPreviewHTML() {
   const names = Object.keys(n).sort((a, b) => rank[tiClass(a)] - rank[tiClass(b)] || n[b] - n[a]);
   const p = tiPlan();
   return `<form class="panel form" data-f="takein" data-keep><h2 class="form-h">${t('ti_prev_h')}</h2>
-    <p class="hint">${esc(L.file)} · ${esc(t('ti_prev_p', { n: intFmt(L.rows.length), a: fmtDay(p.from), b: fmtDay(p.to) }))}${L.bad ? ' ' + esc(t('ti_bad_rows', { n: L.bad })) : ''}</p>
+    <p class="hint">${esc(L.file)} · ${esc(t('ti_prev_p', { n: intFmt(L.rows.length + L.dup.length), a: fmtDay(p.from), b: fmtDay(p.to) }))}${L.bad ? ' ' + esc(t('ti_bad_rows', { n: L.bad })) : ''}</p>
     <div class="fld"><span class="fld-l">${t('ti_names')}</span><small>${t(isAdmin() ? 'ti_names_p' : 'ti_names_ro')}</small></div>
     <div class="ti-names">${names.map(x => `<div class="ti-name" data-n="${esc(x)}"><span><b>${esc(cap(x))}</b> <small>${intFmt(n[x])}${!first && !OFFICE.tiNames[x] ? ` · <em>${t('ti_new_name')}</em>` : ''}</small></span><select class="text-in" aria-label="${esc(cap(x))}"${isAdmin() ? '' : ' disabled'}>${opts([['own', t('ti_own')], ['review', t('ti_rev')], ['skip', t('ti_skip')]], L.names[x])}</select></div>`).join('')}</div>
     <div id="ti-sum"></div></form>`;
@@ -281,7 +336,7 @@ function tiPreviewHTML() {
 function tiPreviewSum() {
   const p = tiPlan(), n = p.add.length + p.upd.length;
   $('#ti-sum').innerHTML = `<p class="ti-total">${t('ti_sum', { own: intFmt(p.own), rev: intFmt(p.review), skip: intFmt(p.skip) })}</p>
-    <p class="hint">${t('ti_diff', { a: intFmt(p.add.length), u: intFmt(p.upd.length), s: intFmt(p.same) })}</p>
+    <p class="hint">${t('ti_diff', { a: intFmt(p.add.length), u: intFmt(p.upd.length), s: intFmt(p.same) })}${p.dup ? ' ' + t('ti_dup', { n: p.dup }) : ''}</p>
     ${p.gone.length && isAdmin() ? `<label class="check"><input type="checkbox" id="ti-gone"${ti.load.gone ? ' checked' : ''}><span>${t('ti_gone', { n: p.gone.length })}<small class="blk">${t('ti_gone_p')}</small></span></label>` : ''}
     <div class="form-act"><button class="btn btn-gold">${n ? t('ti_go', { n: intFmt(n) }) : t('ti_go0')}</button><button type="button" class="btn" data-ta="cancel">${t('cancel')}</button></div>`;
 }
@@ -312,11 +367,14 @@ function bindTakein() {
   file.addEventListener('change', () => { const f = file.files[0]; file.value = ''; if (f) openTakein(f); });
   box.addEventListener('click', e => {
     const s = e.target.closest('[data-ts]'); if (s) { ti.state = s.dataset.ts; ti.max = TI_PAGE; $('#ti-body').innerHTML = tiBodyHTML(); return; }
+    const fl = e.target.closest('[data-fl]'); if (fl) { toggleFlag(TAKEIN.get(fl.closest('tr').dataset.k), fl.dataset.fl); return; }
+    const bk = e.target.closest('[data-bulk]'); if (bk) { bulkFlag(bk.dataset.bulk); return; }
     const a = e.target.closest('[data-ta]'); if (!a) return;
     const rec = TAKEIN.get(a.closest('tr')?.dataset.k);
     switch (a.dataset.ta) {
       case 'pick': file.click(); break;
       case 'cancel': ti.load = null; clearDirty(); renderTakein(); break;
+      case 'unbulk': undoBulk(); break;
       case 'more': ti.max += TI_PAGE; list(); break;
       case 'keep': decideTakein(rec, 'k'); break;
       case 'drop': decideTakein(rec, 'x'); break;
