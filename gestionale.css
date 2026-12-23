@@ -416,3 +416,12 @@ small.blk { display: block; margin: .15rem 0 0 !important; color: var(--faint) !
 .ph-parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--s2); margin-top: var(--s4); }
 .ph-parts .check { margin: 0; }
 .users-grid .panel p + p { margin-top: var(--s2); }
+.y-cmp { margin-top: var(--s5); }
+.y-cmp thead th, .y-cmp td { white-space: nowrap; }
+.y-cmp td { color: var(--text); }
+.y-why { font-size: 1.15rem; margin: var(--s5) 0 0; }
+.y-sec { margin-top: var(--s3); }
+.y-sec .bulk-g { margin-top: var(--s2); max-height: 420px; overflow-y: auto; }
+.y-sec small { color: var(--faint); font-size: var(--text-xs); }
+.y-opts { display: grid; gap: var(--s2); margin-top: var(--s5); }
+.y-opts .check { margin: 0; }

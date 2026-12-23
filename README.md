@@ -71,7 +71,7 @@ Le scelte sui nomi spettano all'amministratore e l'app le ricorda. Tutti possono
 
 - **Pagamenti** parte dalle entrate tenute nel Take-in e aggiunge numero di fattura, importo, metodo (bonifico o cash) e incassato. Le fatture non incassate da oltre 30 giorni sono evidenziate.
 - **Estrai per Excel** produce le colonne `DATE, DOC, CUST, TYPE, QTY, inv, amnt, paid, rcvd`, da copiare o scaricare in `.xlsx`. Dopo *Segna come riportate* propone solo le righe nuove o modificate.
-- **Compila da un Excel** fa il contrario: riempie i pagamenti da un file già esistente, abbinando le righe per numero di documento.
+- **Confronta con Excel** fa il contrario: legge il file condiviso, confronta totali e mesi, elenca ogni riga che non torna con il motivo e poi compila i pagamenti. Più fatture sullo stesso documento si sommano.
 - **Statistiche** ha un riepilogo e l'elenco dei clienti: ogni scheda cliente mostra entrate, fatture, pagato e quanto manca. Si basa sulla data di entrata e segnala quante entrate non hanno ancora un importo.
 - Le **note prezzi** compaiono anche nei Pagamenti, accanto al cliente. Le modifica l'amministratore, come l'estrazione.
 
