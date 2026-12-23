@@ -1,0 +1,37 @@
+rules_version = '2';
+
+// Regole di accesso del gestionale.
+// Sostituisci i due segnaposto con gli «UID utente» che trovi in
+// Firebase → Authentication → Users, poi incolla tutto in Firestore → Regole.
+//
+// Non basta controllare che qualcuno abbia fatto l'accesso: con Email/Password
+// chiunque potrebbe registrarsi da solo. Entrano solo questi due account.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function uid() { return request.auth == null ? '' : request.auth.uid; }
+    function isAdmin() { return uid() == 'UID_ADMIN'; }
+    function isStaff() { return isAdmin() || uid() == 'UID_UFFICIO'; }
+
+    // Tariffe, impostazioni, clienti, preventivi, inventario, cash
+    match /app/{id}     { allow read, write: if isStaff(); }
+    match /clients/{id} { allow read, write: if isStaff(); }
+    match /quotes/{id}  { allow read, write: if isStaff(); }
+    match /items/{id}   { allow read, write: if isStaff(); }
+    match /cash/{id}    { allow read, write: if isStaff(); }
+
+    // Elenco degli utenti: lo leggono tutti, lo cambia solo l'amministratore
+    match /users/{id} {
+      allow read: if isStaff();
+      allow write: if isAdmin();
+    }
+
+    // Registro: si può solo aggiungere, mai modificare o cancellare.
+    // «at» è l'ora del server, quindi non si può falsificare dal dispositivo.
+    match /log/{id} {
+      allow create: if isStaff() && request.resource.data.at == request.time;
+      allow read: if isAdmin();
+    }
+  }
+}

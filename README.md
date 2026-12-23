@@ -2,7 +2,7 @@
 
 # 💎 Gem Cert Pricer
 
-**Stima istantanea del costo dei certificati gemmologici**
+**Gestionale d'ufficio per la certificazione gemmologica**: stima dei certificati, preventivi, inventario e controllo cash
 
 Strumento per gemologi e operatori del distretto orafo **Tarì** (Marcianise, Campania).
 Pietre sciolte (diamanti, gemme di colore, semipreziosi), gioielli montati (gemma di colore, semiprezioso o lab-grown) e bracciali tennis.
@@ -10,7 +10,7 @@ Inserisci la caratura e confronta subito il prezzo del certificato sui tre tier 
 
 [**▶ Apri l'app**](https://alessandro-sequino.github.io/gem-cert-pricer/)
 
-🇮🇹 Italiano · 🇬🇧 English · 📱 Installabile come app (PWA) · 🔒 Tariffe private, mai nel repository
+🇮🇹 Italiano · 🇬🇧 English · 📱 Installabile come app (PWA) · 🔄 Sincronizzabile tra PC e telefono · 🔒 Tariffe private, mai nel repository
 
 </div>
 
@@ -18,15 +18,22 @@ Inserisci la caratura e confronta subito il prezzo del certificato sui tre tier 
 
 ## Panoramica
 
-Gem Cert Pricer è un'applicazione web **single-file** (un solo `index.html` con CSS e JavaScript inline, zero build, nessuna dipendenza da caricare: il generatore di codici QR è incluso nel file) pensata per il lavoro al banco.
+Gem Cert Pricer è un'applicazione web statica (HTML, CSS e JavaScript, zero build) pensata per il lavoro al banco e in ufficio, da **PC e da smartphone**.
 
 L'interfaccia è in **italiano e inglese**: la lingua si sceglie dal selettore IT/EN in alto, parte da quella del browser e viene ricordata.
 
-Funziona interamente nel browser: **nessun server, nessun account, nessun dato che lascia il dispositivo**. Le tariffe vivono nel `localStorage` del browser e si spostano tra dispositivi con un file `.gcp.json`.
+I dati vivono in uno di questi due modi:
+
+- **Solo sul dispositivo** (predefinito): tutto resta nel browser, nessun server.
+- **Sincronizzati**: collegando un progetto Firebase, i dispositivi dell'ufficio condividono gli stessi dati, anche dopo un periodo offline. Vedi [Sincronizzazione](#-sincronizzazione-tra-dispositivi).
 
 | Schermata | Descrizione |
 |---|---|
-| **Home** | Pagina iniziale con i tre percorsi di stima |
+| **Home** | Riepilogo dell'ufficio (scorte critiche, ultimo controllo cash) e i tre percorsi di stima |
+| **Inventario** | Materiali per funzione o priorità d'ordine, scorte esatte, stimate o a livello, data dell'ultimo controllo, lista ordini |
+| **Cash** | Controlli periodici: cash reale, cash che dovrebbe esserci, differenza; righe incollabili da Excel |
+| **Registro** | Chi ha fatto cosa e quando (solo amministratore) |
+| **Utenti e dati** | Utenti dell'app, password dell'amministratore, copia di sicurezza |
 | **Stima certificato** | Pietra sciolta (diamante, gemma di colore, semiprezioso) · Montato (gemma di colore, semiprezioso o lab-grown) · Tennis, con confronto T1/T2/T3 e fasce evidenziate |
 | **Tariffe** | Editor delle tabelle di prezzo, import/export `.gcp.json` |
 | **Preventivo** | Più pezzi in un solo preventivo: quantità, riferimenti, totale T1/T2/T3, invio su WhatsApp, stampa/PDF e archivio |
@@ -36,6 +43,14 @@ Funziona interamente nel browser: **nessun server, nessun account, nessun dato c
 
 - **Aziendale** — chi importa il tariffario completo vede i tre tier, le tariffe e la pagina **Clienti**. A ogni cliente si assegna un **tier di riferimento**, se serve un **tier diverso per categoria** (es. T1 sui diamanti e T3 sulle gemme di colore) e, sopra a questi, eventuali **prezzi su misura** per singola fascia (o per il supplemento della pietra centrale).
 - **Pubblica (cliente)** — dalla scheda di un cliente si invia su WhatsApp (o si copia) il suo **link personale**. Chi lo apre trova una pagina intestata a suo nome («Il listino di …», anche nel titolo della scheda del browser) e vede solo i propri prezzi, in un'unica colonna: niente tier, niente tariffe aziendali, niente altri clienti. Il listino resta salvato sul suo dispositivo finché non riceve un link aggiornato.
+
+### Utenti, inventario e cash
+
+- **Utenti**: all'apertura si sceglie il proprio nome. L'amministratore ha una password ed è il solo a vedere il registro, cambiare gli utenti, importare o azzerare le tariffe. Per gli altri il nome serve a sapere chi ha fatto cosa, non a proteggere i dati.
+- **Priorità d'ordine**: scelta a mano (*Critico*, *Prossima spedizione*, *Può aspettare*, *A posto*) oppure automatica: a zero è critico, sotto la soglia indicata va nella prossima spedizione.
+- **✓ Confermo** aggiorna la data del controllo senza cambiare la quantità; dopo 30 giorni (modificabili) il materiale risulta *da ricontrollare*.
+- **Incolla elenco** crea i materiali da una lista di appunti: uno per riga, `Nome: quantità unità`; una riga che finisce con `:` è il titolo della funzione.
+- **Cash**: differenza = cash reale − cash che dovrebbe esserci. Il cash ad Anversa è annotato a parte e non entra nel conto.
 
 ### Preventivo con più pezzi
 
@@ -73,9 +88,18 @@ Il link contiene solo i prezzi effettivi di quel cliente, compressi, e li traspo
 
 ## 🖼 Schermate
 
-> Le schermate usano un tariffario **dimostrativo**: prezzi e nomi dei clienti sono inventati.
+> Le schermate usano dati **dimostrativi**: prezzi, scorte, importi e nomi sono inventati.
 
 ![Pagina iniziale](docs/screenshots/home.webp)
+
+### Inventario e cash
+
+<table>
+  <tr>
+    <td width="50%"><b>Inventario</b> — scorte per funzione, priorità d'ordine e data dell'ultimo controllo<br><br><img src="docs/screenshots/inventario.webp" alt="Pagina inventario"></td>
+    <td width="50%"><b>Cash</b> — controlli periodici con la differenza evidenziata<br><br><img src="docs/screenshots/cash.webp" alt="Pagina cash"></td>
+  </tr>
+</table>
 
 ### Stima del certificato
 
@@ -126,10 +150,14 @@ Il link contiene solo i prezzi effettivi di quel cliente, compressi, e li traspo
   </tr>
 </table>
 
-**Da smartphone** — home, stima con totale sempre visibile, preventivo e home del cliente intestata a suo nome:
+**Da smartphone** — home, inventario, cash, stima con totale sempre visibile, preventivo e home del cliente intestata a suo nome:
 
 <p align="center">
   <img src="docs/screenshots/m-home.webp" alt="Home da smartphone" width="200">
+  &nbsp;
+  <img src="docs/screenshots/m-inventario.webp" alt="Inventario da smartphone" width="200">
+  &nbsp;
+  <img src="docs/screenshots/m-cash.webp" alt="Cash da smartphone" width="200">
   &nbsp;
   <img src="docs/screenshots/m-montato.webp" alt="Stima montato da smartphone" width="200">
   &nbsp;
@@ -177,7 +205,7 @@ TENNIS — diamanti naturali
 
 ## 🔒 Tariffe separate dal codice
 
-L'app è pubblicata **senza prezzi**: ogni operatore importa il proprio tariffario privato, che non finisce mai nel repository (`*.gcp.json` è in `.gitignore`). Il file aziendale contiene anche il database clienti: esportalo per farne una copia di sicurezza o spostarlo su un altro dispositivo.
+L'app è pubblicata **senza prezzi**: ogni operatore importa il proprio tariffario privato, che non finisce mai nel repository (`*.gcp.json` è in `.gitignore`). Il file aziendale contiene anche clienti, preventivi, inventario e cash (chiave `office`): esportalo per farne una copia di sicurezza o spostarlo su un altro dispositivo.
 
 ```
 1. Compila   →  pagina "Tariffe", oppure parti da sample-pricing.gcp.json
@@ -233,6 +261,21 @@ I file del formato precedente (`gcp-pricing-v1`) non sono più compatibili.
 
 ---
 
+## 🔄 Sincronizzazione tra dispositivi
+
+Serve un progetto [Firebase](https://console.firebase.google.com) (basta il piano gratuito Spark).
+
+1. Crea il database **Firestore** in modalità produzione, in una località europea.
+2. In **Authentication** attiva **Email/Password** e crea due utenti: l'**amministratore** e l'account dell'**ufficio**, che collega ogni dispositivo la prima volta.
+3. In `firestore.rules` sostituisci `UID_ADMIN` e `UID_UFFICIO` con i due UID e pubblica le regole in **Firestore → Regole**. Fallo prima di inserire dati.
+4. Registra un'app **Web** e incolla il suo `firebaseConfig` in `firebase-config.js`.
+
+I valori di `firebaseConfig` non sono segreti: a proteggere i dati sono le regole, che ammettono solo quei due account. Il registro si può solo aggiungere e lo legge solo l'amministratore.
+
+Al primo collegamento i dati del dispositivo si uniscono a quelli online; se le tariffe sono diverse vincono quelle online e una copia delle precedenti viene scaricata. Chi apre un link cliente non si collega mai a Firebase.
+
+---
+
 ## 🚀 Uso
 
 **Online:** [alessandro-sequino.github.io/gem-cert-pricer](https://alessandro-sequino.github.io/gem-cert-pricer/)
@@ -258,7 +301,7 @@ La pagina **[Installa l'app](https://alessandro-sequino.github.io/gem-cert-price
 - **Android, Chrome:** menu ⋮ → *Installa app*
 - **iPhone, Safari:** Condividi → *Aggiungi alla schermata Home*
 
-Tariffe e clienti restano nel browser in cui li hai caricati: dopo l'installazione, se non li vedi, importa il file `.gcp.json` da *Tariffe*.
+Senza sincronizzazione, i dati restano nel browser in cui li hai caricati: dopo l'installazione, se non li vedi, importa il file `.gcp.json` da *Tariffe*. Dopo la prima apertura l'app funziona anche senza rete.
 
 ---
 
@@ -266,7 +309,13 @@ Tariffe e clienti restano nel browser in cui li hai caricati: dopo l'installazio
 
 ```
 gem-cert-pricer/
-├── index.html              # L'intera applicazione (HTML + CSS + JS inline, incluso il generatore QR)
+├── index.html              # Pagine, stile di base, stima, tariffe, clienti e preventivi
+├── gestionale.js / .css    # Utenti, inventario, cash, registro
+├── sync.js                 # Sincronizzazione con Firebase
+├── firebase-config.js      # Progetto Firebase da collegare (null = solo locale)
+├── firestore.rules         # Regole di accesso ai dati online
+├── sw.js                   # Copia offline dell'app
+├── vendor/                 # SDK Firebase 13.5.1 (licenza Apache 2.0)
 ├── manifest.json           # Manifest PWA
 ├── icon-192.png / icon-512.png
 ├── sample-pricing.gcp.json # Template vuoto del tariffario
@@ -281,4 +330,4 @@ gem-cert-pricer/
 Creato da **Alessandro Sequino** · distretto orafo **Tarì**, Campania.
 Codici QR generati con [qrcode-generator](https://github.com/kazuhikoarase/qrcode-generator) di Kazuhiko Arase (licenza MIT). «QR Code» è un marchio registrato di DENSO WAVE INCORPORATED.
 
-**Ultimo aggiornamento:** ottobre 2026
+**Ultimo aggiornamento:** dicembre 2026
