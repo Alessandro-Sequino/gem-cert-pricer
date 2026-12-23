@@ -44,8 +44,9 @@ const Sync = (() => {
     const r = company(), out = {};
     // un tariffario vuoto non si invia: un telefono appena collegato non deve azzerare quello online
     if (isConfigured(r) || r.shop.name || r.shop.phone || base['app/rates']) out['app/rates'] = { loose: r.loose, mounted: r.mounted, tennis: r.tennis, shop: r.shop };
-    const office = { cats: OFFICE.cats, staleDays: OFFICE.staleDays };
-    if (base['app/office'] || canon(office) !== canon({ cats: defaultCats(), staleDays: normStale() })) out['app/office'] = office;
+    const settings = o => ({ cats: o.cats, staleDays: o.staleDays, tiNames: o.tiNames, tiLast: o.tiLast });
+    if (base['app/office'] || canon(settings(OFFICE)) !== canon(settings(normOffice(null)))) out['app/office'] = settings(OFFICE);
+    Object.assign(out, takeinDocs());
     r.clients.forEach(c => { out['clients/' + docId(c.id)] = c; });
     r.quotes.forEach(q => { out['quotes/' + docId(q.id)] = q; });
     OFFICE.items.forEach(i => { out['items/' + docId(i.id)] = i; });
@@ -60,7 +61,8 @@ const Sync = (() => {
     const put = (list, rec) => { const k = list.findIndex(x => x.id === id); if (!rec) { if (k >= 0) list.splice(k, 1); } else if (k >= 0) list[k] = rec; else list.push(rec); };
     if (data && col !== 'app') data = { ...data, id };   // fa fede il nome del documento
     if (path === 'app/rates') { if (data) { const n = normRates(data); Object.assign(r, { loose: n.loose, mounted: n.mounted, tennis: n.tennis, shop: n.shop }); } return; }
-    if (path === 'app/office') { if (data) { OFFICE.cats = normCats(data.cats); OFFICE.staleDays = normStale(data.staleDays); } return; }
+    if (path === 'app/office') { if (data) Object.assign(OFFICE, { cats: normCats(data.cats), staleDays: normStale(data.staleDays), tiNames: normTiNames(data.tiNames), tiLast: normTiLast(data.tiLast) }); return; }
+    if (path.startsWith('app/ti-')) { applyTakein(did.slice(3), data, firstLink); return; }
     if (col === 'clients') put(r.clients, data && normClients([data])[0]);
     if (col === 'quotes') put(r.quotes, data && normQuotes([data])[0]);
     if (col === 'items') put(OFFICE.items, data && normItemRec(data));
@@ -70,7 +72,7 @@ const Sync = (() => {
 
   /* ─── Ricezione ───────────────────────────────────────────────────────── */
   function reconcile(col, snap) {
-    const r = company(), local = docs(), remote = {}, applied = [];
+    const r = company(), local = docs(), remote = {}, applied = [], merged = {};
     snap.docs.forEach(d => { remote[col + '/' + d.id] = d.data(); });
     for (const [path, data] of Object.entries(remote)) {
       const c = canon(data);
@@ -80,6 +82,7 @@ const Sync = (() => {
       else if (mine === base[path] || firstLink) {
         if (firstLink && path === 'app/rates' && mine && mine !== c && !backupDone) { backupDone = true; exportRates(); setTimeout(() => toast(t('link_backup')), 600); }
         applyDoc(path, data, r); applied.push(path);
+        if (firstLink && path.startsWith('app/ti-')) merged[path] = c;
       }
       raw[path] = c;
     }
@@ -93,16 +96,17 @@ const Sync = (() => {
       }
     }
     if (applied.length) {
-      storeCompany(r); storeOffice();
+      storeCompany(r); storeOffice(); storeTakein();
       HAS_COMPANY = true;
       const now = docs();
-      applied.forEach(p => { if (now[p]) base[p] = canon(now[p]); else delete base[p]; });
+      applied.forEach(p => { if (now[p]) base[p] = merged[p] || canon(now[p]); else delete base[p]; });
       later();
     }
     // Salvato solo qui: a questo punto Firestore ha già messo al sicuro le scritture in sospeso
     if (S.ready) storeBase();
   }
-  const storeBase = () => { try { localStorage.setItem(KEY_BASE, JSON.stringify({ base, raw })); } catch (e) { /* noop */ } };
+  // raw coincide quasi sempre con base: si salvano solo le differenze
+  const storeBase = () => { try { localStorage.setItem(KEY_BASE, JSON.stringify({ base, raw: Object.fromEntries(Object.entries(raw).filter(([p, c]) => base[p] !== c)), same: Object.keys(raw).filter(p => base[p] === raw[p]) })); } catch (e) { console.warn('Stato non salvato', e); } };
   const later = () => { if (!S.ready) return; clearTimeout(renderTimer); renderTimer = setTimeout(refreshView, 80); };
 
   function onSnap(col, snap) {
@@ -156,7 +160,13 @@ const Sync = (() => {
       undo.push([p, base[p]]);
       const ref = target.doc(p);
       // mergeFields: sostituisce i campi conosciuti e conserva quelli aggiunti da versioni più nuove
-      if (d) { const v = plain(d); batch.set(ref, v, { mergeFields: Object.keys(v) }); base[p] = canon(d); }
+      if (d) {
+        const v = plain(d), prev = p.startsWith('app/') && base[p] ? JSON.parse(base[p]) : null;
+        // I documenti «app/» raccolgono cose diverse (tabelle, entrate di un mese): si inviano solo le parti cambiate
+        const keys = prev ? Object.keys(v).filter(k => canon(v[k]) !== canon(prev[k])) : Object.keys(v);
+        for (const k of Object.keys(prev || {})) if (!(k in v)) { v[k] = firebase.firestore.FieldValue.delete(); keys.push(k); }
+        batch.set(ref, v, { mergeFields: keys }); base[p] = canon(d);
+      }
       else { batch.delete(ref); delete base[p]; }
     }
     writing = true; updateSyncState();
@@ -182,7 +192,7 @@ const Sync = (() => {
     S.started = true;
     try {
       const saved = JSON.parse(localStorage.getItem(KEY_BASE) || 'null');
-      if (saved && localStorage.getItem(KEY_LINK) === cfg.projectId) { base = saved.base; raw = saved.raw; }
+      if (saved && localStorage.getItem(KEY_LINK) === cfg.projectId) { base = saved.base; raw = { ...saved.raw }; (saved.same || []).forEach(p => { raw[p] = base[p]; }); }
     } catch (e) { /* si riparte da zero */ }
     firstLink = !S.linked();
     try { for (const s of SDK) await loadScript(s); }
@@ -243,7 +253,7 @@ const Sync = (() => {
     await Promise.allSettled([auth.signOut(), aauth.signOut()]);
     try { await db.terminate(); await db.clearPersistence(); } catch (e) { console.warn(e); }
     // un dispositivo mai collegato con successo conserva i propri dati locali
-    if (S.linked()) [STORE_RATES, STORE_OFFICE, STORE_LOG, STORE_QUOTE, KEY_BASE, KEY_LINK, KEY_REMEMBER].forEach(k => loc.set(k, null));
+    if (S.linked()) [STORE_RATES, STORE_OFFICE, STORE_TAKEIN, STORE_LOG, STORE_QUOTE, KEY_BASE, KEY_LINK, KEY_REMEMBER].forEach(k => loc.set(k, null));
     ses.set(KEY_USER, null);
     location.reload();
   };

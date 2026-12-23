@@ -241,3 +241,54 @@ table.cash { width: 100%; border-collapse: collapse; font-variant-numeric: tabul
   .cash td.dcell::before { color: inherit; }
 }
 @media print { .gate, .office .topbar { display: none; } .office { padding: 0; } }
+
+/* ═══ Take-in ═══ */
+.ti-tabs { display: flex; gap: var(--s5); border-bottom: 1px solid var(--line-strong); margin-bottom: var(--s4); overflow-x: auto; scrollbar-width: none; }
+.ti-tabs a { padding: .7rem .1rem; text-decoration: none; font-weight: 600; color: var(--muted); white-space: nowrap; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+.ti-tabs a[aria-selected="true"] { color: var(--black); border-color: var(--black); }
+.ti-tabs span { font-size: var(--text-xs); color: var(--faint); font-weight: 600; margin-left: .15rem; }
+#ti-body > .hint { margin: 0 0 var(--s3); }
+.ti-state { margin-bottom: var(--s4); }
+.ti-state button { border: 0; background: none; padding: .55rem 1rem; border-radius: var(--r-pill); font-size: var(--text-sm); font-weight: 600; color: var(--muted); white-space: nowrap; }
+.ti-state button[aria-pressed="true"] { background: var(--ink-3); color: var(--text); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.tiles.four { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.tiles.four .tile:hover { border-color: var(--line); }
+.tiles.four b { font-size: 1.6rem; }
+.ti-wrap { margin-top: var(--s4); border: 1px solid var(--line); border-radius: var(--r-md); overflow: hidden; background: var(--ink-1); }
+table.ti { width: 100%; border-collapse: collapse; font-size: var(--text-sm); font-variant-numeric: tabular-nums; }
+.ti thead th { background: var(--black); color: #fff; text-align: left; padding: .7rem .75rem; font-weight: 600; }
+.ti .r { text-align: right; }
+.ti td, .ti tbody th { padding: .6rem .75rem; border-top: 1px solid var(--line); text-align: left; vertical-align: top; }
+.ti tbody th { font-weight: 600; white-space: nowrap; }
+.ti small { display: block; color: var(--faint); font-size: var(--text-xs); font-weight: 500; overflow-wrap: anywhere; }
+.ti-c b { font-weight: 600; }
+.ti-c .cat-chip { display: inline-block; margin: .2rem 0; }
+.ti-act { display: flex; gap: .35rem; margin-top: .4rem; }
+.ti-names { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: var(--s2) var(--s5); margin-top: var(--s3); }
+.ti-name { display: flex; align-items: center; justify-content: space-between; gap: var(--s3); padding: .35rem 0; }
+.ti-name .text-in { width: 145px; flex-shrink: 0; }
+.ti-name small { color: var(--faint); }
+.ti-name em { font-style: normal; color: var(--amber); font-weight: 600; }
+.ti-total { margin-top: var(--s5); font-size: 1.1rem; }
+small.blk { display: block; margin: .15rem 0 0 !important; color: var(--faint) !important; font-weight: 500 !important; }
+@media (max-width: 860px) {
+  .tiles.four { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ti-wrap { border: 0; background: none; overflow: visible; }
+  table.ti, .ti tbody { display: block; }
+  .ti thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .ti tr { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .25rem .6rem; padding: .8rem 1rem; background: var(--ink-1); border: 1px solid var(--line); border-radius: var(--r-md); margin-bottom: var(--s2); }
+  .ti td, .ti tbody th { border: 0; padding: 0; text-align: left; }
+  .ti tbody th { grid-column: 1 / 3; }
+  .ti td[data-l]:nth-child(2) { text-align: right; color: var(--muted); }
+  .ti td[data-l]:nth-child(2)::before { content: none; }
+  .ti .ti-c, .ti .ti-p, .ti .ti-w { grid-column: 1 / -1; }
+  .ti .ti-p small { display: inline; margin-left: .5rem; }
+  .ti td.r { text-align: left; }
+  .ti td.r::before { content: attr(data-l); display: block; color: var(--faint); font-size: var(--text-xs); }
+  .ti .ti-w { display: flex; justify-content: space-between; align-items: center; color: var(--muted); margin-top: .2rem; min-height: 34px; }
+  .ti-act { margin: 0; }
+  .ti-tabs { justify-content: space-between; gap: .6rem; }
+  .ti-tabs a { font-size: .84rem; }
+  .ti-state { display: flex; }
+  .ti-state button { flex: 1; padding-inline: .5rem; font-size: .78rem; }
+}

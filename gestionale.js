@@ -17,7 +17,7 @@ const MIN_PW = 6;
 const PRIOS = ['crit', 'next', 'wait', 'ok'];
 const MODES = ['exact', 'approx', 'level'];
 const ORIGINS = ['antwerp', 'local'];
-const AREAS = ['inventory', 'cash', 'rates', 'clients', 'quotes', 'users'];
+const AREAS = ['inventory', 'cash', 'takein', 'rates', 'clients', 'quotes', 'users'];
 
 let OFFICE = null;
 let LOG = [];
@@ -101,7 +101,7 @@ Object.assign(I18N.it, {
   users_eyebrow: 'Impostazioni', users_h1: 'Utenti <em>e dati</em>', users_intro: 'Chi usa l\'app e dove sono salvati i dati.',
   users_t: 'Utenti', users_add: '+ Aggiungi utente', users_new: 'Nome del nuovo utente', users_none: 'Non hai ancora configurato gli utenti.', users_setup: 'Configura utenti', users_you: 'tu', confirm_del_user: 'Rimuovere {name}? Le sue attività restano nel registro.', users_only_admin: 'Solo l\'amministratore può modificare gli utenti.',
   pw_t: 'Password amministratore', pw_old: 'Password attuale', pw_new: 'Nuova password', pw_save: 'Cambia password', pw_ok: 'Password cambiata',
-  data_t: 'Dati e sincronizzazione', data_local: 'I dati sono salvati <strong>solo su questo dispositivo</strong>. Per averli anche sugli altri serve collegare Firebase.', data_cloud: 'I dati sono condivisi tra tutti i dispositivi collegati con l\'account <strong>{mail}</strong>.', data_backup: '⬇ Scarica una copia', data_backup_p: 'Il file contiene tariffe, clienti, preventivi, inventario e cash.', data_unlink: 'Scollega questo dispositivo', confirm_unlink: 'Scollegare questo dispositivo? I dati verranno tolti da qui ma restano online. Per rientrare servirà la password dell\'ufficio.',
+  data_t: 'Dati e sincronizzazione', data_local: 'I dati sono salvati <strong>solo su questo dispositivo</strong>. Per averli anche sugli altri serve collegare Firebase.', data_cloud: 'I dati sono condivisi tra tutti i dispositivi collegati con l\'account <strong>{mail}</strong>.', data_backup: '⬇ Scarica una copia', data_backup_p: 'Il file contiene tariffe, clienti, preventivi, inventario, cash e take-in.', data_unlink: 'Scollega questo dispositivo', confirm_unlink: 'Scollegare questo dispositivo? I dati verranno tolti da qui ma restano online. Per rientrare servirà la password dell\'ufficio.',
   link_backup: 'Le tariffe di questo dispositivo erano diverse da quelle online: ora usi quelle online. Ho scaricato una copia delle precedenti.', write_err: 'Modifica non salvata online: accesso negato',
 });
 
@@ -182,7 +182,7 @@ Object.assign(I18N.en, {
   users_eyebrow: 'Settings', users_h1: 'Users <em>and data</em>', users_intro: 'Who uses the app and where the data is stored.',
   users_t: 'Users', users_add: '+ Add user', users_new: 'New user\'s name', users_none: 'You haven\'t set up the users yet.', users_setup: 'Set up users', users_you: 'you', confirm_del_user: 'Remove {name}? Their activity stays in the log.', users_only_admin: 'Only the administrator can change the users.',
   pw_t: 'Administrator password', pw_old: 'Current password', pw_new: 'New password', pw_save: 'Change password', pw_ok: 'Password changed',
-  data_t: 'Data and sync', data_local: 'Data is stored <strong>on this device only</strong>. To have it on the others too, Firebase must be connected.', data_cloud: 'Data is shared between all devices connected with the account <strong>{mail}</strong>.', data_backup: '⬇ Download a copy', data_backup_p: 'The file contains rates, clients, quotes, inventory and cash.', data_unlink: 'Disconnect this device', confirm_unlink: 'Disconnect this device? The data is removed from here but stays online. You will need the office password to come back.',
+  data_t: 'Data and sync', data_local: 'Data is stored <strong>on this device only</strong>. To have it on the others too, Firebase must be connected.', data_cloud: 'Data is shared between all devices connected with the account <strong>{mail}</strong>.', data_backup: '⬇ Download a copy', data_backup_p: 'The file contains rates, clients, quotes, inventory, cash and take-in.', data_unlink: 'Disconnect this device', confirm_unlink: 'Disconnect this device? The data is removed from here but stays online. You will need the office password to come back.',
   link_backup: 'The rates on this device were different from the online ones: you now use the online rates. A copy of the previous ones was downloaded.', write_err: 'Change not saved online: access denied',
 });
 
@@ -217,12 +217,14 @@ const normUserRec = d => ({
 });
 const normCats = a => (Array.isArray(a) && a.length ? a.map(c => ({ id: str(c.id, 60) || newId(), name: str(c.name, 80) })) : defaultCats());
 const normStale = v => Math.min(365, Math.max(1, Math.round(Number(v)) || 30));
+const normTiNames = o => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([k, v]) => k && ['own', 'review', 'skip'].includes(v)));
+const normTiLast = o => (o && isoOrNull(o.ts) && isDay(o.to) ? { ts: o.ts, by: str(o.by, 60), to: o.to } : null);
 const arr = a => (Array.isArray(a) ? a : []);
 
 function normOffice(d) {
   return {
     users: arr(d?.users).map(normUserRec), items: arr(d?.items).map(normItemRec), cash: arr(d?.cash).map(normCashRec),
-    cats: normCats(d?.cats), staleDays: normStale(d?.staleDays),
+    cats: normCats(d?.cats), staleDays: normStale(d?.staleDays), tiNames: normTiNames(d?.tiNames), tiLast: normTiLast(d?.tiLast),
   };
 }
 
@@ -230,6 +232,7 @@ function loadOffice() {
   let d = null;
   try { d = JSON.parse(localStorage.getItem(STORE_OFFICE) || 'null'); } catch (e) { /* dati non leggibili */ }
   OFFICE = normOffice(d);
+  loadTakein();
   try { LOG = arr(JSON.parse(localStorage.getItem(STORE_LOG) || '[]')); } catch (e) { LOG = []; }
 }
 function storeOffice() {
@@ -241,12 +244,13 @@ function saveOffice() {
   updateInvCount();
   Sync.push();
 }
-const hasCompany = () => isConfigured() || OFFICE.users.length > 0 || OFFICE.items.length > 0 || OFFICE.cash.length > 0 || Sync.linked();
+const hasCompany = () => isConfigured() || OFFICE.users.length > 0 || OFFICE.items.length > 0 || OFFICE.cash.length > 0 || TAKEIN.size > 0 || Sync.linked();
 
-const officeExport = () => ({ items: OFFICE.items, cash: OFFICE.cash, cats: OFFICE.cats, staleDays: OFFICE.staleDays });
+const officeExport = () => ({ items: OFFICE.items, cash: OFFICE.cash, cats: OFFICE.cats, staleDays: OFFICE.staleDays, tiNames: OFFICE.tiNames, tiLast: OFFICE.tiLast, takein: takeinExport() });
 function officeImport(d) {
   const n = normOffice(d);
   Object.assign(OFFICE, { items: n.items, cash: n.cash, cats: n.cats, staleDays: n.staleDays });
+  if (d.takein) { Object.assign(OFFICE, { tiNames: n.tiNames, tiLast: n.tiLast }); takeinImport(d.takein); }
   saveOffice();
 }
 
@@ -1019,12 +1023,13 @@ async function changePw(f) {
 /* ═══════════════════════════════════════════════════════════════════════════
    EVENTI
    ═══════════════════════════════════════════════════════════════════════════ */
-const OFFICE_VIEWS = { inventario: renderInventory, cash: renderCash, registro: renderLog, utenti: renderUsers };
+const OFFICE_VIEWS = { inventario: renderInventory, cash: renderCash, takein: parts => renderTakein(parts), registro: renderLog, utenti: renderUsers };
 
 function closeNavMore() { document.body.classList.remove('nav-open'); $('#nav-more').setAttribute('aria-expanded', 'false'); }
 
 function bindOffice() {
   bindGate();
+  bindTakein();
   $('#user-chip').addEventListener('click', switchUser);
   $('#nav-more').addEventListener('click', () => { const on = document.body.classList.toggle('nav-open'); $('#nav-more').setAttribute('aria-expanded', String(on)); });
   document.addEventListener('click', e => { if (!e.target.closest('.nav')) closeNavMore(); });
@@ -1106,7 +1111,7 @@ function bindOffice() {
   });
 
   $('#main').addEventListener('submit', e => {
-    const f = e.target, h = { item: saveItemForm, bulk: saveBulk, cash: saveCashForm, cashpaste: saveCashPaste, user: addUser, pw: changePw, order: () => {} }[f.dataset.f];
+    const f = e.target, h = { item: saveItemForm, bulk: saveBulk, cash: saveCashForm, cashpaste: saveCashPaste, takein: confirmTakein, user: addUser, pw: changePw, order: () => {} }[f.dataset.f];
     if (h) { e.preventDefault(); h(f); }
   });
 }

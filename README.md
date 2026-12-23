@@ -32,6 +32,7 @@ I dati vivono in uno di questi due modi:
 | **Home** | Riepilogo dell'ufficio (scorte critiche, ultimo controllo cash) e i tre percorsi di stima |
 | **Inventario** | Materiali per funzione o priorità d'ordine, scorte esatte, stimate o a livello, data dell'ultimo controllo, lista ordini |
 | **Cash** | Controlli periodici: cash reale, cash che dovrebbe esserci, differenza; righe incollabili da Excel |
+| **Take-in** | Entrate della propria sede, filtrate dall'Excel «Take-In Details»: Reception, Re-Entry, Altro e Da valutare |
 | **Registro** | Chi ha fatto cosa e quando (solo amministratore) |
 | **Utenti e dati** | Utenti dell'app, password dell'amministratore, copia di sicurezza |
 | **Stima certificato** | Pietra sciolta (diamante, gemma di colore, semiprezioso) · Montato (gemma di colore, semiprezioso o lab-grown) · Tennis, con confronto T1/T2/T3 e fasce evidenziate |
@@ -51,6 +52,16 @@ I dati vivono in uno di questi due modi:
 - **✓ Confermo** aggiorna la data del controllo senza cambiare la quantità; dopo 30 giorni (modificabili) il materiale risulta *da ricontrollare*.
 - **Incolla elenco** crea i materiali da una lista di appunti: uno per riga, `Nome: quantità unità`; una riga che finisce con `:` è il titolo della funzione.
 - **Cash**: differenza = cash reale − cash che dovrebbe esserci. Il cash ad Anversa è annotato a parte e non entra nel conto.
+
+### Take-in
+
+L'Excel «Take-In Details» contiene anche le entrate dell'altra sede. Il file si legge sul dispositivo e, prima di caricarlo, per ogni nome in *Received By* si sceglie:
+
+- **Nostro**: le entrate vanno in *Reception*, *Re-Entry* o *Altro* (tutti gli altri tipi). È già così per chi ha lo stesso nome di un utente dell'app.
+- **Da valutare**: finiscono in una scheda a parte, dove si tengono o si scartano una per una.
+- **Scarta**: le righe non vengono salvate né inviate online.
+
+L'app ricorda le scelte. Ricaricando un file più recente aggiunge le entrate nuove e aggiorna le altre, riconoscendole dal *Doc #*.
 
 ### Preventivo con più pezzi
 
@@ -311,6 +322,7 @@ Senza sincronizzazione, i dati restano nel browser in cui li hai caricati: dopo 
 gem-cert-pricer/
 ├── index.html              # Pagine, stile di base, stima, tariffe, clienti e preventivi
 ├── gestionale.js / .css    # Utenti, inventario, cash, registro
+├── takein.js              # Entrate dall'Excel «Take-In Details»
 ├── sync.js                 # Sincronizzazione con Firebase
 ├── firebase-config.js      # Progetto Firebase da collegare (null = solo locale)
 ├── firestore.rules         # Regole di accesso ai dati online
