@@ -10,7 +10,7 @@ Inserisci la caratura e confronta subito il prezzo del certificato sui tre tier 
 
 [**▶ Apri l'app**](https://alessandro-sequino.github.io/gem-cert-pricer/)
 
-🇮🇹 Italiano · 🇬🇧 English · 📱 Installabile come app (PWA) · 🔄 Sincronizzabile tra PC e telefono · 🔒 Tariffe private, mai nel repository
+🇮🇹 Italiano · 🇬🇧 English · 📱 Installabile come app (PWA) · 💾 Dati solo sul tuo PC · 🔒 Tariffe private, mai nel repository
 
 </div>
 
@@ -22,10 +22,9 @@ Gem Cert Pricer è un'applicazione web statica (HTML, CSS e JavaScript, zero bui
 
 L'interfaccia è in **italiano e inglese**: la lingua si sceglie dal selettore IT/EN in alto, parte da quella del browser e viene ricordata.
 
-I dati vivono in uno di questi due modi:
+I dati restano **solo sul PC** in cui si usa l'app: nessun server, nessun invio. Una copia di sicurezza si aggiorna da sola in una cartella del PC, e per il telefono si crea un file di sola lettura. Vedi [Copie di sicurezza e telefono](#-copie-di-sicurezza-e-telefono).
 
-- **Solo sul dispositivo** (predefinito): tutto resta nel browser, nessun server.
-- **Sincronizzati**: collegando un progetto Firebase, i dispositivi dell'ufficio condividono gli stessi dati, anche dopo un periodo offline. Vedi [Sincronizzazione](#-sincronizzazione-tra-dispositivi).
+La sincronizzazione tra dispositivi con Firebase è già nel codice ma **spenta**. Vedi [Sincronizzazione](#-sincronizzazione-tra-dispositivi-spenta).
 
 | Schermata | Descrizione |
 |---|---|
@@ -73,7 +72,7 @@ Le scelte sui nomi spettano all'amministratore e l'app le ricorda. Tutti possono
 - **Pagamenti** parte dalle entrate tenute nel Take-in e aggiunge numero di fattura, importo, metodo (bonifico o cash) e incassato. Le fatture non incassate da oltre 30 giorni sono evidenziate.
 - **Estrai per Excel** produce le colonne `DATE, DOC, CUST, TYPE, QTY, inv, amnt, paid, rcvd`, da copiare o scaricare in `.xlsx`. Dopo *Segna come riportate* propone solo le righe nuove o modificate.
 - **Compila da un Excel** fa il contrario: riempie i pagamenti da un file già esistente, abbinando le righe per numero di documento.
-- **Statistiche** si basa sulla data di entrata e segnala quante entrate non hanno ancora un importo.
+- **Statistiche** ha un riepilogo e l'elenco dei clienti: ogni scheda cliente mostra entrate, fatture, pagato e quanto manca. Si basa sulla data di entrata e segnala quante entrate non hanno ancora un importo.
 - Le **note prezzi** compaiono anche nei Pagamenti, accanto al cliente. Le modifica l'amministratore, come l'estrazione.
 
 ### Preventivo con più pezzi
@@ -285,9 +284,19 @@ I file del formato precedente (`gcp-pricing-v1`) non sono più compatibili.
 
 ---
 
-## 🔄 Sincronizzazione tra dispositivi
+## 💾 Copie di sicurezza e telefono
 
-Serve un progetto [Firebase](https://console.firebase.google.com) (basta il piano gratuito Spark).
+In **Utenti e dati** (solo amministratore):
+
+- **Copia automatica** (Chrome ed Edge): si sceglie una cartella e l'app aggiorna `gestionale-dati.gcp.json` a ogni modifica, più una copia al giorno. Se il browser perde i dati, basta scegliere di nuovo la stessa cartella: l'app propone il ripristino. Una copia già presente non viene mai sovrascritta senza conservarla.
+- **Scarica / Ripristina**: la stessa copia, a mano. Contiene tutto tranne utenti e password.
+- **File per il telefono**: una pagina `.html` con incassi, clienti, entrate in ufficio, cash, inventario e note prezzi. È di sola lettura, si apre senza rete e senza JavaScript. Non è protetta: chi la riceve può leggerla.
+
+---
+
+## 🔄 Sincronizzazione tra dispositivi (spenta)
+
+Con `firebase-config.js` a `null` non parte nessuna connessione. Per accenderla serve un progetto [Firebase](https://console.firebase.google.com) (basta il piano gratuito Spark).
 
 1. Crea il database **Firestore** in modalità produzione, in una località europea.
 2. In **Authentication** attiva **Email/Password** e crea due utenti: l'**amministratore** e l'account dell'**ufficio**, che collega ogni dispositivo la prima volta.
@@ -325,7 +334,7 @@ La pagina **[Installa l'app](https://alessandro-sequino.github.io/gem-cert-price
 - **Android, Chrome:** menu ⋮ → *Installa app*
 - **iPhone, Safari:** Condividi → *Aggiungi alla schermata Home*
 
-Senza sincronizzazione, i dati restano nel browser in cui li hai caricati: dopo l'installazione, se non li vedi, importa il file `.gcp.json` da *Tariffe*. Dopo la prima apertura l'app funziona anche senza rete.
+I dati restano nel browser in cui li hai caricati: dopo l'installazione, se non li vedi, importa il file `.gcp.json` da *Tariffe*. Dopo la prima apertura l'app funziona anche senza rete.
 
 ---
 
@@ -337,8 +346,9 @@ gem-cert-pricer/
 ├── gestionale.js / .css    # Utenti, inventario, cash, registro
 ├── takein.js              # Entrate dall'Excel «Take-In Details»
 ├── pagamenti.js           # Pagamenti, estrazione Excel, note prezzi, statistiche
-├── sync.js                 # Sincronizzazione con Firebase
-├── firebase-config.js      # Progetto Firebase da collegare (null = solo locale)
+├── copie.js               # Copie di sicurezza e file per il telefono
+├── sync.js                 # Sincronizzazione con Firebase (spenta)
+├── firebase-config.js      # null = dati solo su questo PC
 ├── firestore.rules         # Regole di accesso ai dati online
 ├── sw.js                   # Copia offline dell'app
 ├── vendor/                 # SDK Firebase 13.5.1 (licenza Apache 2.0)

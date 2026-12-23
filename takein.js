@@ -187,7 +187,7 @@ function takeinImport(d) { TAKEIN = new Map(); for (const [k, a] of Object.entri
 function loadTakein() { try { takeinImport(JSON.parse(localStorage.getItem(STORE_TAKEIN) || '{}')); } catch (e) { TAKEIN = new Map(); } }
 function storeTakein() {
   try { localStorage.setItem(STORE_TAKEIN, JSON.stringify(takeinExport())); return true; }
-  catch (e) { console.error('Take-in non salvato', e); return false; }
+  catch (e) { console.error('Take-in non salvato', e); toast(t('full_err'), true); return false; }
 }
 function saveTakein() { storeTakein(); saveOffice(); }
 

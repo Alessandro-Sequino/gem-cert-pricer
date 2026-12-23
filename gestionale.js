@@ -11,7 +11,8 @@ const STORE_LOG = 'gcp3_log';
 const KEY_USER = 'gcp3_user';           // sessionStorage: utente della sessione aperta
 const KEY_REMEMBER = 'gcp3_remember';   // localStorage: utente ricordato sul dispositivo
 const KEY_SKIP = 'gcp3_skip_setup';     // sessionStorage: «configura più tardi»
-const LOG_MAX = 500;
+const LOG_MAX = 3000;     // attività conservate
+const LOG_SHOW = 500;     // attività mostrate insieme
 const MIN_PW = 6;
 
 const PRIOS = ['crit', 'next', 'wait', 'ok'];
@@ -101,7 +102,7 @@ Object.assign(I18N.it, {
   users_eyebrow: 'Impostazioni', users_h1: 'Utenti <em>e dati</em>', users_intro: 'Chi usa l\'app e dove sono salvati i dati.',
   users_t: 'Utenti', users_add: '+ Aggiungi utente', users_new: 'Nome del nuovo utente', users_none: 'Non hai ancora configurato gli utenti.', users_setup: 'Configura utenti', users_you: 'tu', confirm_del_user: 'Rimuovere {name}? Le sue attività restano nel registro.', users_only_admin: 'Solo l\'amministratore può modificare gli utenti.',
   pw_t: 'Password amministratore', pw_old: 'Password attuale', pw_new: 'Nuova password', pw_save: 'Cambia password', pw_ok: 'Password cambiata',
-  data_t: 'Dati e sincronizzazione', data_local: 'I dati sono salvati <strong>solo su questo dispositivo</strong>. Per averli anche sugli altri serve collegare Firebase.', data_cloud: 'I dati sono condivisi tra tutti i dispositivi collegati con l\'account <strong>{mail}</strong>.', data_backup: '⬇ Scarica una copia', data_backup_p: 'Il file contiene tariffe, clienti, preventivi, inventario, cash, take-in, pagamenti e note prezzi.', data_unlink: 'Scollega questo dispositivo', confirm_unlink: 'Scollegare questo dispositivo? I dati verranno tolti da qui ma restano online. Per rientrare servirà la password dell\'ufficio.',
+  data_t: 'Dove sono i dati', data_local: 'I dati stanno <strong>solo su questo PC</strong>, in questo browser. Non vengono inviati da nessuna parte.', data_cloud: 'I dati sono condivisi tra tutti i dispositivi collegati con l\'account <strong>{mail}</strong>.', data_backup: '⬇ Scarica una copia', data_backup_p: 'Il file contiene tariffe, clienti, preventivi, inventario, cash, take-in, pagamenti e note prezzi.', data_unlink: 'Scollega questo dispositivo', confirm_unlink: 'Scollegare questo dispositivo? I dati verranno tolti da qui ma restano online. Per rientrare servirà la password dell\'ufficio.',
   link_backup: 'Le tariffe di questo dispositivo erano diverse da quelle online: ora usi quelle online. Ho scaricato una copia delle precedenti.', write_err: 'Modifica non salvata online: accesso negato',
 });
 
@@ -182,7 +183,7 @@ Object.assign(I18N.en, {
   users_eyebrow: 'Settings', users_h1: 'Users <em>and data</em>', users_intro: 'Who uses the app and where the data is stored.',
   users_t: 'Users', users_add: '+ Add user', users_new: 'New user\'s name', users_none: 'You haven\'t set up the users yet.', users_setup: 'Set up users', users_you: 'you', confirm_del_user: 'Remove {name}? Their activity stays in the log.', users_only_admin: 'Only the administrator can change the users.',
   pw_t: 'Administrator password', pw_old: 'Current password', pw_new: 'New password', pw_save: 'Change password', pw_ok: 'Password changed',
-  data_t: 'Data and sync', data_local: 'Data is stored <strong>on this device only</strong>. To have it on the others too, Firebase must be connected.', data_cloud: 'Data is shared between all devices connected with the account <strong>{mail}</strong>.', data_backup: '⬇ Download a copy', data_backup_p: 'The file contains rates, clients, quotes, inventory, cash, take-in, payments and price notes.', data_unlink: 'Disconnect this device', confirm_unlink: 'Disconnect this device? The data is removed from here but stays online. You will need the office password to come back.',
+  data_t: 'Where the data is', data_local: 'The data is <strong>only on this PC</strong>, in this browser. It is not sent anywhere.', data_cloud: 'Data is shared between all devices connected with the account <strong>{mail}</strong>.', data_backup: '⬇ Download a copy', data_backup_p: 'The file contains rates, clients, quotes, inventory, cash, take-in, payments and price notes.', data_unlink: 'Disconnect this device', confirm_unlink: 'Disconnect this device? The data is removed from here but stays online. You will need the office password to come back.',
   link_backup: 'The rates on this device were different from the online ones: you now use the online rates. A copy of the previous ones was downloaded.', write_err: 'Change not saved online: access denied',
 });
 
@@ -240,13 +241,14 @@ function loadOffice() {
   try { LOG = arr(JSON.parse(localStorage.getItem(STORE_LOG) || '[]')); } catch (e) { LOG = []; }
 }
 function storeOffice() {
-  try { localStorage.setItem(STORE_OFFICE, JSON.stringify(OFFICE)); } catch (e) { /* storage non disponibile */ }
+  try { localStorage.setItem(STORE_OFFICE, JSON.stringify(OFFICE)); } catch (e) { toast(t('full_err'), true); }
 }
 function saveOffice() {
   storeOffice();
   HAS_COMPANY = HAS_COMPANY || hasCompany();
   updateInvCount();
   Sync.push();
+  Backup.touch();
 }
 const hasCompany = () => isConfigured() || OFFICE.users.length > 0 || OFFICE.items.length > 0 || OFFICE.cash.length > 0 || TAKEIN.size > 0 || Sync.linked();
 
@@ -274,8 +276,9 @@ function logAct(area, act, { what = '', from, to } = {}, user = USER) {
   if (Sync.active()) { Sync.log(e); return; }
   LOG.unshift(e);
   LOG.length = Math.min(LOG.length, LOG_MAX);
-  try { localStorage.setItem(STORE_LOG, JSON.stringify(LOG)); } catch (err) { /* noop */ }
+  storeLog(); Backup.touch();
 }
+const storeLog = () => { try { localStorage.setItem(STORE_LOG, JSON.stringify(LOG)); } catch (e) { console.error('Registro non salvato', e); } };
 
 // Più modifiche ravvicinate alla stessa cosa (es. sei tocchi su «+») diventano una riga sola
 const lateLogs = new Map();
@@ -526,7 +529,8 @@ function updateUserChip() {
   updateSyncState();
 }
 function updateSyncState() {
-  const st = Sync.status();
+  const bk = { ok: 'bk_ok', ask: 'bk_ask', err: 'bk_err' }[Backup.state];
+  const st = !Sync.enabled && bk ? bk : Sync.status();
   const el = $('#sync-state');
   el.textContent = t('sync_' + st);
   el.dataset.st = st;
@@ -559,7 +563,7 @@ function renderOfficeHome() {
   const recent = USER?.admin ? logList().slice(0, 6) : [];
   $('#home-office').innerHTML = `<div class="page-head"><div><span class="eyebrow">${t('home_office_eyebrow')}</span>
       <h1>${USER ? esc(t('hi', { name: USER.name })) : t('hi_none')}</h1>
-      <p>${esc(new Date().toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</p></div></div>
+      <p>${esc(new Date().toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</p></div>${USER?.admin ? `<a class="btn" href="#/utenti">${t('ph_btn')}</a>` : ''}</div>${backupNotice()}
     <div class="tiles">
       ${tile('#/inventario/f/crit', crit.length ? 'is-crit' : '', t('tile_crit'), crit.length, names(crit))}
       ${tile('#/inventario/f/next', next.length ? 'is-next' : '', t('tile_next'), next.length, names(next))}
@@ -987,11 +991,11 @@ function logRow(e) {
 function renderLog() {
   if (OFFICE.users.length && !USER?.admin) { if (USER) location.replace('#/'); return; }
   const all = logList(), users = [...new Map(all.filter(e => e.user).map(e => [e.user, e.name])).entries()];
-  const list = all.filter(e => (!logF.user || e.user === logF.user) && (!logF.area || e.area === logF.area));
+  const found = all.filter(e => (!logF.user || e.user === logF.user) && (!logF.area || e.area === logF.area)), list = found.slice(0, LOG_SHOW);
   const days = [...new Set(list.map(e => localDay(new Date(e.ts))))];
   $('#registro-root').innerHTML = `<div class="inv-filters"><select class="text-in" id="log-user" aria-label="${esc(t('users_t'))}">${opts([['', t('log_all_u')], ...users], logF.user)}</select><select class="text-in" id="log-area" aria-label="${esc(t('log_all_a'))}">${opts([['', t('log_all_a')], ...AREAS.map(a => [a, t('area_' + a)])], logF.area)}</select></div>
     ${days.map(d => `<section class="panel log-day"><div class="panel-title">${esc(new Date(d + 'T12:00:00').toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long' }))}</div>${list.filter(e => localDay(new Date(e.ts)) === d).map(logRow).join('')}</section>`).join('') || `<p class="clients-empty">${t('log_empty')}</p>`}
-    ${all.length >= LOG_MAX ? `<p class="hint">${t('log_max', { n: LOG_MAX })}</p>` : ''}`;
+    ${found.length > LOG_SHOW ? `<p class="hint">${t('log_max', { n: LOG_SHOW })}</p>` : ''}`;
 }
 
 /* ═══════════════════════════════════════════════════════════════════════════
@@ -1003,8 +1007,9 @@ function renderUsers() {
   $('#utenti-root').innerHTML = `<div class="users-grid"><div class="panel"><div class="panel-title">${t('users_t')}</div>
       ${rows || `<p class="hint">${t('users_none')}</p><div class="form-act"><button type="button" class="btn btn-gold" data-ua="setup">${t('users_setup')}</button></div>`}
       ${adm ? `<form class="inline-form" data-f="user"><input class="text-in" name="nm" maxlength="60" placeholder="${esc(t('users_new'))}" aria-label="${esc(t('users_new'))}" autocomplete="off"><button class="btn btn-sm">${t('users_add')}</button></form>` : rows ? `<p class="hint">${t('users_only_admin')}</p>` : ''}</div>
-    <div class="panel"><div class="panel-title">${t('data_t')}</div><p>${Sync.enabled ? t('data_cloud', { mail: esc(Sync.email()) }) : t('data_local')}</p>
-      <p class="hint">${t('data_backup_p')}</p><div class="form-act"><button type="button" class="btn" data-ua="backup">${t('data_backup')}</button>${Sync.enabled ? `<button type="button" class="btn btn-ghost-danger" data-ua="unlink">${t('data_unlink')}</button>` : ''}</div></div>
+    <div class="panel"><div class="panel-title">${t('data_t')}</div><p>${Sync.enabled ? t('data_cloud', { mail: esc(Sync.email()) }) : t('data_local')}</p>${Sync.enabled ? `
+      <p class="hint">${t('data_backup_p')}</p><div class="form-act"><button type="button" class="btn" data-ua="backup">${t('data_backup')}</button><button type="button" class="btn btn-ghost-danger" data-ua="unlink">${t('data_unlink')}</button></div>` : ''}</div>
+    ${isAdmin() && !Sync.enabled ? backupHTML() : ''}${isAdmin() ? phoneHTML() : ''}
     ${adm ? `<form class="panel form" data-f="pw" data-keep><div class="panel-title">${t('pw_t')}</div>${fieldHTML(t('pw_old'), '<input class="text-in" name="old" type="password" autocomplete="current-password" required>')}${fieldHTML(t('pw_new'), '<input class="text-in" name="nw" type="password" autocomplete="new-password" required>')}<div class="form-act"><button class="btn">${t('pw_save')}</button></div></form>` : ''}</div>`;
 }
 function addUser(f) {
@@ -1029,7 +1034,7 @@ async function changePw(f) {
 /* ═══════════════════════════════════════════════════════════════════════════
    EVENTI
    ═══════════════════════════════════════════════════════════════════════════ */
-const OFFICE_VIEWS = { inventario: renderInventory, cash: renderCash, takein: parts => renderTakein(parts), pagamenti: parts => renderPay(parts), statistiche: () => renderStats(), prezzi: () => renderPrices(), registro: renderLog, utenti: renderUsers };
+const OFFICE_VIEWS = { inventario: renderInventory, cash: renderCash, takein: parts => renderTakein(parts), pagamenti: parts => renderPay(parts), statistiche: parts => renderStats(parts), prezzi: () => renderPrices(), registro: renderLog, utenti: renderUsers };
 
 function closeNavMore() { document.body.classList.remove('nav-open'); $('#nav-more').setAttribute('aria-expanded', 'false'); }
 
@@ -1051,7 +1056,7 @@ function bindOffice() {
   window.addEventListener('beforeunload', e => { if (formDirty()) e.preventDefault(); });
   document.addEventListener('focusout', () => setTimeout(() => { if (refreshWaiting) refreshView(); }, 60));
   window.addEventListener('pagehide', () => { flushLogs(); Sync.flush(); });
-  document.addEventListener('visibilitychange', () => { if (document.hidden) { flushLogs(); Sync.flush(); } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden) { flushLogs(); Sync.flush(); Backup.flush(); } });
 
   const box = $('#inventario-root');
   box.addEventListener('click', e => {
@@ -1099,8 +1104,10 @@ function bindOffice() {
   $('#registro-root').addEventListener('change', e => { if (e.target.id === 'log-user') logF.user = e.target.value; if (e.target.id === 'log-area') logF.area = e.target.value; renderLog(); });
 
   const users = $('#utenti-root');
-  users.addEventListener('click', e => {
+  $('#main').addEventListener('click', e => {   // anche dagli avvisi in home
     const b = e.target.closest('[data-ua]'); if (!b) return;
+    if (b.dataset.ua.startsWith('bk-') && needAdmin()) Backup[b.dataset.ua.slice(3)]();
+    if (b.dataset.ua === 'restore' && needAdmin()) $('#file-input').click();
     if (b.dataset.ua === 'setup') { ses.set(KEY_SKIP, null); updateGate(); }
     if (b.dataset.ua === 'backup') exportRates();
     if (b.dataset.ua === 'unlink' && confirm(t('confirm_unlink'))) Sync.unlink();
@@ -1118,7 +1125,7 @@ function bindOffice() {
   });
 
   $('#main').addEventListener('submit', e => {
-    const f = e.target, h = { item: saveItemForm, bulk: saveBulk, cash: saveCashForm, cashpaste: saveCashPaste, takein: confirmTakein, payfill: saveFill, price: savePrice, user: addUser, pw: changePw, order: () => {} }[f.dataset.f];
+    const f = e.target, h = { item: saveItemForm, bulk: saveBulk, cash: saveCashForm, cashpaste: saveCashPaste, takein: confirmTakein, payfill: saveFill, price: savePrice, phone: makePhone, user: addUser, pw: changePw, order: () => {} }[f.dataset.f];
     if (h) { e.preventDefault(); h(f); }
   });
 }

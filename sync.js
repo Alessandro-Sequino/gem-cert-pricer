@@ -199,6 +199,8 @@ const Sync = (() => {
     firstLink = !S.linked();
     try { for (const s of SDK) await loadScript(s); }
     catch (e) { S.state = 'sdk'; updateGate(); return; }
+    // la copia offline (sw.js) non include l'SDK: lo salva chi lo usa davvero
+    navigator.serviceWorker?.ready.then(() => SDK.forEach(f => fetch(f).catch(() => { /* offline */ })));
     const main = firebase.initializeApp(cfg), second = firebase.initializeApp(cfg, 'admin');
     [db, auth, adb, aauth] = [main.firestore(), main.auth(), second.firestore(), second.auth()];
     if (cfg.emulator) {   // solo per i test in locale

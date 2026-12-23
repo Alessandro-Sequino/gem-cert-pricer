@@ -387,3 +387,25 @@ small.blk { display: block; margin: .15rem 0 0 !important; color: var(--faint) !
   .st-card td:nth-child(3), .st-card thead th:nth-child(3) { display: none; }
   .st-card tbody th { min-width: 96px; }
 }
+.st-card:not(.st-full) tbody th a, .st-full tbody th a { color: inherit; text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 3px; }
+.st-card tbody th a:hover { text-decoration-color: currentColor; }
+.st-card td small { display: block; color: var(--faint); font-size: var(--text-xs); font-weight: 500; }
+.st-due { color: var(--danger) !important; font-weight: 700; }
+.st-name { margin-top: var(--s3); font-size: var(--text-2xl); }
+#view-statistiche .back-link { margin-top: var(--s5); }
+.st-info { display: grid; gap: .3rem; margin: var(--s4) 0; font-size: var(--text-sm); }
+.st-info p { white-space: pre-wrap; }
+.st-cl td, .st-cl th { white-space: nowrap; }
+.st-cl tbody th { width: auto; min-width: 0; }
+.st-tag { font-weight: 600; }
+.st-tag.ok { color: var(--emerald); } .st-tag.due { color: var(--danger); } .st-tag.late { color: #744B00; background: #FBF0D9; padding: .15rem .45rem; border-radius: 6px; }
+@media (max-width: 860px) { .st-card.st-full td:nth-child(3), .st-card.st-full thead th:nth-child(3) { display: table-cell; } }
+
+/* ═══ Copie e telefono ═══ */
+.bk-note { margin-bottom: var(--s4); border-color: #E9D09B; background: #FFF9EC; }
+.bk-note strong { color: var(--text); }
+.uc-txt small[data-st="bk_ok"]::before { background: var(--emerald); }
+.uc-txt small[data-st="bk_ask"]::before, .uc-txt small[data-st="bk_err"]::before { background: #C98A1B; }
+.ph-parts { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--s2); margin-top: var(--s4); }
+.ph-parts .check { margin: 0; }
+.users-grid .panel p + p { margin-top: var(--s2); }

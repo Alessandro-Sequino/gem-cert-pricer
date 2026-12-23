@@ -2131,13 +2131,14 @@ function saveRates() {
   if (CLIENT) return;
   linkCache.clear();
   HAS_COMPANY = hasCompany();
-  try { localStorage.setItem(STORE_RATES, JSON.stringify(RATES)); } catch (e) { /* storage non disponibile */ }
+  try { localStorage.setItem(STORE_RATES, JSON.stringify(RATES)); } catch (e) { toast(t('full_err'), true); }
   const s = $('#save-state');
   s.hidden = false;
   clearTimeout(saveRates._t);
   saveRates._t = setTimeout(() => { s.hidden = true; }, 1600);
   updateStatus();
   Sync.push();
+  Backup.touch();
 }
 function saveUI() { try { localStorage.setItem(STORE_UI, JSON.stringify(UI)); } catch (e) { /* noop */ } }
 
@@ -2176,13 +2177,18 @@ function load() {
 }
 
 /* ─── Import / Export ──────────────────────────────────────────────────── */
-function exportRates() {
-  const payload = {
+function exportPayload() {
+  return {
     format: FORMAT, version: 2,
     meta: { app: 'Gem Cert Pricer', exported: new Date().toISOString() },
-    data: RATES,
+    data: CLIENT ? loadCompanyRates() : RATES,   // in anteprima cliente RATES è il suo listino
     office: officeExport(),
+    log: LOG,
   };
+}
+function exportRates() {
+  const payload = exportPayload();
+  loc.set(KEY_BKLAST, nowIso());
   const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
@@ -2203,11 +2209,8 @@ function importRates(file) {
           : t('err_format'));
       }
       if (Sync.active() && !confirm(t('confirm_import_cloud'))) return;
-      RATES = normRates(json.data);
-      saveRates();
-      if (json.office) officeImport(json.office);
+      if (!restoreText(fr.result, Sync.active())) return;
       logAct('rates', 'rates_import', { what: file.name });
-      renderAll();
       toast(t('toast_imported'));
     } catch (e) {
       toast(t('toast_import_fail', { msg: e.message }), true);
@@ -3830,6 +3833,7 @@ function init() {
 
   window.addEventListener('hashchange', route);
   renderAll();
+  Backup.init();
   if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => { /* resta solo online */ });
 }
 </script>
@@ -3837,6 +3841,7 @@ function init() {
 <script src="gestionale.js"></script>
 <script src="takein.js"></script>
 <script src="pagamenti.js"></script>
+<script src="copie.js"></script>
 <script src="sync.js"></script>
 <script>init();</script>
 </body>

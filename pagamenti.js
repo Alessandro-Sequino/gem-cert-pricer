@@ -8,7 +8,7 @@
    se oggi è diversa, la riga è da riportare di nuovo.
    ═══════════════════════════════════════════════════════════════════════════ */
 const LATE_DAYS = 30;   // oltre questi giorni una fattura non incassata è evidenziata
-const TYPE_CODES = { 'Jewelry': 'JWLRY', 'Natural Diamond': 'ND', 'Colored Stone': 'CS', 'Lab Grown Diamond': 'LGD', 'Others': 'OTHER' };
+const TYPE_CODES = { 'Jewelry': 'JWLRY', 'Lab Grown Jewelry': 'JWLRY LG', 'Natural Diamond': 'ND', 'Colored Stone': 'CS', 'Others': 'OTHER' };
 const XL_HEAD = ['DATE', 'DOC', 'CUST', 'TYPE', 'QTY', 'inv', 'amnt', 'paid', 'rcvd'];
 
 Object.assign(I18N.it, {
@@ -25,7 +25,7 @@ Object.assign(I18N.it, {
   y_h: 'Compila da un Excel', y_p: 'Carica il file condiviso, oppure copia le righe (meglio con l\'intestazione) e incollale qui. L\'app le abbina con il numero di documento e riempie fattura, importo, metodo e incassato.', y_file: 'Scegli file .xlsx', y_ph: 'DATE  DOC  CUST  TYPE  QTY  inv  amnt  paid  rcvd', y_read: '{n} righe lette · {m} trovate nel Take-in · {f} da compilare', y_miss: '{n} documenti non sono nel Take-in e vengono saltati', y_conf: 'Sostituisci anche {n} entrate con valori diversi già presenti nell\'app', y_go: 'Compila {n} entrate', y_done: '{n} entrate compilate', y_bad: 'Non trovo le colonne DOC, inv, amnt, paid e rcvd.', y_badm: '{n} righe con un metodo di pagamento che non riconosco: lo lascio vuoto.',
   pr_eyebrow: 'Clienti', pr_h1: 'Note prezzi', pr_intro: 'Accordi e prezzi personalizzati, cliente per cliente. La nota compare anche nei Pagamenti.', pr_add: '+ Nuova nota', pr_cust: 'Cliente', pr_cust_ph: 'Inizia a scrivere il nome', pr_note: 'Accordo sul prezzo', pr_note_ph: 'es. JIR a 60 €, sopra i 10 pezzi 55 €', pr_saved: 'Nota salvata', pr_deleted: 'Nota eliminata', pr_del: 'Eliminare la nota di {name}?', pr_err: 'Scrivi il cliente e la nota', pr_search: 'Cerca cliente o nota…', pr_empty: 'Nessuna nota. Aggiungi il primo accordo.', pr_none: 'Nessuna nota trovata.', pr_upd: 'Aggiornata {when}', pr_upd_by: 'Aggiornata {when} da {who}', pr_ro: 'Solo l\'amministratore può modificare le note.', pr_exists: 'Questo cliente ha già una nota: modificala lì.',
   act_price_new: 'ha aggiunto la nota prezzi di', act_price_edit: 'ha modificato la nota prezzi di', act_price_del: 'ha eliminato la nota prezzi di',
-  st_eyebrow: 'Fine periodo', st_h1: 'Statistiche', st_intro: 'Calcolate sulla data di entrata, con le entrate tenute nel Take-in.', st_month: 'Mese', st_quarter: 'Trimestre', st_year: 'Anno', st_custom: 'Date a scelta', st_kind: 'Periodo', st_prev: 'Periodo precedente', st_next: 'Periodo successivo', st_q: '{q}° trimestre {y}', st_was: 'prima: {v}', st_none: 'Nessuna entrata in questo periodo.', st_miss: '{n} entrate su {t} non hanno ancora un importo: gli importi qui sotto sono parziali.', st_miss_b: 'Completa importi', st_method: 'Per metodo di pagamento', st_trend: 'Andamento mensile', st_type: 'Per tipo', st_cust: 'Per cliente', st_who: 'Per persona', st_others: 'Altri {n} clienti', st_measure: 'Mostra le barre per', st_total: 'Totale', st_name: 'Voce', st_mth: 'Mese',
+  st_eyebrow: 'Fine periodo', st_h1: 'Statistiche', st_intro: 'Calcolate sulla data di entrata, con le entrate tenute nel Take-in.', st_month: 'Mese', st_quarter: 'Trimestre', st_year: 'Anno', st_custom: 'Date a scelta', st_all: 'Tutto', st_sum: 'Riepilogo', st_custs: 'Clienti', st_paid: 'Pagato', st_missing: 'manca', st_miss_c: 'Manca da pagare', st_settled: 'saldato', st_sort: 'Ordina per', st_find: 'Cerca cliente…', st_noamt: 'senza importo', st_status: 'Situazione', st_seen: 'Mostra', st_f_all: 'Tutte', st_f_due: 'Da pagare', st_f_ok: 'Saldate', st_copy: 'Copia elenco da pagare', st_copied: 'Elenco copiato', st_copy_h: 'Fatture da pagare · {c}', st_no_note: 'Nessuna nota prezzi.', st_total_due: 'Totale da pagare', st_kind: 'Periodo', st_prev: 'Periodo precedente', st_next: 'Periodo successivo', st_q: '{q}° trimestre {y}', st_was: 'prima: {v}', st_none: 'Nessuna entrata in questo periodo.', st_miss: '{n} entrate su {t} non hanno ancora un importo: gli importi qui sotto sono parziali.', st_miss_b: 'Completa importi', st_method: 'Per metodo di pagamento', st_trend: 'Andamento mensile', st_type: 'Per tipo', st_cust: 'Per cliente', st_who: 'Per persona', st_others: 'Altri {n} clienti', st_measure: 'Mostra le barre per', st_total: 'Totale', st_name: 'Voce', st_mth: 'Mese',
 });
 Object.assign(I18N.en, {
   nav_pay: 'Payments', nav_stats: 'Statistics', nav_prices: 'Price notes', area_payments: 'Payments', area_prices: 'Price notes',
@@ -41,12 +41,15 @@ Object.assign(I18N.en, {
   y_h: 'Fill in from Excel', y_p: 'Load the shared file, or copy the rows (ideally with the header) and paste them here. The app matches them by document number and fills in invoice, amount, method and received.', y_file: 'Choose .xlsx file', y_ph: 'DATE  DOC  CUST  TYPE  QTY  inv  amnt  paid  rcvd', y_read: '{n} rows read · {m} found in Take-in · {f} to fill in', y_miss: '{n} documents are not in Take-in and are skipped', y_conf: 'Also replace {n} receptions that already have different values in the app', y_go: 'Fill in {n} receptions', y_done: '{n} receptions filled in', y_bad: 'I can\'t find the columns DOC, inv, amnt, paid and rcvd.', y_badm: '{n} rows with an unknown payment method: left empty.',
   pr_eyebrow: 'Clients', pr_h1: 'Price notes', pr_intro: 'Agreements and custom prices, client by client. The note also appears in Payments.', pr_add: '+ New note', pr_cust: 'Client', pr_cust_ph: 'Start typing the name', pr_note: 'Price agreement', pr_note_ph: 'e.g. JIR at 60 €, above 10 pieces 55 €', pr_saved: 'Note saved', pr_deleted: 'Note deleted', pr_del: 'Delete the note of {name}?', pr_err: 'Enter the client and the note', pr_search: 'Search client or note…', pr_empty: 'No notes. Add the first agreement.', pr_none: 'No notes found.', pr_upd: 'Updated {when}', pr_upd_by: 'Updated {when} by {who}', pr_ro: 'Only the administrator can edit the notes.', pr_exists: 'This client already has a note: edit it there.',
   act_price_new: 'added the price note of', act_price_edit: 'edited the price note of', act_price_del: 'deleted the price note of',
-  st_eyebrow: 'End of period', st_h1: 'Statistics', st_intro: 'Based on the reception date, with the receptions kept in Take-in.', st_month: 'Month', st_quarter: 'Quarter', st_year: 'Year', st_custom: 'Custom dates', st_kind: 'Period', st_prev: 'Previous period', st_next: 'Next period', st_q: 'Q{q} {y}', st_was: 'before: {v}', st_none: 'No receptions in this period.', st_miss: '{n} receptions out of {t} have no amount yet: the amounts below are partial.', st_miss_b: 'Complete amounts', st_method: 'By payment method', st_trend: 'Monthly trend', st_type: 'By type', st_cust: 'By client', st_who: 'By person', st_others: '{n} other clients', st_measure: 'Show bars for', st_total: 'Total', st_name: 'Item', st_mth: 'Month',
+  st_eyebrow: 'End of period', st_h1: 'Statistics', st_intro: 'Based on the reception date, with the receptions kept in Take-in.', st_month: 'Month', st_quarter: 'Quarter', st_year: 'Year', st_custom: 'Custom dates', st_all: 'Everything', st_sum: 'Summary', st_custs: 'Clients', st_paid: 'Paid', st_missing: 'missing', st_miss_c: 'Still to pay', st_settled: 'settled', st_sort: 'Sort by', st_find: 'Search client…', st_noamt: 'no amount', st_status: 'Situation', st_seen: 'Show', st_f_all: 'All', st_f_due: 'To pay', st_f_ok: 'Settled', st_copy: 'Copy list to pay', st_copied: 'List copied', st_copy_h: 'Invoices to pay · {c}', st_no_note: 'No price note.', st_total_due: 'Total to pay', st_kind: 'Period', st_prev: 'Previous period', st_next: 'Next period', st_q: 'Q{q} {y}', st_was: 'before: {v}', st_none: 'No receptions in this period.', st_miss: '{n} receptions out of {t} have no amount yet: the amounts below are partial.', st_miss_b: 'Complete amounts', st_method: 'By payment method', st_trend: 'Monthly trend', st_type: 'By type', st_cust: 'By client', st_who: 'By person', st_others: '{n} other clients', st_measure: 'Show bars for', st_total: 'Total', st_name: 'Item', st_mth: 'Month',
 });
 
 /* ─── Regole comuni ────────────────────────────────────────────────────── */
 const ourEntries = () => [...TAKEIN.values()].filter(isOurs);
-const typeCode = e => OFFICE.typeCodes[e.item] ?? TYPE_CODES[e.item] ?? e.item.toUpperCase();
+// il gestionale segna i gioielli lab-grown come «Jewelry»: li distingue solo il programma
+const typeKey = e => (e.item === 'Jewelry' && /lab.?grown/i.test(e.prog || '') ? 'Lab Grown Jewelry' : e.item);
+const codeOf = k => OFFICE.typeCodes[k] ?? TYPE_CODES[k] ?? k.toUpperCase();
+const typeCode = e => codeOf(typeKey(e));
 const dueOf = e => (e.amt === null ? 0 : Math.max(0, round2(e.amt - (e.rcv || 0))));
 const isLate = e => dueOf(e) > 0 && daysSince(e.ts) > LATE_DAYS;
 const P_STATES = { all: () => true, noamt: e => e.amt === null, open: e => dueOf(e) > 0, late: isLate, paid: e => e.amt !== null && dueOf(e) === 0 };
@@ -135,7 +138,7 @@ function extractRows(what = xt.what) {
 const xlCells = e => [e.ts.slice(0, 10), e.doc, e.cust, typeCode(e), e.rep, e.no, e.amt, e.pay, e.rcv];
 function extractHTML() {
   if (!xt.from) { const d = localDay(); xt.from = d.slice(0, 8) + '01'; xt.to = d; }
-  const rows = extractRows(), n = k => intFmt(extractRows(k).length), items = uniq(ourEntries(), e => e.item);
+  const rows = extractRows(), n = k => intFmt(extractRows(k).length), items = uniq(ourEntries(), typeKey);
   const view = v => (v === null ? '' : typeof v === 'number' ? money(v) : esc(v));
   return `<a class="back-link" href="#/pagamenti">${t('back')}</a><div class="panel form"><h1 class="form-h">${t('x_h')}</h1><p class="hint">${esc(t('x_p', { c: XL_HEAD.join(', ') }))}</p>
     <div class="seg x-what" role="group" aria-label="${esc(t('x_what'))}">${['new', 'chg', 'all'].map(k => `<button type="button" data-xw="${k}" aria-pressed="${xt.what === k}">${t('x_' + k)}${k === 'all' ? '' : ` · ${n(k)}`}</button>`).join('')}</div>
@@ -145,7 +148,7 @@ function extractHTML() {
     ${rows.length ? `<div class="form-act"><button type="button" class="btn btn-gold" data-pa="copy">${t('x_copy')}</button><button type="button" class="btn" data-pa="xlsx">${t('x_dl')}</button><button type="button" class="btn" data-pa="mark">${t('x_mark')}</button></div><p class="hint">${t('x_mark_p')}</p>
       <p class="x-n"><b>${t('x_rows', { n: intFmt(rows.length) })}</b>${rows.length > 50 ? ' · ' + t('x_more', { n: 50 }) : ''}</p>
       <div class="x-prev"><table><thead><tr>${XL_HEAD.map(h => `<th>${h}</th>`).join('')}</tr></thead><tbody>${rows.slice(0, 50).map(e => { const c = xlCells(e); return `<tr><td>${esc(fmtDay(c[0]))}</td><td>${c[1]}</td><td>${esc(c[2])}</td><td>${esc(c[3])}</td><td class="r">${c[4]}</td><td>${esc(c[5])}</td><td class="r">${view(c[6])}</td><td>${esc(c[7])}</td><td class="r">${view(c[8])}</td></tr>`; }).join('')}</tbody></table></div>` : `<p class="clients-empty">${t('x_none')}</p>`}
-    <details class="ti-bulk"><summary>${t('x_codes')}</summary><div class="ti-names">${items.map(i => `<label class="ti-name"><span>${esc(i)}</span><input class="text-in" data-xc="${esc(i)}" maxlength="12" value="${esc(typeCode({ item: i }))}"></label>`).join('')}</div>
+    <details class="ti-bulk"><summary>${t('x_codes')}</summary><div class="ti-names">${items.map(i => `<label class="ti-name"><span>${esc(i)}</span><input class="text-in" data-xc="${esc(i)}" maxlength="12" value="${esc(codeOf(i))}"></label>`).join('')}</div>
       <label class="ti-name x-dec"><span>${t('x_dec')}</span><select class="text-in" data-xd>${opts([['.', t('x_dot')], [',', t('x_comma')]], loc.get('gcp3_dec') || '.')}</select></label></details></div>`;
 }
 function extractTsv(rows) {
@@ -289,10 +292,11 @@ function savePrice(f) {
 }
 
 /* ═══ Statistiche ═══ */
-const sta = { kind: 'month', at: '', from: '', to: '', by: 'amt' };
+const sta = { kind: 'month', at: '', from: '', to: '', by: 'amt', tab: 'sum', q: '', sort: 'due', show: 'all' };
 const lastDay = (y, m) => localDay(new Date(y, m, 0, 12));   // m: 1–12
 function statRange(shift = 0) {
   const [y, m] = sta.at.split('-').map(Number), p2 = n => String(n).padStart(2, '0');
+  if (sta.kind === 'all') { const d = ourEntries().map(e => e.ts.slice(0, 10)).sort(); return shift || !d.length ? ['0000-00-00', '0000-00-00'] : [d[0], d[d.length - 1]]; }
   if (sta.kind === 'custom') {
     if (!shift) return [sta.from, sta.to];
     const len = Math.round((Date.parse(sta.to) - Date.parse(sta.from)) / 864e5) + 1, mv = d => new Date(Date.parse(d) - len * 864e5).toISOString().slice(0, 10);
@@ -305,23 +309,26 @@ function statRange(shift = 0) {
 const inRange = ([a, b]) => ourEntries().filter(e => e.ts.slice(0, 10) >= a && e.ts.slice(0, 10) <= b);
 const ST_MEASURE = { amt: [l => sumOf(l, e => e.amt), eur2, 'p_billed'], rcv: [l => sumOf(l, e => e.rcv), eur2, 'p_got'], n: [l => l.length, intFmt, 'ti_n'], rep: [l => sumOf(l, e => e.rep), intFmt, 'ti_rep'] };
 
-function renderStats() {
+function renderStats(parts = []) {
   const box = $('#statistiche-root');
   if (!isAdmin()) { if (USER) location.replace('#/'); return; }
+  $('#view-statistiche .page-head').hidden = parts[0] === 'c';
+  if (parts[0] === 'c') { box.innerHTML = clientHTML(parts[1]); return; }
+  sta.tab = parts[0] === 'clienti' ? 'cust' : 'sum';
   const today = localDay(); if (!sta.at) Object.assign(sta, { at: today.slice(0, 7), from: today.slice(0, 8) + '01', to: today });
   const range = statRange(), list = inRange(range), prev = inRange(statRange(-1)), [y, m] = range[0].split('-').map(Number);
   const label = sta.kind === 'month' ? monthName(range[0].slice(0, 7)) : sta.kind === 'quarter' ? t('st_q', { q: Math.ceil(m / 3), y }) : String(y);
-  const head = `<div class="st-bar"><div class="seg" role="group" aria-label="${esc(t('st_kind'))}">${['month', 'quarter', 'year', 'custom'].map(k => `<button type="button" data-sk="${k}" aria-pressed="${sta.kind === k}">${t('st_' + k)}</button>`).join('')}</div>
+  const head = `<div class="ti-tabs"><a href="#/statistiche" aria-selected="${sta.tab === 'sum'}">${t('st_sum')}</a><a href="#/statistiche/clienti" aria-selected="${sta.tab === 'cust'}">${t('st_custs')}</a></div><div class="st-bar"><div class="seg" role="group" aria-label="${esc(t('st_kind'))}">${['month', 'quarter', 'year', 'all', 'custom'].map(k => `<button type="button" data-sk="${k}" aria-pressed="${sta.kind === k}">${t('st_' + k)}</button>`).join('')}</div>
     ${sta.kind === 'custom' ? `<div class="st-dates"><input type="date" class="text-in" data-sd="from" value="${sta.from}" aria-label="${esc(t('x_from'))}"><span>–</span><input type="date" class="text-in" data-sd="to" value="${sta.to}" aria-label="${esc(t('x_to'))}"></div>`
-    : `<div class="st-nav"><button type="button" class="btn btn-sm" data-ss="-1" aria-label="${esc(t('st_prev'))}">←</button><b>${esc(label)}</b><button type="button" class="btn btn-sm" data-ss="1" aria-label="${esc(t('st_next'))}">→</button></div>`}
-    <label class="st-by"><span>${t('st_measure')}</span><select class="text-in" data-sb>${opts(Object.keys(ST_MEASURE).map(k => [k, t(ST_MEASURE[k][2])]), sta.by)}</select></label></div>`;
+    : sta.kind === 'all' ? '' : `<div class="st-nav"><button type="button" class="btn btn-sm" data-ss="-1" aria-label="${esc(t('st_prev'))}">←</button><b>${esc(label)}</b><button type="button" class="btn btn-sm" data-ss="1" aria-label="${esc(t('st_next'))}">→</button></div>`}
+    ${sta.tab === 'cust' ? '' : `<label class="st-by"><span>${t('st_measure')}</span><select class="text-in" data-sb>${opts(Object.keys(ST_MEASURE).map(k => [k, t(ST_MEASURE[k][2])]), sta.by)}</select></label>`}</div>`;
   if (!TAKEIN.size) { box.innerHTML = `<div class="panel empty-state"><p>${t('pay_none')}</p><div class="empty-act"><a class="btn btn-gold" href="#/takein">${t('pay_to_ti')}</a></div></div>`; return; }
   const tile = (k, f, fm) => `<div class="tile sm"><span class="tile-l">${t(k)}</span><b class="num">${fm(f(list))}</b><small>${prev.length ? esc(t('st_was', { v: fm(f(prev)) })) : '&nbsp;'}</small></div>`;
   const miss = list.filter(e => e.amt === null).length;
   if (!list.length) { box.innerHTML = head + `<p class="clients-empty">${t('st_none')}</p>`; return; }
+  if (sta.tab === 'cust') { box.innerHTML = head + custTableHTML(list); return; }
   const group = (f, name = x => x) => { const g = new Map(); list.forEach(e => { const k = f(e); if (!g.has(k)) g.set(k, []); g.get(k).push(e); }); const v = ST_MEASURE[sta.by][0]; return [...g].map(([k, l]) => [name(k), l]).sort((a, b) => v(b[1]) - v(a[1]) || b[1].length - a[1].length); };
-  // stesso cliente scritto con spazi o maiuscole diverse
-  const names = new Map(list.map(e => [custKey(e.cust), e.cust]));
+  const names = custNames(list);
   let custs = group(e => custKey(e.cust), k => names.get(k) || '—');
   if (custs.length > 16) { const rest = custs.slice(15); custs = [...custs.slice(0, 15), [t('st_others', { n: rest.length }), rest.flatMap(x => x[1]), true]]; }
   // andamento: i mesi del periodo, o gli ultimi sei se il periodo è un mese solo
@@ -330,14 +337,49 @@ function renderStats() {
   const all = ourEntries(), firstM = all.map(tiMonth).sort()[0], trend = months.filter(x => x >= firstM && x <= today.slice(0, 7)).map(x => [monthName(x, false), all.filter(e => tiMonth(e) === x && (range[0].slice(0, 7) === last || (e.ts.slice(0, 10) >= range[0] && e.ts.slice(0, 10) <= range[1])))]);
   box.innerHTML = `${head}<div class="tiles">${tile('ti_n', l => l.length, intFmt)}${tile('ti_rep', l => sumOf(l, e => e.rep), intFmt)}${tile('p_billed', l => sumOf(l, e => e.amt), eur2)}${tile('p_got', l => sumOf(l, e => e.rcv), eur2)}${tile('p_due', l => sumOf(l, dueOf), eur2)}</div>
     ${miss ? `<div class="notice st-miss"><p>${t('st_miss', { n: intFmt(miss), t: intFmt(list.length) })}</p><a class="btn btn-sm" href="#/pagamenti/s/noamt">${t('st_miss_b')}</a></div>` : ''}
-    <div class="st-grid">${statTable('st_method', group(e => e.pay, k => t(k ? 'p_' + k : 'p_nom')), true)}${statTable('st_trend', trend, false, 'st_mth')}${statTable('st_type', group(typeCode))}${statTable('st_who', group(e => cap(e.who)))}${statTable('st_cust', custs, true)}</div>`;
+    <div class="st-grid">${statTable('st_method', group(e => e.pay, k => t(k ? 'p_' + k : 'p_nom')), true)}${statTable('st_trend', trend, false, 'st_mth')}${statTable('st_type', group(typeCode))}${statTable('st_who', group(e => cap(e.who)))}${statTable('st_cust', custs, true, 'ti_cust', true)}</div>`;
 }
 // Tabella con barra: i numeri sono scritti accanto, la barra serve solo a confrontarli
-function statTable(title, rows, total = false, first = 'st_name') {
+function statTable(title, rows, total = false, first = 'st_name', link = false) {
   const [f, fm, lab] = ST_MEASURE[sta.by], max = Math.max(...rows.filter(r => !r[2]).map(r => f(r[1])), 0), cols = ['n', 'rep', 'amt', 'rcv'];
   const cells = l => cols.map(k => `<td class="r${k === sta.by ? ' on' : ''}">${ST_MEASURE[k][1](ST_MEASURE[k][0](l))}</td>`).join('');
   return `<section class="panel st-card"><h2>${t(title)}</h2><div class="st-scroll"><table><thead><tr><th scope="col">${t(first)}</th>${cols.map(k => `<th scope="col" class="r">${t(ST_MEASURE[k][2])}</th>`).join('')}</tr></thead><tbody>
-    ${rows.map(([n, l, rest]) => `<tr title="${esc(`${n} · ${t(lab)}: ${fm(f(l))}`)}"><th scope="row">${esc(n)}${rest ? '' : `<span class="bar"><i style="width:${max > 0 ? Math.max(f(l) > 0 ? 1.5 : 0, f(l) / max * 100).toFixed(1) : 0}%"></i></span>`}</th>${cells(l)}</tr>`).join('')}</tbody>${total ? `<tfoot><tr><th scope="row">${t('st_total')}</th>${cells(rows.flatMap(r => r[1]))}</tr></tfoot>` : ''}</table></div></section>`;
+    ${rows.map(([n, l, rest]) => `<tr title="${esc(`${n} · ${t(lab)}: ${fm(f(l))}`)}"><th scope="row">${link && !rest ? `<a href="#/statistiche/c/${encodeURIComponent(custKey(n))}">${esc(n)}</a>` : esc(n)}${rest ? '' : `<span class="bar"><i style="width:${max > 0 ? Math.max(f(l) > 0 ? 1.5 : 0, f(l) / max * 100).toFixed(1) : 0}%"></i></span>`}</th>${cells(l)}</tr>`).join('')}</tbody>${total ? `<tfoot><tr><th scope="row">${t('st_total')}</th>${cells(rows.flatMap(r => r[1]))}</tr></tfoot>` : ''}</table></div></section>`;
+}
+
+/* Clienti: cosa hanno fatto, cosa hanno pagato e cosa manca.
+   Lo stesso cliente può essere scritto con spazi, punti o maiuscole diverse. */
+const custNames = list => new Map(list.map(e => [custKey(e.cust), e.cust]));
+function custRows(list) {
+  const g = new Map(), names = custNames(list), q = custKey(sta.q);
+  list.forEach(e => { const k = custKey(e.cust); if (!g.has(k)) g.set(k, []); g.get(k).push(e); });
+  const v = { due: l => sumOf(l, dueOf), amt: l => sumOf(l, e => e.amt), n: l => l.length }[sta.sort];
+  return [...g].filter(([k]) => !q || k.includes(q)).map(([k, l]) => [k, names.get(k) || '—', l]).sort((a, b) => (v ? v(b[2]) - v(a[2]) : 0) || a[1].localeCompare(b[1], locale()));
+}
+const custTableHTML = list => `<div class="inv-filters"><input type="search" class="text-in" id="st-q" value="${esc(sta.q)}" placeholder="${esc(t('st_find'))}" aria-label="${esc(t('st_find'))}" autocomplete="off">
+    <select class="text-in" data-so aria-label="${esc(t('st_sort'))}">${opts([['due', t('st_miss_c')], ['amt', t('p_billed')], ['n', t('ti_n')], ['name', t('ti_cust')]].map(([k, l]) => [k, `${t('st_sort')}: ${l.toLowerCase()}`]), sta.sort)}</select></div><div id="st-custs">${custListHTML(list)}</div>`;
+function custListHTML(list) {
+  const rows = custRows(list), all = rows.flatMap(r => r[2]);
+  if (!rows.length) return `<p class="clients-empty">${t('ti_none')}</p>`;
+  const cells = l => { const d = sumOf(l, dueOf), no = l.filter(e => e.amt === null).length; return `<td class="r">${intFmt(l.length)}</td><td class="r">${intFmt(sumOf(l, e => e.rep))}</td><td class="r">${eur2(sumOf(l, e => e.amt))}${no ? `<small>${no} ${t('st_noamt')}</small>` : ''}</td><td class="r">${eur2(sumOf(l, e => e.rcv))}</td><td class="r ${d ? 'st-due' : ''}">${eur2(d)}</td>`; };
+  return `<section class="panel st-card st-full"><div class="st-scroll"><table><thead><tr><th scope="col">${t('ti_cust')}</th>${['ti_n', 'ti_rep', 'p_billed', 'st_paid', 'st_miss_c'].map(k => `<th scope="col" class="r">${t(k)}</th>`).join('')}</tr></thead><tbody>${rows.map(([k, n, l]) => `<tr><th scope="row"><a href="#/statistiche/c/${encodeURIComponent(k)}">${esc(n)}</a></th>${cells(l)}</tr>`).join('')}</tbody><tfoot><tr><th scope="row">${t('st_total')} · ${intFmt(rows.length)}</th>${cells(all)}</tr></tfoot></table></div></section>`;
+}
+function clientHTML(key) {
+  const all = ourEntries().filter(e => custKey(e.cust) === key).sort((a, b) => byDate(b, a));
+  if (!all.length) return `<a class="back-link" href="#/statistiche/clienti">${t('back')}</a><p class="clients-empty">${t('st_none')}</p>`;
+  const l = all.filter({ all: () => true, due: e => dueOf(e) > 0, ok: P_STATES.paid }[sta.show]), note = priceNote(all[0].cust), due = sumOf(all, dueOf);
+  const tile = (k, v, c = '') => `<div class="tile sm ${c}"><span class="tile-l">${t(k)}</span><b class="num">${v}</b></div>`, n = k => all.filter({ all: () => true, due: e => dueOf(e) > 0, ok: P_STATES.paid }[k]).length;
+  const by = [...new Set(all.map(typeCode))].map(c => [c, all.filter(e => typeCode(e) === c)]).sort((a, b) => b[1].length - a[1].length);
+  const st = e => (e.amt === null ? `<span class="st-tag">${t('st_noamt')}</span>` : dueOf(e) ? `<span class="st-tag ${isLate(e) ? 'late' : 'due'}">${t('st_missing')} ${eur2(dueOf(e))}</span>` : `<span class="st-tag ok">✓ ${t('st_settled')}</span>`);
+  return `<a class="back-link" href="#/statistiche/clienti">${t('back')}</a><h1 class="form-h st-name">${esc(all[0].cust)}</h1>
+    <div class="tiles">${tile('ti_n', intFmt(all.length))}${tile('ti_rep', intFmt(sumOf(all, e => e.rep)))}${tile('p_billed', eur2(sumOf(all, e => e.amt)))}${tile('st_paid', eur2(sumOf(all, e => e.rcv)))}${tile('st_miss_c', eur2(due), due ? 'is-crit' : '')}</div>
+    <div class="st-info"><p><b>${t('st_type')}:</b> ${by.map(([c, x]) => `${esc(c)} ${intFmt(sumOf(x, e => e.rep))}`).join(' · ')} <small>(${t('ti_rep').toLowerCase()})</small></p><p><b>${t('p_note')}:</b> ${note ? esc(note.note) : t('st_no_note')}</p></div>
+    <div class="st-bar"><div class="seg" role="group" aria-label="${esc(t('st_seen'))}">${['all', 'due', 'ok'].map(k => `<button type="button" data-sh="${k}" aria-pressed="${sta.show === k}">${t('st_f_' + k)} · ${n(k)}</button>`).join('')}</div>${due ? `<button type="button" class="btn btn-sm" data-sc="${esc(key)}">${t('st_copy')}</button>` : ''}</div>
+    ${l.length ? `<section class="panel st-card st-full"><div class="st-scroll"><table class="st-cl"><thead><tr>${['ti_doc', 'ti_date', 'st_type', 'p_inv', 'p_amt', 'p_method', 'st_paid', 'st_status'].map((k, i) => `<th scope="col"${i === 4 || i === 6 ? ' class="r"' : ''}>${k === 'st_type' ? 'Type' : t(k)}</th>`).join('')}</tr></thead><tbody>${l.map(e => `<tr><th scope="row">${e.doc || `<small>${t('ti_no_doc')}</small>`}</th><td>${esc(tiWhen(e))}</td><td>${esc(typeCode(e))} · ${intFmt(e.rep)}</td><td>${esc(e.no) || '—'}</td><td class="r">${e.amt === null ? '—' : eur2(e.amt)}</td><td>${e.pay ? t('p_' + e.pay) : '—'}</td><td class="r">${e.rcv === null ? '—' : eur2(e.rcv)}</td><td>${st(e)}</td></tr>`).join('')}</tbody></table></div></section>` : `<p class="clients-empty">${t('ti_none')}</p>`}`;
+}
+function clientDueText(key) {
+  const l = ourEntries().filter(e => custKey(e.cust) === key && dueOf(e) > 0).sort(byDate);
+  return [t('st_copy_h', { c: l[0].cust }), '', ...l.map(e => `• ${e.no || 'Doc ' + e.doc} · ${tiWhen(e)} · ${eur2(dueOf(e))}`), '', `${t('st_total_due')}: ${eur2(sumOf(l, dueOf))}`].join('\n');
 }
 
 /* ═══ Eventi ═══ */
@@ -369,7 +411,7 @@ function bindPayments() {
     if (el.id === 'fill-conf') { fill.conf = el.checked; fillSum(); }
     if (el.dataset.xf) { xt[el.dataset.xf] = el.type === 'checkbox' ? el.checked : el.value; box.innerHTML = extractHTML(); }
     if (el.matches('[data-xd]')) loc.set('gcp3_dec', el.value);
-    if (el.dataset.xc !== undefined) { const v = el.value.trim(); if (v) OFFICE.typeCodes[el.dataset.xc] = v; else delete OFFICE.typeCodes[el.dataset.xc]; saveOffice(); el.value = typeCode({ item: el.dataset.xc }); }
+    if (el.dataset.xc !== undefined) { const v = el.value.trim(); if (v) OFFICE.typeCodes[el.dataset.xc] = v; else delete OFFICE.typeCodes[el.dataset.xc]; saveOffice(); el.value = codeOf(el.dataset.xc); }
     if (el.dataset.pi) {
       const x = entry(el), k = el.dataset.pi, raw = el.value.trim(), v = k === 'no' ? raw : raw === '' ? null : parseMoney(raw);
       if (Number.isNaN(v) || v < 0) { toast(t('bad_num'), true); patchPay(el.closest('tr'), x); return; }
@@ -390,9 +432,13 @@ function bindPayments() {
 
   const st = $('#statistiche-root');
   st.addEventListener('click', e => {
-    const k = e.target.closest('[data-sk]'), s = e.target.closest('[data-ss]');
-    if (k) { sta.kind = k.dataset.sk; renderStats(); }
-    if (s) { sta.at = statRange(Number(s.dataset.ss))[0].slice(0, 7); renderStats(); }
+    const k = e.target.closest('[data-sk]'), s = e.target.closest('[data-ss]'), h = e.target.closest('[data-sh]'), c = e.target.closest('[data-sc]');
+    if (k) { sta.kind = k.dataset.sk; route(); }
+    if (s) { sta.at = statRange(Number(s.dataset.ss))[0].slice(0, 7); route(); }
+    if (h) { sta.show = h.dataset.sh; route(); }
+    if (c) copyText(clientDueText(c.dataset.sc), t('st_copied'));
   });
-  st.addEventListener('change', e => { if (e.target.matches('[data-sb]')) { sta.by = e.target.value; renderStats(); } if (e.target.dataset.sd && isDay(e.target.value)) { sta[e.target.dataset.sd] = e.target.value; if (sta.from > sta.to) sta[e.target.dataset.sd === 'from' ? 'to' : 'from'] = e.target.value; renderStats(); } });
+  const custs = () => { $('#st-custs').innerHTML = custListHTML(inRange(statRange())); };
+  st.addEventListener('input', e => { if (e.target.id === 'st-q') { sta.q = e.target.value; custs(); } });
+  st.addEventListener('change', e => { if (e.target.matches('[data-so]')) { sta.sort = e.target.value; custs(); } if (e.target.matches('[data-sb]')) { sta.by = e.target.value; route(); } if (e.target.dataset.sd && isDay(e.target.value)) { sta[e.target.dataset.sd] = e.target.value; if (sta.from > sta.to) sta[e.target.dataset.sd === 'from' ? 'to' : 'from'] = e.target.value; route(); } });
 }
