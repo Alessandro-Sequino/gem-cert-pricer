@@ -399,7 +399,14 @@ small.blk { display: block; margin: .15rem 0 0 !important; color: var(--faint) !
 .st-cl tbody th { width: auto; min-width: 0; }
 .st-tag { font-weight: 600; }
 .st-tag.ok { color: var(--emerald); } .st-tag.due { color: var(--danger); } .st-tag.late { color: #744B00; background: #FBF0D9; padding: .15rem .45rem; border-radius: 6px; }
-@media (max-width: 860px) { .st-card.st-full td:nth-child(3), .st-card.st-full thead th:nth-child(3) { display: table-cell; } }
+@media (max-width: 860px) {
+  .st-cl td:nth-child(3), .st-card .st-cl thead th:nth-child(3) { display: table-cell; }
+  /* elenco clienti sul telefono: nome, fatturato e quanto manca; il resto è nella scheda */
+  .st-full table:not(.st-cl) :is(td, thead th):nth-child(2), .st-full table:not(.st-cl) :is(td, thead th):nth-child(3), .st-full table:not(.st-cl) :is(td, thead th):nth-child(5) { display: none; }
+  .st-full thead th { white-space: normal; }
+  #statistiche-root .ti-tabs { justify-content: flex-start; gap: var(--s5); }
+  .st-bar .seg button { padding-inline: .7rem; font-size: .82rem; }
+}
 
 /* ═══ Copie e telefono ═══ */
 .bk-note { margin-bottom: var(--s4); border-color: #E9D09B; background: #FFF9EC; }

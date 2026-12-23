@@ -3834,7 +3834,7 @@ function init() {
   window.addEventListener('hashchange', route);
   renderAll();
   Backup.init();
-  if ('serviceWorker' in navigator && location.protocol !== 'file:') navigator.serviceWorker.register('sw.js').catch(() => { /* resta solo online */ });
+  if (/^https?:$/.test(location.protocol) && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { /* resta solo online */ });
 }
 </script>
 <script src="firebase-config.js"></script>
