@@ -58,10 +58,10 @@ I dati vivono in uno di questi due modi:
 L'Excel «Take-In Details» contiene anche le entrate dell'altra sede. Il file si legge sul dispositivo e, prima di caricarlo, per ogni nome in *Received By* si sceglie:
 
 - **Nostro**: le entrate vanno in *Reception*, *Re-Entry* o *Altro* (tutti gli altri tipi). È già così per chi ha lo stesso nome di un utente dell'app.
-- **Da valutare**: finiscono in una scheda a parte, dove si tengono o si scartano una per una.
+- **Da valutare**: finiscono in una scheda a parte, dove l'amministratore le tiene o le scarta una per una.
 - **Scarta**: le righe non vengono salvate né inviate online.
 
-L'app ricorda le scelte. Ricaricando un file più recente aggiunge le entrate nuove e aggiorna le altre, riconoscendole dal *Doc #*.
+Le scelte sui nomi spettano all'amministratore e l'app le ricorda. Tutti possono caricare un file: con uno più recente l'app aggiunge le entrate nuove e aggiorna le altre, riconoscendole dal *Doc #*.
 
 ### Preventivo con più pezzi
 

@@ -29,7 +29,7 @@ Object.assign(I18N.it, {
   ti_n: 'Entrate', ti_rep: 'Report', ti_st: 'Pietre', ti_wt: 'Carati', ti_date: 'Data', ti_doc: 'Doc', ti_cust: 'Cliente', ti_item: 'Articolo', ti_no_doc: 'senza n.', ti_memo: 'Memo', ti_pk: 'Pacchetti',
   ti_none: 'Nessuna entrata con questi filtri.', ti_more: 'Mostra altre {n}',
   ti_st_todo: 'Da decidere', ti_st_keep: 'Tenute', ti_st_drop: 'Scartate', ti_state: 'Stato', ti_keep: 'Tieni', ti_drop: 'Scarta', ti_undo: 'Ripensaci', ti_kept: 'tenuta', ti_drop_all: 'Scarta tutte le {n} mostrate', ti_drop_conf: 'Scartare tutte le {n} entrate mostrate con questi filtri? Restano recuperabili in «Scartate».',
-  ti_review_p: 'Entrate di {who}. Quelle che tieni compaiono insieme alle nostre in Reception, Re-Entry o Altro.', ti_review_none: 'Non hai indicato nessun nome da valutare: lo scegli quando carichi un file.',
+  ti_review_p: 'Entrate di {who}. Quelle che tieni compaiono insieme alle nostre in Reception, Re-Entry o Altro.', ti_review_ro: 'Solo l\'amministratore può decidere quali tenere.', ti_names_ro: 'Solo l\'amministratore può cambiare queste scelte.', ti_review_none: 'Non hai indicato nessun nome da valutare: lo scegli quando carichi un file.',
   ti_last: 'Ultimo file caricato {when} da {who} · entrate fino al {d}',
   act_ti_import: 'ha caricato', act_ti_keep: 'ha tenuto', act_ti_drop: 'ha scartato', act_ti_undo: 'ha rimesso da valutare', ti_n_rows: '{n} entrate',
 });
@@ -48,7 +48,7 @@ Object.assign(I18N.en, {
   ti_n: 'Receptions', ti_rep: 'Reports', ti_st: 'Stones', ti_wt: 'Carats', ti_date: 'Date', ti_doc: 'Doc', ti_cust: 'Client', ti_item: 'Item', ti_no_doc: 'no number', ti_memo: 'Memo', ti_pk: 'Packets',
   ti_none: 'No receptions match these filters.', ti_more: 'Show {n} more',
   ti_st_todo: 'To decide', ti_st_keep: 'Kept', ti_st_drop: 'Discarded', ti_state: 'Status', ti_keep: 'Keep', ti_drop: 'Discard', ti_undo: 'Undo', ti_kept: 'kept', ti_drop_all: 'Discard all {n} shown', ti_drop_conf: 'Discard all {n} receptions shown with these filters? You can recover them under “Discarded”.',
-  ti_review_p: 'Receptions by {who}. The ones you keep appear with ours in Reception, Re-Entry or Other.', ti_review_none: 'No name is set to be reviewed: choose it when you load a file.',
+  ti_review_p: 'Receptions by {who}. The ones you keep appear with ours in Reception, Re-Entry or Other.', ti_review_ro: 'Only the administrator can decide which ones to keep.', ti_names_ro: 'Only the administrator can change these choices.', ti_review_none: 'No name is set to be reviewed: choose it when you load a file.',
   ti_last: 'Last file loaded {when} by {who} · receptions up to {d}',
   act_ti_import: 'loaded', act_ti_keep: 'kept', act_ti_drop: 'discarded', act_ti_undo: 'put back for review', ti_n_rows: '{n} receptions',
 });
@@ -220,7 +220,7 @@ function tiBodyHTML() {
   const vals = k => { const f = { who: e => e.who, month: tiMonth, kind: e => e.kind, prog: e => e.prog }[k], v = uniq(tiFiltered(k), f); if (ti[k] && !v.includes(ti[k])) v.push(ti[k]); return v; };
   const sel = (k, all, label = x => x) => `<select class="text-in" data-tf="${k}" aria-label="${esc(t('ti_' + k))}">${opts([['', t(all)], ...(k === 'month' ? vals(k).reverse() : vals(k)).map(v => [v, label(v)])], ti[k])}</select>`;
   const mName = m => cap(new Date(m + '-15T12:00:00').toLocaleDateString(locale(), { month: 'long', year: 'numeric' }));
-  return `${review ? `<p class="hint">${esc(t('ti_review_p', { who: reviewers.map(cap).join(', ') }))}</p>
+  return `${review ? `<p class="hint">${esc(t('ti_review_p', { who: reviewers.map(cap).join(', ') }))}${isAdmin() ? '' : ' ' + t('ti_review_ro')}</p>
       <div class="seg ti-state" role="group" aria-label="${esc(t('ti_state'))}">${['todo', 'keep', 'drop'].map(s => `<button type="button" data-ts="${s}" aria-pressed="${ti.state === s}">${t('ti_st_' + s)} · ${tiFiltered('state').filter(e => tiState(e) === s).length}</button>`).join('')}</div>` : ''}
     <div class="inv-filters"><input type="search" class="text-in" id="ti-q" value="${esc(ti.q)}" placeholder="${esc(t('ti_search'))}" aria-label="${esc(t('ti_search'))}" autocomplete="off">
       ${sel('month', 'ti_all_months', mName)}${review && reviewers.length < 2 ? '' : sel('who', 'ti_all_who', cap)}${review || ti.tab === 'other' ? sel('kind', 'ti_all_kind') : ''}${sel('prog', 'ti_all_prog')}</div>
@@ -234,14 +234,14 @@ function tiListHTML() {
   const tile = (k, v) => `<div class="tile sm"><span class="tile-l">${t(k)}</span><b class="num">${v}</b></div>`;
   const rest = list.length - ti.max;
   return `<div class="tiles four">${tile('ti_n', intFmt(list.length))}${tile('ti_rep', intFmt(sum('rep')))}${tile('ti_st', intFmt(sum('st')))}${tile('ti_wt', ctFmt(sum('wt')))}</div>
-    ${review && ti.state === 'todo' ? `<div class="form-act"><button type="button" class="btn btn-sm" data-ta="dropall">${t('ti_drop_all', { n: list.length })}</button></div>` : ''}
+    ${review && isAdmin() && ti.state === 'todo' ? `<div class="form-act"><button type="button" class="btn btn-sm" data-ta="dropall">${t('ti_drop_all', { n: list.length })}</button></div>` : ''}
     <div class="ti-wrap"><table class="ti"><thead><tr>${['ti_doc', 'ti_date', 'ti_cust', 'ti_prog', 'ti_rep', 'ti_st', 'ti_wt', 'ti_who'].map((k, i) => `<th scope="col"${i > 3 && i < 7 ? ' class="r"' : ''}>${t(k)}</th>`).join('')}</tr></thead><tbody>
     ${list.slice(0, ti.max).map(e => `<tr data-k="${esc(e.k)}"><th scope="row">${e.doc || `<small>${t('ti_no_doc')}</small>`}</th>
       ${cell('ti_date', esc(tiWhen(e)))}
       <td class="ti-c"><b>${esc(e.cust || '—')}</b>${[review || ti.tab === 'other' ? `<span class="cat-chip">${esc(e.kind)}</span>` : '', e.memo && esc(`${t('ti_memo')} ${e.memo}`), e.com && esc(e.com)].filter(Boolean).map(x => `<small>${x}</small>`).join('')}</td>
       <td class="ti-p">${esc(e.prog)}<small>${esc(e.item)}</small></td>
       ${cell('ti_rep', intFmt(e.rep), 'r')}${cell('ti_st', intFmt(e.st) + (e.pk ? `<small>${esc(t('ti_pk'))} ${intFmt(e.pk)}</small>` : ''), 'r')}${cell('ti_wt', e.wt ? ctFmt(e.wt) : '—', 'r')}
-      <td class="ti-w" data-l="${esc(t('ti_who'))}"><span>${esc(cap(e.who))}${!review && tiClass(e.who) === 'review' ? ` <span class="custom-chip">${t('ti_kept')}</span>` : ''}</span>${review ? `<span class="ti-act">${e.dec ? `<button type="button" class="btn btn-sm" data-ta="undo">${t('ti_undo')}</button>` : `<button type="button" class="btn btn-sm btn-gold" data-ta="keep">${t('ti_keep')}</button><button type="button" class="btn btn-sm" data-ta="drop">${t('ti_drop')}</button>`}</span>` : ''}</td></tr>`).join('')}
+      <td class="ti-w" data-l="${esc(t('ti_who'))}"><span>${esc(cap(e.who))}${!review && tiClass(e.who) === 'review' ? ` <span class="custom-chip">${t('ti_kept')}</span>` : ''}</span>${review && isAdmin() ? `<span class="ti-act">${e.dec ? `<button type="button" class="btn btn-sm" data-ta="undo">${t('ti_undo')}</button>` : `<button type="button" class="btn btn-sm btn-gold" data-ta="keep">${t('ti_keep')}</button><button type="button" class="btn btn-sm" data-ta="drop">${t('ti_drop')}</button>`}</span>` : ''}</td></tr>`).join('')}
     </tbody></table></div>${rest > 0 ? `<div class="empty-act"><button type="button" class="btn" data-ta="more">${t('ti_more', { n: Math.min(rest, TI_PAGE) })}</button></div>` : ''}`;
 }
 
@@ -274,23 +274,23 @@ function tiPreviewHTML() {
   const p = tiPlan();
   return `<form class="panel form" data-f="takein" data-keep><h2 class="form-h">${t('ti_prev_h')}</h2>
     <p class="hint">${esc(L.file)} · ${esc(t('ti_prev_p', { n: intFmt(L.rows.length), a: fmtDay(p.from), b: fmtDay(p.to) }))}${L.bad ? ' ' + esc(t('ti_bad_rows', { n: L.bad })) : ''}</p>
-    <div class="fld"><span class="fld-l">${t('ti_names')}</span><small>${t('ti_names_p')}</small></div>
-    <div class="ti-names">${names.map(x => `<div class="ti-name" data-n="${esc(x)}"><span><b>${esc(cap(x))}</b> <small>${intFmt(n[x])}${!first && !OFFICE.tiNames[x] ? ` · <em>${t('ti_new_name')}</em>` : ''}</small></span><select class="text-in" aria-label="${esc(cap(x))}">${opts([['own', t('ti_own')], ['review', t('ti_rev')], ['skip', t('ti_skip')]], L.names[x])}</select></div>`).join('')}</div>
+    <div class="fld"><span class="fld-l">${t('ti_names')}</span><small>${t(isAdmin() ? 'ti_names_p' : 'ti_names_ro')}</small></div>
+    <div class="ti-names">${names.map(x => `<div class="ti-name" data-n="${esc(x)}"><span><b>${esc(cap(x))}</b> <small>${intFmt(n[x])}${!first && !OFFICE.tiNames[x] ? ` · <em>${t('ti_new_name')}</em>` : ''}</small></span><select class="text-in" aria-label="${esc(cap(x))}"${isAdmin() ? '' : ' disabled'}>${opts([['own', t('ti_own')], ['review', t('ti_rev')], ['skip', t('ti_skip')]], L.names[x])}</select></div>`).join('')}</div>
     <div id="ti-sum"></div></form>`;
 }
 function tiPreviewSum() {
   const p = tiPlan(), n = p.add.length + p.upd.length;
   $('#ti-sum').innerHTML = `<p class="ti-total">${t('ti_sum', { own: intFmt(p.own), rev: intFmt(p.review), skip: intFmt(p.skip) })}</p>
     <p class="hint">${t('ti_diff', { a: intFmt(p.add.length), u: intFmt(p.upd.length), s: intFmt(p.same) })}</p>
-    ${p.gone.length ? `<label class="check"><input type="checkbox" id="ti-gone"${ti.load.gone ? ' checked' : ''}><span>${t('ti_gone', { n: p.gone.length })}<small class="blk">${t('ti_gone_p')}</small></span></label>` : ''}
+    ${p.gone.length && isAdmin() ? `<label class="check"><input type="checkbox" id="ti-gone"${ti.load.gone ? ' checked' : ''}><span>${t('ti_gone', { n: p.gone.length })}<small class="blk">${t('ti_gone_p')}</small></span></label>` : ''}
     <div class="form-act"><button class="btn btn-gold">${n ? t('ti_go', { n: intFmt(n) }) : t('ti_go0')}</button><button type="button" class="btn" data-ta="cancel">${t('cancel')}</button></div>`;
 }
 function confirmTakein() {
   const L = ti.load, p = tiPlan();
-  Object.assign(OFFICE.tiNames, L.names);
+  if (isAdmin()) Object.assign(OFFICE.tiNames, L.names);
   for (const e of [...p.add, ...p.upd]) TAKEIN.set(e.k, e);
   for (const e of [...TAKEIN.values()]) if (tiClass(e.who) === 'skip') TAKEIN.delete(e.k);
-  if (L.gone) p.gone.forEach(e => TAKEIN.delete(e.k));
+  if (L.gone && isAdmin()) p.gone.forEach(e => TAKEIN.delete(e.k));
   OFFICE.tiLast = { ts: nowIso(), by: USER?.name || '', to: !OFFICE.tiLast || p.to > OFFICE.tiLast.to ? p.to : OFFICE.tiLast.to };
   ti.load = null; clearDirty();
   saveTakein();
@@ -299,7 +299,9 @@ function confirmTakein() {
 }
 
 const tiLabel = e => `${e.doc ? 'Doc ' + e.doc : t('ti_no_doc')} · ${e.cust}`;
+// Tenere o scartare le entrate «da valutare» spetta all'amministratore
 function decideTakein(e, dec) {
+  if (!needAdmin()) return;
   e.dec = dec; saveTakein();
   logAct('takein', { k: 'ti_keep', x: 'ti_drop', '': 'ti_undo' }[dec], { what: tiLabel(e) });
   const y = scrollY; renderTakein(); window.scrollTo({ top: y, behavior: 'instant' });
@@ -321,7 +323,7 @@ function bindTakein() {
       case 'undo': decideTakein(rec, ''); break;
       case 'dropall': {
         const l = tiFiltered();
-        if (!confirm(t('ti_drop_conf', { n: l.length }))) return;
+        if (!needAdmin() || !confirm(t('ti_drop_conf', { n: l.length }))) return;
         l.forEach(x => { x.dec = 'x'; }); saveTakein(); logAct('takein', 'ti_drop', { what: t('ti_n_rows', { n: l.length }) }); renderTakein(); break;
       }
     }

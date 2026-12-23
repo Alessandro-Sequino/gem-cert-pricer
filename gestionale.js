@@ -254,8 +254,9 @@ function officeImport(d) {
   saveOffice();
 }
 
+const isAdmin = () => !OFFICE.users.length || !!USER?.admin;
 const needAdmin = () => {
-  if (!OFFICE.users.length || USER?.admin) return true;
+  if (isAdmin()) return true;
   toast(t('need_admin'), true);
   return false;
 };
