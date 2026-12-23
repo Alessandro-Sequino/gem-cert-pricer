@@ -10,6 +10,10 @@ tariffario-*.json
 *.gcp.json
 !sample-pricing.gcp.json
 
+# Esportazioni del gestionale aziendale (nomi dei clienti): mai nel repository
+*.xlsx
+*.xls
+
 # ── Editor e OS ──────────────────────────────────────────────────────────────
 .DS_Store
 Thumbs.db
