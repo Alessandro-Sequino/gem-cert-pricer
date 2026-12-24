@@ -523,3 +523,21 @@ small.blk { display: block; margin: .15rem 0 0 !important; color: var(--faint) !
   .td-act { flex-basis: 100%; }
   .td-act .btn { flex: 1; min-height: 44px; }
 }
+
+/* ═══ Cassa ═══ */
+.mv-start { margin-bottom: var(--s4); }
+.mv-now { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: var(--s5); align-items: center; border-color: var(--black); }
+#cash-root .panel + .panel { margin-top: var(--s4); }
+.mv-now .big { display: block; font-family: var(--font-display); font-weight: 500; font-size: clamp(2rem, 5vw, 2.8rem); line-height: 1.15; }
+.mv-sum { display: grid; font-size: var(--text-sm); }
+.mv-sum > div { display: flex; justify-content: space-between; gap: var(--s3); padding: .35rem 0; }
+.mv-sum > div + div { border-top: 1px solid var(--line); }
+.mv-sum span { color: var(--muted); }
+.mv-ask { border-color: #E9D09B; background: #FFF9EC; }
+.mv-ask h2, .mv-h { font-size: 1.25rem; }
+.mv-ask .form-act { margin-top: var(--s3); }
+.mv-scroll { max-height: 430px; overflow-y: auto; }
+.td-v.neg { color: var(--danger); } .td-v.pos { color: var(--emerald); }
+.mv-off .td-main, .mv-off .td-v { opacity: .5; }
+.mv-off .td-v { text-decoration: line-through; }
+@media (max-width: 720px) { .mv-now { grid-template-columns: minmax(0, 1fr); gap: var(--s3); } .mv-scroll { max-height: none; } }

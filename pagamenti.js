@@ -128,8 +128,9 @@ function patchPay(row, e) {
   const tl = $('#pay-tiles'); if (tl) tl.innerHTML = payTiles(payFiltered());
 }
 function setPay(e, patch) {
-  const from = payText(e);
+  const from = payText(e), was = cashOf(e);
   Object.assign(e, patch);
+  trackCash(e, was, false);
   saveTakein();
   logLater('pay:' + e.k, 'payments', 'pay', () => tiLabel(e), from, () => payText(e));
 }
@@ -314,7 +315,7 @@ function saveFill() {
   const p = fillPlan(), B = batchOf(p), todo = [...B.fill, ...(fill.conf ? B.conf : [])];
   if (fill.keep) for (const [e, r] of B.held) { keepHeld(e); todo.push([e, r, PAY_KEYS.filter(k => hasVal(r[k]))]); }
   if (fill.add) for (const r of B.add) todo.push([entryFromExcel(r), r, PAY_KEYS.filter(k => hasVal(r[k]))]);
-  for (const [e, r, ks] of todo) ks.forEach(k => { e[k] = r[k]; });
+  for (const [e, r, ks] of todo) { const was = cashOf(e); ks.forEach(k => { e[k] = r[k]; }); trackCash(e, was, true); }
   // righe identiche al file: sono già riportate, non vanno proposte di nuovo
   for (const [e, r] of [...todo, ...p.same]) if (PAY_KEYS.every(k => (hasVal(r[k]) ? r[k] : k === 'no' || k === 'pay' ? '' : null) === e[k])) e.exp = expSig(e);
   saveTakein(); logAct('payments', 'pay_fill', { what: t('ti_n_rows', { n: todo.length }) });

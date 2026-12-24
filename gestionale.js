@@ -212,7 +212,11 @@ function normItemRec(d) {
 }
 const normCashRec = d => ({
   id: str(d.id, 60) || newId(), date: isDay(d.date) ? d.date : localDay(), ant: numOrNull(d.ant), real: Number(d.real) || 0, exp: Number(d.exp) || 0,
-  note: str(d.note, 500), by: str(d.by, 60), upd: isoOrNull(d.upd),
+  note: str(d.note, 500), by: str(d.by, 60), upd: isoOrNull(d.upd), at: isoOrNull(d.at),   // at: momento in cui si è contato (cassa.js)
+});
+const normMove = d => ({
+  id: str(d.id, 60) || newId(), date: isDay(d.date) ? d.date : localDay(), ts: isoOrNull(d.ts) || nowIso(), amt: round2(Number(d.amt) || 0), kind: pick(d.kind, ['pay', 'exp', 'ant', 'bank', 'out', 'in'], 'out'),
+  note: str(d.note, 200), k: str(d.k, 60), st: pick(d.st, ['', 'q', 'x'], ''), by: str(d.by, 60),
 });
 const normUserRec = d => ({
   id: str(d.id, 60) || newId(), name: str(d.name, 60), admin: d.admin === true, email: str(d.email, 120),
@@ -232,7 +236,7 @@ const arr = a => (Array.isArray(a) ? a : []);
 
 function normOffice(d) {
   return {
-    users: arr(d?.users).map(normUserRec), items: arr(d?.items).map(normItemRec), cash: arr(d?.cash).map(normCashRec),
+    users: arr(d?.users).map(normUserRec), items: arr(d?.items).map(normItemRec), cash: arr(d?.cash).map(normCashRec), moves: arr(d?.moves).map(normMove).filter(m => m.amt),
     cats: normCats(d?.cats), staleDays: normStale(d?.staleDays), tiNames: normTiNames(d?.tiNames), tiLast: normTiLast(d?.tiLast),
     typeCodes: normCodes(d?.typeCodes), prices: normPrices(d?.prices), cards: normCards(d?.cards), copyOk: d?.copyOk === true,
   };
@@ -259,10 +263,10 @@ function saveOffice() {
 }
 const hasCompany = () => isConfigured() || OFFICE.users.length > 0 || OFFICE.items.length > 0 || OFFICE.cash.length > 0 || TAKEIN.size > 0 || Sync.linked();
 
-const officeExport = () => ({ items: OFFICE.items, cash: OFFICE.cash, cats: OFFICE.cats, staleDays: OFFICE.staleDays, tiNames: OFFICE.tiNames, tiLast: OFFICE.tiLast, typeCodes: OFFICE.typeCodes, prices: OFFICE.prices, cards: OFFICE.cards, copyOk: OFFICE.copyOk, takein: takeinExport() });
+const officeExport = () => ({ items: OFFICE.items, cash: OFFICE.cash, moves: OFFICE.moves, cats: OFFICE.cats, staleDays: OFFICE.staleDays, tiNames: OFFICE.tiNames, tiLast: OFFICE.tiLast, typeCodes: OFFICE.typeCodes, prices: OFFICE.prices, cards: OFFICE.cards, copyOk: OFFICE.copyOk, takein: takeinExport() });
 function officeImport(d) {
   const n = normOffice(d);
-  Object.assign(OFFICE, { items: n.items, cash: n.cash, cats: n.cats, staleDays: n.staleDays });
+  Object.assign(OFFICE, { items: n.items, cash: n.cash, moves: n.moves, cats: n.cats, staleDays: n.staleDays });
   if (d.prices) Object.assign(OFFICE, { typeCodes: n.typeCodes, prices: n.prices });
   if (d.cards) OFFICE.cards = n.cards;
   if (d.takein) { Object.assign(OFFICE, { tiNames: n.tiNames, tiLast: n.tiLast }); takeinImport(d.takein); OFFICE.copyOk = n.copyOk || !anyCopy(); }
@@ -570,7 +574,7 @@ function renderOfficeHome() {
   const names = l => (l.length ? l.slice(0, 3).map(i => esc(i.name)).join(' · ') + (l.length > 3 ? ' ' + t('tile_and', { n: l.length - 3 }) : '') : t(OFFICE.items.length ? 'tile_ok' : 'tile_none'));
   const by = p => OFFICE.items.filter(i => effPrio(i) === p);
   const crit = by('crit'), next = by('next'), stale = OFFICE.items.filter(isStale);
-  const last = cashSorted()[0];
+  const last = cashSorted()[0], now = cashExpected();
   const tile = (href, cls, label, big, sub) => `<a class="tile ${cls}" href="${href}"><span class="tile-l">${label}</span><b class="num">${big}</b><small>${sub}</small></a>`;
   const recent = USER?.admin ? logList().slice(0, 6) : [];
   $('#home-office').innerHTML = `<div class="page-head"><div><span class="eyebrow">${t('home_office_eyebrow')}</span>
@@ -581,7 +585,7 @@ function renderOfficeHome() {
       ${tile('#/inventario/f/crit', crit.length ? 'is-crit' : '', t('tile_crit'), crit.length, names(crit))}
       ${tile('#/inventario/f/next', next.length ? 'is-next' : '', t('tile_next'), next.length, names(next))}
       ${tile('#/inventario/f/stale', '', t('tile_stale'), stale.length, names(stale))}
-      ${tile('#/cash', last ? diffClass(last) : '', t('tile_cash'), last ? eur2(last.real) : '—', last ? `${esc(fmtDay(last.date))} · ${t('diff_s', { v: eurDiff(cashDiff(last)) })}` : t('tile_no_cash'))}
+      ${tile('#/cash', last ? diffClass(last) : '', t('tile_cash'), last ? eur2(last.real) : '—', last ? `${esc(fmtDay(last.date))} · ${t('diff_s', { v: eurDiff(cashDiff(last)) })}${now ? `<br>${t('mv_home', { v: eur2(now.total) })}` : ''}` : t('tile_no_cash'))}
     </div>
     ${recent.length ? `<div class="panel recent"><div class="panel-title">${t('recent')}</div>${recent.map(logRow).join('')}<a class="btn btn-sm" href="#/registro">${t('see_all')}</a></div>` : ''}`;
 }
@@ -931,26 +935,27 @@ function invAction(act, el) {
 
 /* ═══════════════════════════════════════════════════════════════════════════
    CONTABILITÀ CASH — controlli periodici
-   Differenza = cash reale (cassaforte) − cash che dovrebbe esserci.
+   Differenza = cash reale (cassaforte) − cash che dovrebbe esserci, che dal
+   primo controllo in poi calcola l'app (cassa.js).
    Il cash ad Anversa è separato e non entra nel conto.
    ═══════════════════════════════════════════════════════════════════════════ */
-let cashPanel = '';   // '' | 'new' | 'paste' | id del controllo in modifica
+let cashPanel = '';   // '' | 'new' | 'paste' | 'move' | id del controllo | 'mv:' + id del movimento in modifica
 const cashDiff = c => round2(c.real - c.exp);
-const cashSorted = () => OFFICE.cash.slice().sort((a, b) => (a.date === b.date ? (String(a.upd) < String(b.upd) ? 1 : -1) : a.date < b.date ? 1 : -1));
+const cashSorted = () => OFFICE.cash.slice().sort((a, b) => (a.date === b.date ? (String(a.at || a.upd) < String(b.at || b.upd) ? 1 : -1) : a.date < b.date ? 1 : -1));
 const diffClass = c => { const d = cashDiff(c); return Math.abs(d) < 0.005 ? 'd-zero' : d > 0 ? 'd-pos' : 'd-neg'; };
 const cashText = c => `${t('c_real')} ${eur2(c.real)} · ${t('c_exp')} ${eur2(c.exp)} · ${t('c_ant')} ${eur2(c.ant)}`;
 
 function renderCash() {
   const box = $('#cash-root'), list = cashSorted(), last = list[0];
-  if (!['', 'new', 'paste'].includes(cashPanel) && !OFFICE.cash.some(c => c.id === cashPanel)) cashPanel = '';
+  if (!['', 'new', 'paste', 'move'].includes(cashPanel) && !OFFICE.cash.some(c => c.id === cashPanel) && !mvEditing()) cashPanel = '';
   const max = Math.max(...list.map(c => Math.abs(cashDiff(c))), 0.01);
-  const tools = `<div class="tool-row"><button type="button" class="btn btn-gold" data-ca="new">${t('cash_new')}</button><button type="button" class="btn" data-ca="paste">${t('cash_paste')}</button></div>`;
-  const panel = cashPanel === 'paste' ? cashPasteHTML() : cashPanel ? cashFormHTML() : '';
+  const tools = `<div class="tool-row"><button type="button" class="btn btn-gold" data-ca="new">${t(cashBase() ? 'mv_count' : 'cash_new')}</button>${cashBase() ? `<button type="button" class="btn" data-ca="move">${t('mv_new')}</button>` : ''}<button type="button" class="btn" data-ca="paste">${t('cash_paste')}</button></div>`;
+  const panel = cashPanel === 'paste' ? cashPasteHTML() : cashPanel === 'move' || mvEditing() ? moveFormHTML() : cashPanel ? cashFormHTML() : '';
   if (!last) {
     box.innerHTML = panel || `<div class="panel empty-state"><h2>${t('cash_empty_h')}</h2><p>${t('cash_empty')}</p><div class="empty-act">${tools}</div></div>`;
   } else {
     const prev = list[1];
-    box.innerHTML = `${panel || tools}
+    box.innerHTML = `${panel || tools}${cashNowHTML()}
       <div class="panel cash-last ${diffClass(last)}"><div><span class="tile-l">${t('cash_last')} · ${esc(fmtDay(last.date))}</span><b class="num big">${eur2(last.real)}</b>${prev ? `<small>${t('cash_since', { v: eurDiff(round2(last.real - prev.real)) })}</small>` : ''}</div>
         <div><span class="tile-l">${t('c_diff')}</span><b class="num big diff">${eurDiff(cashDiff(last))}</b><small>${t(diffClass(last) === 'd-zero' ? 'd_ok' : diffClass(last) === 'd-pos' ? 'd_more' : 'd_less')}</small></div>
         <div><span class="tile-l">${t('c_ant')}</span><b class="num big">${eur2(last.ant)}</b></div></div>
@@ -960,7 +965,7 @@ function renderCash() {
         <td class="dcell ${diffClass(c)}" data-l="${esc(t('c_diff'))}" style="--k:${Math.round(12 + 38 * Math.abs(cashDiff(c)) / max)}%">${eurDiff(cashDiff(c))}</td>
         <td class="acts"><button type="button" class="btn btn-sm" data-ca="edit">${t('edit_s')}</button></td></tr>`).join('')}</tbody></table></div>`;
   }
-  updateCashDiff(); updateCashPaste();
+  syncCashExp(true); syncMoveForm(true); updateCashDiff(); updateCashPaste();
 }
 function cashFormHTML() {
   const c = OFFICE.cash.find(x => x.id === cashPanel), last = cashSorted()[0];
@@ -968,7 +973,7 @@ function cashFormHTML() {
   const money = (name, val, hint) => fieldHTML(t('c_' + name), `<input class="text-in num" name="${name}" inputmode="decimal" autocomplete="off" value="${esc(v(val))}" placeholder="0,00">`, hint);
   return `<form class="panel form" data-f="cash" data-keep data-id="${c ? esc(c.id) : ''}"><h2 class="form-h">${t(c ? 'cash_edit_h' : 'cash_new_h')}</h2><div class="form-grid">
     ${fieldHTML(t('c_date'), `<input class="text-in" type="date" name="date" value="${c ? c.date : localDay()}">`)}
-    ${money('ant', c ? c.ant : last?.ant)}${money('real', c?.real, t('c_real_hint'))}${money('exp', c?.exp)}
+    ${money('ant', c ? c.ant : last?.ant)}${money('real', c?.real, t('c_real_hint'))}${money('exp', c?.exp, '<span id="exp-hint"></span>')}
     ${fieldHTML(t('c_note'), `<input class="text-in" name="note" maxlength="500" value="${esc(c?.note || '')}" autocomplete="off">`, '', 'wide')}</div>
     <p class="cash-live" id="cash-live" aria-live="polite"></p>
     <div class="form-act"><button class="btn btn-gold">${t('save')}</button><button type="button" class="btn" data-ca="close">${t('cancel')}</button>${c ? `<button type="button" class="btn btn-ghost-danger" data-ca="del">${t('del')}</button>` : ''}</div></form>`;
@@ -982,9 +987,10 @@ function updateCashDiff() {
 }
 function saveCashForm(f) {
   const old = OFFICE.cash.find(x => x.id === f.dataset.id);
-  const real = parseMoney(f.real.value), exp = parseMoney(f.exp.value), antRaw = f.ant.value.trim(), ant = antRaw === '' ? null : parseMoney(antRaw);
+  // primo controllo senza un valore da confrontare: si parte dal cash contato
+  const base = cashBase(), real = parseMoney(f.real.value), exp = !old && !base && !f.exp.value.trim() ? real : parseMoney(f.exp.value), antRaw = f.ant.value.trim(), ant = antRaw === '' ? null : parseMoney(antRaw);
   if (!isDay(f.date.value) || !Number.isFinite(real) || !Number.isFinite(exp) || Number.isNaN(ant)) { toast(t('err_cash'), true); return; }
-  const rec = normCashRec({ id: old?.id, date: f.date.value, ant, real, exp, note: f.note.value.trim(), by: old?.by || USER?.name || '', upd: nowIso() });
+  const rec = normCashRec({ id: old?.id, date: f.date.value, ant, real, exp, note: f.note.value.trim(), by: old?.by || USER?.name || '', upd: nowIso(), at: old ? old.at : base || f.date.value === localDay() ? nowIso() : null });
   const from = old && `${fmtDay(old.date)} · ${cashText(old)}`;
   if (old) Object.assign(old, rec); else OFFICE.cash.push(rec);
   saveOffice();
@@ -1026,12 +1032,12 @@ function saveCashPaste(f) {
   clearDirty(); cashPanel = ''; renderCash(); toast(t('cash_paste_done', { n: rows.length }));
 }
 function cashAction(act, el) {
-  if (['new', 'paste', 'close', 'edit'].includes(act)) {
+  if (['new', 'paste', 'close', 'edit', 'move'].includes(act) || act.startsWith('mv:')) {
     if (formDirty() && !confirm(t('confirm_leave'))) return;
     clearDirty();
     cashPanel = act === 'close' ? '' : act === 'edit' ? el.closest('tr').dataset.id : act;
     renderCash();
-    if (cashPanel) { const f = $('#cash-root form'); f.scrollIntoView({ block: 'nearest' }); (f.real || f.txt).focus(); }
+    if (cashPanel) { const f = $('#cash-root form'); f.scrollIntoView({ block: 'nearest' }); (f.real || f.txt || f.amt).focus(); }
   }
   if (act === 'del') {
     const c = OFFICE.cash.find(x => x.id === cashPanel);
@@ -1106,6 +1112,7 @@ function bindOffice() {
   bindPayments();
   bindCusts();
   bindToday();
+  bindMoves();
   $('#user-chip').addEventListener('click', switchUser);
   $('#nav-more').addEventListener('click', () => { const on = document.body.classList.toggle('nav-open'); $('#nav-more').setAttribute('aria-expanded', String(on)); });
   document.addEventListener('click', e => { if (!e.target.closest('.nav')) closeNavMore(); });
@@ -1196,7 +1203,7 @@ function bindOffice() {
   });
 
   $('#main').addEventListener('submit', e => {
-    const f = e.target, h = { item: saveItemForm, bulk: saveBulk, cash: saveCashForm, cashpaste: saveCashPaste, takein: confirmTakein, payfill: saveFill, review: () => settle('form'), price: savePrice, card: saveCard, invfile: saveInvFile, phone: makePhone, user: addUser, pw: changePw, order: () => {} }[f.dataset.f];
+    const f = e.target, h = { item: saveItemForm, bulk: saveBulk, cash: saveCashForm, move: saveMove, cashpaste: saveCashPaste, takein: confirmTakein, payfill: saveFill, review: () => settle('form'), price: savePrice, card: saveCard, invfile: saveInvFile, phone: makePhone, user: addUser, pw: changePw, order: () => {} }[f.dataset.f];
     if (h) { e.preventDefault(); h(f); }
   });
 }

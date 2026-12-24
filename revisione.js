@@ -145,7 +145,8 @@ function settle(how) {
   }
   const e = x.e, from = payText(e);
   if (!isOurs(e)) { keepHeld(e); logAct('takein', 'ti_keep', { what: tiLabel(e) }); }
-  Object.assign(e, v);
+  const was = cashOf(e);
+  Object.assign(e, v); trackCash(e, was, true);
   if (r) {
     // ciò che resta diverso dal file ricompare in «Estrai per Excel» tra le righe modificate
     e.exp = expSig({ ...e, no: r.no || '', amt: r.amt, pay: r.pay || '', rcv: r.rcv });

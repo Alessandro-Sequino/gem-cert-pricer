@@ -48,6 +48,7 @@ const Sync = (() => {
     if (base['app/office'] || canon(settings(OFFICE)) !== canon(settings(normOffice(null)))) out['app/office'] = settings(OFFICE);
     if (Object.keys(OFFICE.prices).length) out['app/prices'] = OFFICE.prices;
     if (Object.keys(OFFICE.cards).length) out['app/cards'] = OFFICE.cards;
+    if (OFFICE.moves.length || base['app/moves']) out['app/moves'] = Object.fromEntries(OFFICE.moves.map(m => [m.id, m]));
     Object.assign(out, takeinDocs());
     r.clients.forEach(c => { out['clients/' + docId(c.id)] = c; });
     r.quotes.forEach(q => { out['quotes/' + docId(q.id)] = q; });
@@ -66,6 +67,7 @@ const Sync = (() => {
     if (path === 'app/office') { if (data) Object.assign(OFFICE, { cats: normCats(data.cats), staleDays: normStale(data.staleDays), tiNames: normTiNames(data.tiNames), tiLast: normTiLast(data.tiLast), typeCodes: normCodes(data.typeCodes) }); return; }
     if (path === 'app/prices') { OFFICE.prices = { ...(firstLink ? OFFICE.prices : {}), ...normPrices(data) }; return; }
     if (path === 'app/cards') { OFFICE.cards = { ...(firstLink ? OFFICE.cards : {}), ...normCards(data) }; return; }
+    if (path === 'app/moves') { const l = Object.values(data || {}).map(normMove), ids = new Set(l.map(m => m.id)); OFFICE.moves = [...(firstLink ? OFFICE.moves.filter(m => !ids.has(m.id)) : []), ...l]; return; }
     if (path.startsWith('app/ti-')) { applyTakein(did.slice(3), data, firstLink); return; }
     if (col === 'clients') put(r.clients, data && normClients([data])[0]);
     if (col === 'quotes') put(r.quotes, data && normQuotes([data])[0]);
@@ -86,7 +88,7 @@ const Sync = (() => {
       else if (mine === base[path] || firstLink) {
         if (firstLink && path === 'app/rates' && mine && mine !== c && !backupDone) { backupDone = true; exportRates(); setTimeout(() => toast(t('link_backup')), 600); }
         applyDoc(path, data, r); applied.push(path);
-        if (firstLink && (path.startsWith('app/ti-') || path === 'app/prices' || path === 'app/cards')) merged[path] = c;
+        if (firstLink && (path.startsWith('app/ti-') || path === 'app/prices' || path === 'app/cards' || path === 'app/moves')) merged[path] = c;
       }
       raw[path] = c;
     }

@@ -31,7 +31,7 @@ La sincronizzazione tra dispositivi con Firebase è già nel codice ma **spenta*
 | **Home** | Riepilogo dell'ufficio (scorte critiche, ultimo controllo cash) e i tre percorsi di stima |
 | **Da fare oggi** | Fatture in ritardo, out da registrare, copie da stampare e scorte da ordinare, da segnare sul posto |
 | **Inventario** | Materiali per funzione o priorità d'ordine, scorte esatte, stimate o a livello, data dell'ultimo controllo, lista ordini |
-| **Cash** | Controlli periodici: cash reale, cash che dovrebbe esserci, differenza; righe incollabili da Excel |
+| **Cash** | Quanto cash dovrebbe esserci adesso, calcolato da incassi e uscite; controlli periodici con la differenza; righe incollabili da Excel |
 | **Take-in** | Entrate della propria sede, filtrate dall'Excel «Take-In Details»: Reception, Re-Entry, Altro e Da valutare |
 | **Pagamenti** | Fattura, importo, bonifico o cash, incassato e copia per l'ufficio di ogni entrata; estrazione per l'Excel condiviso e confronto riga per riga |
 | **Statistiche** | Riepilogo per mese, trimestre, anno o date a scelta (solo amministratore) |
@@ -56,6 +56,7 @@ La sincronizzazione tra dispositivi con Firebase è già nel codice ma **spenta*
 - **✓ Confermo** aggiorna la data del controllo senza cambiare la quantità; dopo 30 giorni (modificabili) il materiale risulta *da ricontrollare*.
 - **Incolla elenco** crea i materiali da una lista di appunti: uno per riga, `Nome: quantità unità`; una riga che finisce con `:` è il titolo della funzione.
 - **Carica file** aggiunge i materiali da un file `gcp-inventory-v1` (`{ format, date, items: [{ name, cat, qty, unit, … }] }`), con anteprima; quelli già presenti cambiano solo se richiesto.
+- **Cash che dovrebbe esserci** = cash contato nell'ultimo controllo + incassi cash + altre entrate − uscite (spese, invii ad Anversa, banca). Gli incassi cash segnati nei Pagamenti si aggiungono da soli; quelli arrivati dall'Excel o di entrate di oltre 30 giorni fa si confermano nella pagina Cash. Il calcolo parte dal primo controllo registrato con la data di oggi.
 - **Cash**: differenza = cash reale − cash che dovrebbe esserci. Il cash ad Anversa è annotato a parte e non entra nel conto.
 
 ### Take-in
@@ -358,6 +359,7 @@ gem-cert-pricer/
 ├── revisione.js           # Incongruenze con l'Excel, una per una
 ├── clienti.js             # Schede clienti
 ├── oggi.js                # Da fare oggi
+├── cassa.js               # Movimenti e cash che dovrebbe esserci
 ├── copie.js               # Copie di sicurezza e file per il telefono
 ├── sync.js                 # Sincronizzazione con Firebase (spenta)
 ├── firebase-config.js      # null = dati solo su questo PC
