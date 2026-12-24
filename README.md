@@ -29,10 +29,11 @@ La sincronizzazione tra dispositivi con Firebase è già nel codice ma **spenta*
 | Schermata | Descrizione |
 |---|---|
 | **Home** | Riepilogo dell'ufficio (scorte critiche, ultimo controllo cash) e i tre percorsi di stima |
+| **Da fare oggi** | Fatture in ritardo, out da registrare, copie da stampare e scorte da ordinare, da segnare sul posto |
 | **Inventario** | Materiali per funzione o priorità d'ordine, scorte esatte, stimate o a livello, data dell'ultimo controllo, lista ordini |
-| **Cash** | Controlli periodici: cash reale, cash che dovrebbe esserci, differenza; righe incollabili da Excel |
+| **Cash** | Quanto cash dovrebbe esserci adesso, calcolato da incassi e uscite; controlli periodici con la differenza; righe incollabili da Excel |
 | **Take-in** | Entrate della propria sede, filtrate dall'Excel «Take-In Details»: Reception, Re-Entry, Altro e Da valutare |
-| **Pagamenti** | Fattura, importo, bonifico o cash e incassato di ogni entrata; estrazione per l'Excel condiviso |
+| **Pagamenti** | Fattura, importo, bonifico o cash, incassato e copia per l'ufficio di ogni entrata; estrazione per l'Excel condiviso e confronto riga per riga |
 | **Statistiche** | Riepilogo per mese, trimestre, anno o date a scelta (solo amministratore) |
 | **Note prezzi** | Accordi e prezzi personalizzati per cliente |
 | **Registro** | Chi ha fatto cosa e quando (solo amministratore) |
@@ -40,7 +41,8 @@ La sincronizzazione tra dispositivi con Firebase è già nel codice ma **spenta*
 | **Stima certificato** | Pietra sciolta (diamante, gemma di colore, semiprezioso) · Montato (gemma di colore, semiprezioso o lab-grown) · Tennis, con confronto T1/T2/T3 e fasce evidenziate |
 | **Tariffe** | Editor delle tabelle di prezzo, import/export `.gcp.json` |
 | **Preventivo** | Più pezzi in un solo preventivo: quantità, riferimenti, totale T1/T2/T3, invio su WhatsApp, stampa/PDF e archivio |
-| **Clienti** | Database clienti: tier di riferimento e per categoria, prezzi su misura, link personale da inviare su WhatsApp; QR del negozio e richieste via WhatsApp |
+| **Clienti** | Schede clienti: entrate, pagamenti, copie mancanti, contatti, accordi e preventivi di ognuno in una pagina sola |
+| **Listini e link** | Dalla pagina Clienti: tier di riferimento e per categoria, prezzi su misura, link personale da inviare su WhatsApp; QR del negozio e richieste via WhatsApp |
 
 ### Versione aziendale e versione pubblica
 
@@ -53,6 +55,8 @@ La sincronizzazione tra dispositivi con Firebase è già nel codice ma **spenta*
 - **Priorità d'ordine**: scelta a mano (*Critico*, *Prossima spedizione*, *Può aspettare*, *A posto*) oppure automatica: a zero è critico, sotto la soglia indicata va nella prossima spedizione.
 - **✓ Confermo** aggiorna la data del controllo senza cambiare la quantità; dopo 30 giorni (modificabili) il materiale risulta *da ricontrollare*.
 - **Incolla elenco** crea i materiali da una lista di appunti: uno per riga, `Nome: quantità unità`; una riga che finisce con `:` è il titolo della funzione.
+- **Carica file** aggiunge i materiali da un file `gcp-inventory-v1` (`{ format, date, items: [{ name, cat, qty, unit, … }] }`), con anteprima; quelli già presenti cambiano solo se richiesto.
+- **Cash che dovrebbe esserci** = cash contato nell'ultimo controllo + incassi cash + altre entrate − uscite (spese, invii ad Anversa, banca). Gli incassi cash segnati nei Pagamenti si aggiungono da soli; quelli arrivati dall'Excel o di entrate di oltre 30 giorni fa si confermano nella pagina Cash. Il calcolo parte dal primo controllo registrato con la data di oggi.
 - **Cash**: differenza = cash reale − cash che dovrebbe esserci. Il cash ad Anversa è annotato a parte e non entra nel conto.
 
 ### Take-in
@@ -63,7 +67,7 @@ L'Excel «Take-In Details» contiene anche le entrate dell'altra sede. Il file s
 - **Da valutare**: finiscono in una scheda a parte, dove l'amministratore le tiene o le scarta una per una.
 - **Scarta**: le righe non vengono salvate né inviate online.
 
-Ogni entrata tenuta ha tre stati da toccare: **In ufficio / Fuori**, **Out a sistema** (registrato) e **Fattura** (stampata). Si filtrano le entrate ancora in ufficio, gli out da registrare, le fatture da stampare, e si possono aggiornare tutte insieme quelle mostrate.
+Ogni entrata tenuta ha tre stati da toccare: **In ufficio / Fuori**, **Out a sistema** (registrato) e **Mia copia** (la fattura stampata per l'ufficio, non quella data al cliente: la segna solo l'utente, mai l'app). Si filtrano le entrate ancora in ufficio, gli out da registrare, le copie mancanti, e si possono aggiornare tutte insieme quelle mostrate.
 
 Le scelte sui nomi spettano all'amministratore e l'app le ricorda. Tutti possono caricare un file: con uno più recente l'app aggiunge le entrate nuove e aggiorna le altre, riconoscendole dal *Doc #* e conservando gli stati. Un documento già presente si conta una volta sola, tranne quando torna come *Re-Entry*: in quel caso è un'entrata a sé.
 
@@ -72,8 +76,15 @@ Le scelte sui nomi spettano all'amministratore e l'app le ricorda. Tutti possono
 - **Pagamenti** parte dalle entrate tenute nel Take-in e aggiunge numero di fattura, importo, metodo (bonifico o cash) e incassato. Le fatture non incassate da oltre 30 giorni sono evidenziate.
 - **Estrai per Excel** produce le colonne `DATE, DOC, CUST, TYPE, QTY, inv, amnt, paid, rcvd`, da copiare o scaricare in `.xlsx`. Dopo *Segna come riportate* propone solo le righe nuove o modificate.
 - **Confronta con Excel** fa il contrario: legge il file condiviso, confronta totali e mesi, elenca ogni riga che non torna con il motivo e poi compila i pagamenti. Più fatture sullo stesso documento si sommano.
-- **Statistiche** ha un riepilogo e l'elenco dei clienti: ogni scheda cliente mostra entrate, fatture, pagato e quanto manca. Si basa sulla data di entrata e segnala quante entrate non hanno ancora un importo.
+- **Esamina una per una** apre ogni incongruenza con i dati dell'Excel accanto a quelli dell'app: si sceglie il valore giusto o lo si corregge, si scrive il DOC mancante o sbagliato con le entrate simili suggerite. L'app non modifica l'Excel: prepara l'elenco delle righe da correggere lì.
+- **Schede clienti**: entrate e pagamenti modificabili sul posto, stato, copie mancanti, contatti, listino, note prezzi, preventivi, riepilogo per mese e per tipo, elenco da pagare da inviare. Il nome del cliente porta alla scheda da ogni pagina.
+- **Resoconto**: dalla scheda di un cliente si crea il foglio da dargli, in Excel o stampa/PDF, con entrate, fatture saldate, fatture in sospeso e totali; si può scegliere il periodo. Le note interne non compaiono.
+- **Statistiche** ha un riepilogo e l'elenco dei clienti. Si basa sulla data di entrata e segnala quante entrate non hanno ancora un importo.
 - Le **note prezzi** compaiono anche nei Pagamenti, accanto al cliente. Le modifica l'amministratore, come l'estrazione.
+
+### Da fare oggi
+
+Raccoglie ciò che è rimasto in sospeso: clienti con fatture non incassate da oltre 30 giorni, out da registrare, copie da stampare e scorte critiche o per la prossima spedizione. Ogni pulsante segna lo stesso stato delle altre pagine e si può annullare finché la pagina resta aperta. Un cliente segnato come *Sollecitato* esce dall'elenco e torna dopo 7 giorni se non ha pagato.
 
 ### Preventivo con più pezzi
 
@@ -346,10 +357,16 @@ gem-cert-pricer/
 ├── gestionale.js / .css    # Utenti, inventario, cash, registro
 ├── takein.js              # Entrate dall'Excel «Take-In Details»
 ├── pagamenti.js           # Pagamenti, estrazione Excel, note prezzi, statistiche
+├── revisione.js           # Incongruenze con l'Excel, una per una
+├── clienti.js             # Schede clienti
+├── oggi.js                # Da fare oggi
+├── cassa.js               # Movimenti e cash che dovrebbe esserci
+├── resoconto.js           # Resoconto del cliente (Excel e stampa)
 ├── copie.js               # Copie di sicurezza e file per il telefono
 ├── sync.js                 # Sincronizzazione con Firebase (spenta)
 ├── firebase-config.js      # null = dati solo su questo PC
 ├── firestore.rules         # Regole di accesso ai dati online
+├── build-file.js           # Crea la versione in un file solo (node build-file.js)
 ├── sw.js                   # Copia offline dell'app
 ├── vendor/                 # SDK Firebase 13.5.1 (licenza Apache 2.0)
 ├── manifest.json           # Manifest PWA

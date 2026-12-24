@@ -61,6 +61,7 @@ Object.assign(I18N.it, {
 
   inv_eyebrow: 'Materiali d\'ufficio', inv_h1: 'Inventario', inv_intro: 'Tutto ciò che c\'è in ufficio, lo stato delle scorte e cosa ordinare.',
   cat_cert: 'Materiale per certificati', cat_blister: 'Materiali per blister', cat_reception: 'Materiali per la reception',
+  inv_file: 'Carica file', invf_h: 'Carica inventario da file', invf_p: '{f}: {n} materiali. Controlla e conferma: finché non premi il pulsante non cambia nulla.', invf_date: 'Quantità al {d}.', invf_upd: 'Aggiorna anche i {n} materiali già presenti', invf_upd_p: 'Senza la spunta restano come sono ora.', invf_go: 'Carica {n} materiali', invf_done: '{a} materiali aggiunti, {u} aggiornati', invf_bad: 'Questo non è un file di inventario.', invf_has: 'già presente',
   inv_new: '+ Nuovo materiale', inv_bulk: 'Incolla elenco', inv_order: 'Lista ordini', inv_cats: 'Funzioni',
   inv_search: 'Cerca materiale…', inv_by_cat: 'Per funzione', inv_by_prio: 'Per priorità', inv_group: 'Raggruppa',
   org_all: 'Tutte le provenienze', org_antwerp: 'Da Anversa', org_local: 'Fornitore locale', org_antwerp_s: 'Anversa', org_local_s: 'Locale',
@@ -142,6 +143,7 @@ Object.assign(I18N.en, {
 
   inv_eyebrow: 'Office supplies', inv_h1: 'Inventory', inv_intro: 'Everything in the office, stock levels and what to order.',
   cat_cert: 'Certificate supplies', cat_blister: 'Blister supplies', cat_reception: 'Reception supplies',
+  inv_file: 'Load file', invf_h: 'Load inventory from a file', invf_p: '{f}: {n} items. Check and confirm: nothing changes until you press the button.', invf_date: 'Quantities as of {d}.', invf_upd: 'Also update the {n} items already there', invf_upd_p: 'If not ticked they stay as they are.', invf_go: 'Load {n} items', invf_done: '{a} items added, {u} updated', invf_bad: 'This is not an inventory file.', invf_has: 'already there',
   inv_new: '+ New item', inv_bulk: 'Paste list', inv_order: 'Order list', inv_cats: 'Functions',
   inv_search: 'Search item…', inv_by_cat: 'By function', inv_by_prio: 'By priority', inv_group: 'Group by',
   org_all: 'All origins', org_antwerp: 'From Antwerp', org_local: 'Local supplier', org_antwerp_s: 'Antwerp', org_local_s: 'Local',
@@ -210,7 +212,11 @@ function normItemRec(d) {
 }
 const normCashRec = d => ({
   id: str(d.id, 60) || newId(), date: isDay(d.date) ? d.date : localDay(), ant: numOrNull(d.ant), real: Number(d.real) || 0, exp: Number(d.exp) || 0,
-  note: str(d.note, 500), by: str(d.by, 60), upd: isoOrNull(d.upd),
+  note: str(d.note, 500), by: str(d.by, 60), upd: isoOrNull(d.upd), at: isoOrNull(d.at),   // at: momento in cui si è contato (cassa.js)
+});
+const normMove = d => ({
+  id: str(d.id, 60) || newId(), date: isDay(d.date) ? d.date : localDay(), ts: isoOrNull(d.ts) || nowIso(), amt: round2(Number(d.amt) || 0), kind: pick(d.kind, ['pay', 'exp', 'ant', 'bank', 'out', 'in'], 'out'),
+  note: str(d.note, 200), k: str(d.k, 60), st: pick(d.st, ['', 'q', 'x'], ''), by: str(d.by, 60),
 });
 const normUserRec = d => ({
   id: str(d.id, 60) || newId(), name: str(d.name, 60), admin: d.admin === true, email: str(d.email, 120),
@@ -223,13 +229,16 @@ const normTiLast = o => (o && isoOrNull(o.ts) && isDay(o.to) ? { ts: o.ts, by: s
 const normCodes = o => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).map(([k, v]) => [k, str(v, 12)]).filter(([, v]) => v));
 // note prezzi: { id: { id, cust, note, by, upd } }
 const normPrices = o => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([k, p]) => /^\w+$/.test(k) && p?.cust).map(([id, p]) => [id, { id, cust: str(p.cust, 120), note: str(p.note, 2000), by: str(p.by, 60), upd: isoOrNull(p.upd) }]));
+// schede clienti: { chiave del nome: contatti, note e rate = id del listino in Clienti }
+const CARD_FIELDS = { phone: 30, mail: 120, ref: 80, addr: 160, vat: 30, note: 2000, rate: 60, rem: 10 };   // rem: giorno dell'ultimo sollecito
+const normCards = o => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).map(([k, c]) => [str(k, 120), Object.fromEntries(Object.entries(CARD_FIELDS).map(([f, n]) => [f, f === 'rem' && !isDay(c?.rem) ? '' : str(c?.[f], n)]))]).filter(([k, c]) => k && Object.values(c).some(Boolean)));
 const arr = a => (Array.isArray(a) ? a : []);
 
 function normOffice(d) {
   return {
-    users: arr(d?.users).map(normUserRec), items: arr(d?.items).map(normItemRec), cash: arr(d?.cash).map(normCashRec),
+    users: arr(d?.users).map(normUserRec), items: arr(d?.items).map(normItemRec), cash: arr(d?.cash).map(normCashRec), moves: arr(d?.moves).map(normMove).filter(m => m.amt),
     cats: normCats(d?.cats), staleDays: normStale(d?.staleDays), tiNames: normTiNames(d?.tiNames), tiLast: normTiLast(d?.tiLast),
-    typeCodes: normCodes(d?.typeCodes), prices: normPrices(d?.prices),
+    typeCodes: normCodes(d?.typeCodes), prices: normPrices(d?.prices), cards: normCards(d?.cards), copyOk: d?.copyOk === true,
   };
 }
 
@@ -238,8 +247,10 @@ function loadOffice() {
   try { d = JSON.parse(localStorage.getItem(STORE_OFFICE) || 'null'); } catch (e) { /* dati non leggibili */ }
   OFFICE = normOffice(d);
   loadTakein();
+  if (!anyCopy()) OFFICE.copyOk = true;   // niente da chiarire sulle copie
   try { LOG = arr(JSON.parse(localStorage.getItem(STORE_LOG) || '[]')); } catch (e) { LOG = []; }
 }
+const anyCopy = () => [...TAKEIN.values()].some(e => e.inv && e.no);
 function storeOffice() {
   try { localStorage.setItem(STORE_OFFICE, JSON.stringify(OFFICE)); } catch (e) { toast(t('full_err'), true); }
 }
@@ -252,12 +263,13 @@ function saveOffice() {
 }
 const hasCompany = () => isConfigured() || OFFICE.users.length > 0 || OFFICE.items.length > 0 || OFFICE.cash.length > 0 || TAKEIN.size > 0 || Sync.linked();
 
-const officeExport = () => ({ items: OFFICE.items, cash: OFFICE.cash, cats: OFFICE.cats, staleDays: OFFICE.staleDays, tiNames: OFFICE.tiNames, tiLast: OFFICE.tiLast, typeCodes: OFFICE.typeCodes, prices: OFFICE.prices, takein: takeinExport() });
+const officeExport = () => ({ items: OFFICE.items, cash: OFFICE.cash, moves: OFFICE.moves, cats: OFFICE.cats, staleDays: OFFICE.staleDays, tiNames: OFFICE.tiNames, tiLast: OFFICE.tiLast, typeCodes: OFFICE.typeCodes, prices: OFFICE.prices, cards: OFFICE.cards, copyOk: OFFICE.copyOk, takein: takeinExport() });
 function officeImport(d) {
   const n = normOffice(d);
-  Object.assign(OFFICE, { items: n.items, cash: n.cash, cats: n.cats, staleDays: n.staleDays });
+  Object.assign(OFFICE, { items: n.items, cash: n.cash, moves: n.moves, cats: n.cats, staleDays: n.staleDays });
   if (d.prices) Object.assign(OFFICE, { typeCodes: n.typeCodes, prices: n.prices });
-  if (d.takein) { Object.assign(OFFICE, { tiNames: n.tiNames, tiLast: n.tiLast }); takeinImport(d.takein); }
+  if (d.cards) OFFICE.cards = n.cards;
+  if (d.takein) { Object.assign(OFFICE, { tiNames: n.tiNames, tiLast: n.tiLast }); takeinImport(d.takein); OFFICE.copyOk = n.copyOk || !anyCopy(); }
   saveOffice();
 }
 
@@ -554,21 +566,26 @@ function refreshView() {
 /* ═══════════════════════════════════════════════════════════════════════════
    HOME DELL'UFFICIO
    ═══════════════════════════════════════════════════════════════════════════ */
+function homeTodo() {
+  const d = todoData(), l = TD_SECS.filter(k => d[k].length);
+  return l.length ? `<a class="td-home" href="#/oggi"><b>${t('nav_today')}</b><span>${l.map(k => `${t('td_' + k)} <b>${intFmt(d[k].length)}</b>`).join(' · ')}</span><i aria-hidden="true">→</i></a>` : '';
+}
 function renderOfficeHome() {
   const names = l => (l.length ? l.slice(0, 3).map(i => esc(i.name)).join(' · ') + (l.length > 3 ? ' ' + t('tile_and', { n: l.length - 3 }) : '') : t(OFFICE.items.length ? 'tile_ok' : 'tile_none'));
   const by = p => OFFICE.items.filter(i => effPrio(i) === p);
   const crit = by('crit'), next = by('next'), stale = OFFICE.items.filter(isStale);
-  const last = cashSorted()[0];
+  const last = cashSorted()[0], now = cashExpected();
   const tile = (href, cls, label, big, sub) => `<a class="tile ${cls}" href="${href}"><span class="tile-l">${label}</span><b class="num">${big}</b><small>${sub}</small></a>`;
   const recent = USER?.admin ? logList().slice(0, 6) : [];
   $('#home-office').innerHTML = `<div class="page-head"><div><span class="eyebrow">${t('home_office_eyebrow')}</span>
       <h1>${USER ? esc(t('hi', { name: USER.name })) : t('hi_none')}</h1>
       <p>${esc(new Date().toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</p></div>${USER?.admin ? `<a class="btn" href="#/utenti">${t('ph_btn')}</a>` : ''}</div>${backupNotice()}
+    ${homeTodo()}
     <div class="tiles">
       ${tile('#/inventario/f/crit', crit.length ? 'is-crit' : '', t('tile_crit'), crit.length, names(crit))}
       ${tile('#/inventario/f/next', next.length ? 'is-next' : '', t('tile_next'), next.length, names(next))}
       ${tile('#/inventario/f/stale', '', t('tile_stale'), stale.length, names(stale))}
-      ${tile('#/cash', last ? diffClass(last) : '', t('tile_cash'), last ? eur2(last.real) : '—', last ? `${esc(fmtDay(last.date))} · ${t('diff_s', { v: eurDiff(cashDiff(last)) })}` : t('tile_no_cash'))}
+      ${tile('#/cash', last ? diffClass(last) : '', t('tile_cash'), last ? eur2(last.real) : '—', last ? `${esc(fmtDay(last.date))} · ${t('diff_s', { v: eurDiff(cashDiff(last)) })}${now ? `<br>${t('mv_home', { v: eur2(now.total) })}` : ''}` : t('tile_no_cash'))}
     </div>
     ${recent.length ? `<div class="panel recent"><div class="panel-title">${t('recent')}</div>${recent.map(logRow).join('')}<a class="btn btn-sm" href="#/registro">${t('see_all')}</a></div>` : ''}`;
 }
@@ -579,7 +596,7 @@ function renderOfficeHome() {
    Priorità: scelta a mano o automatica (a zero = critico, sotto soglia =
    prossima spedizione). «Ordinato» toglie il materiale dalle cose da ordinare.
    ═══════════════════════════════════════════════════════════════════════════ */
-const inv = { q: '', group: 'cat', origin: '', filter: '', panel: '' };
+const inv = { q: '', group: 'cat', origin: '', filter: '', panel: '', file: null };
 const catName = id => { const c = OFFICE.cats.find(x => x.id === id); return c ? c.name || t('cat_' + c.id) : '—'; };
 const isCounted = i => (i.mode === 'level' ? i.level !== null : i.qty !== null);
 const isStale = i => !i.upd || !isCounted(i) || daysSince(i.upd) > OFFICE.staleDays;
@@ -596,6 +613,7 @@ function stockText(i) {
   return `${i.mode === 'approx' ? t('about') + ' ' : ''}${fmtQty(i.qty)}${i.unit ? ' ' + i.unit : ''}`;
 }
 function updateInvCount() {
+  updateTodoCount();
   const n = OFFICE.items.filter(i => effPrio(i) === 'crit').length, el = $('#nav-inv-count');
   el.hidden = !n; el.textContent = n;
 }
@@ -612,7 +630,7 @@ function setStock(i, patch) {
 
 function renderInventory(parts = []) {
   const box = $('#inventario-root');
-  $('#view-inventario .page-head').hidden = ['nuovo', 'm', 'ordine', 'elenco'].includes(parts[0]);
+  $('#view-inventario .page-head').hidden = ['nuovo', 'm', 'ordine', 'elenco', 'file'].includes(parts[0]);
   if (parts[0] === 'f') { inv.filter = ['crit', 'next', 'stale'].includes(parts[1]) ? parts[1] : ''; inv.q = ''; inv.origin = ''; }
   if (parts[0] === 'nuovo') { box.innerHTML = itemFormHTML(null); syncItemForm(true); return; }
   if (parts[0] === 'm') {
@@ -623,12 +641,13 @@ function renderInventory(parts = []) {
   if (parts[0] === 'ordine') { box.innerHTML = orderHTML(); return; }
   if (parts[0] === 'elenco') { box.innerHTML = bulkHTML(); updateBulk(); return; }
 
+  if (parts[0] === 'file') { if (inv.file) { box.innerHTML = invFileHTML(); updateInvFile(); } else location.replace('#/inventario'); return; }
   if (!OFFICE.items.length) {
     box.innerHTML = `${inv.panel === 'cats' ? catsHTML() : ''}<div class="panel empty-state"><h2>${t('inv_empty_h')}</h2><p>${t('inv_empty')}</p>
-      <div class="empty-act"><a class="btn btn-gold" href="#/inventario/nuovo">${t('inv_new')}</a><a class="btn" href="#/inventario/elenco">${t('inv_bulk')}</a><button type="button" class="btn" data-ia="cats">${t('inv_cats')}</button></div></div>`;
+      <div class="empty-act"><a class="btn btn-gold" href="#/inventario/nuovo">${t('inv_new')}</a><button type="button" class="btn" data-ia="pickfile">${t('inv_file')}</button><a class="btn" href="#/inventario/elenco">${t('inv_bulk')}</a><button type="button" class="btn" data-ia="cats">${t('inv_cats')}</button></div></div>`;
     return;
   }
-  box.innerHTML = `<div class="tool-row"><a class="btn btn-gold" href="#/inventario/nuovo">${t('inv_new')}</a><a class="btn" href="#/inventario/ordine">${t('inv_order')}</a><a class="btn" href="#/inventario/elenco">${t('inv_bulk')}</a><button type="button" class="btn" data-ia="cats" aria-pressed="${inv.panel === 'cats'}">${t('inv_cats')}</button></div>
+  box.innerHTML = `<div class="tool-row"><a class="btn btn-gold" href="#/inventario/nuovo">${t('inv_new')}</a><a class="btn" href="#/inventario/ordine">${t('inv_order')}</a><button type="button" class="btn" data-ia="pickfile">${t('inv_file')}</button><a class="btn" href="#/inventario/elenco">${t('inv_bulk')}</a><button type="button" class="btn" data-ia="cats" aria-pressed="${inv.panel === 'cats'}">${t('inv_cats')}</button></div>
     ${inv.panel === 'cats' ? catsHTML() : ''}
     <div id="inv-sum">${invSummaryHTML()}</div>
     <div class="inv-filters">
@@ -762,6 +781,13 @@ function bulkHTML() {
     <div id="bulk-prev"></div>
     <div class="form-act"><button class="btn btn-gold" id="bulk-go" disabled></button><a class="btn" href="#/inventario">${t('cancel')}</a></div></form>`;
 }
+// Funzione con questo nome, anche solo simile; se non c'è se ne prepara una nuova
+function catFor(title, newCats) {
+  const low = title.toLowerCase();
+  const hit = [...OFFICE.cats.map(c => ({ id: c.id, name: catName(c.id) })), ...newCats].find(c => { const n = c.name.toLowerCase(); return n.includes(low) || low.includes(n); });
+  if (hit) return hit.id;
+  const c = { id: newId(), name: title }; newCats.push(c); return c.id;
+}
 function parseBulk(txt, defCat) {
   const items = [], newCats = [];
   const seen = new Set(OFFICE.items.map(i => i.name.toLowerCase()));
@@ -770,10 +796,8 @@ function parseBulk(txt, defCat) {
     const line = raw.replace(/^[\s\-–—*•◦○●☐☑✓✔]+/, '').replace(/^\[[ x]?\]\s*/i, '').trim();
     if (!line) continue;
     if (/:$/.test(line)) {
-      const title = line.slice(0, -1).trim(), low = title.toLowerCase();
-      if (!title) continue;
-      const hit = [...OFFICE.cats.map(c => ({ id: c.id, name: catName(c.id) })), ...newCats].find(c => { const n = c.name.toLowerCase(); return n.includes(low) || low.includes(n); });
-      if (hit) cat = hit.id; else { const c = { id: newId(), name: title }; newCats.push(c); cat = c.id; }
+      const title = line.slice(0, -1).trim();
+      if (title) cat = catFor(title, newCats);
       continue;
     }
     const m = line.match(/^(.+?)(?:\s*[:;\t]\s*|\s+[-–—=]\s+|\s+[x×]\s*(?=\d+$))(circa|about|ca\.?|~|≈)?\s*(\d+(?:[.,]\d+)?)\s*(.*)$/i);
@@ -803,6 +827,47 @@ function saveBulk(f) {
   location.hash = '#/inventario';
 }
 
+/* Inventario da file: { format, date, items: [{ name, cat, qty | level, mode, unit, origin, min, prio, oqty, note }] }
+   Aggiunge i materiali nuovi; quelli già presenti si riconoscono dal nome e cambiano solo se richiesto. */
+const INV_FORMAT = 'gcp-inventory-v1';
+function openInvFile(json, name) {
+  const newCats = [], seen = new Set(), items = [];
+  for (const d of arr(json?.items)) {
+    const nm = clean(d?.name, 120), low = nm.toLowerCase(); if (!nm || seen.has(low)) continue;
+    seen.add(low);
+    const c = str(d.cat, 80).trim(), old = OFFICE.items.find(i => i.name.trim().toLowerCase() === low);
+    const vals = Object.fromEntries(['mode', 'qty', 'level', 'unit', 'origin', 'min', 'prio', 'oqty', 'note'].filter(k => d[k] !== undefined && d[k] !== null).map(k => [k, d[k]]));
+    if (!vals.mode) { if (vals.level !== undefined) vals.mode = 'level'; else if (vals.qty !== undefined) vals.mode = 'exact'; }
+    items.push({ old, vals: { ...vals, name: nm, ...(c || !old ? { cat: OFFICE.cats.some(x => x.id === c) ? c : c ? catFor(c, newCats) : OFFICE.cats[0].id } : {}) } });
+  }
+  if (json?.format !== INV_FORMAT || !items.length) { toast(t('invf_bad'), true); return; }
+  inv.file = { name, items, newCats, date: isDay(json.date) ? json.date : null };
+  if (location.hash === '#/inventario/file') renderInventory(['file']); else location.hash = '#/inventario/file';
+}
+function invFileHTML() {
+  const { name, items, newCats, date } = inv.file, rec = i => normItemRec({ ...i.old, ...i.vals }), nameOf = id => newCats.find(c => c.id === id)?.name, had = items.filter(i => i.old).length;
+  const cats = [...new Set(items.map(i => rec(i).cat))];
+  return `<a class="back-link" href="#/inventario">${t('back')}</a><form class="panel form" data-f="invfile" data-keep><h1 class="form-h">${t('invf_h')}</h1><p class="hint">${esc(t('invf_p', { f: name, n: items.length }))}${date ? ' ' + esc(t('invf_date', { d: fmtDay(date) })) : ''}</p>
+    ${cats.map(c => `<div class="bulk-g"><b>${esc(nameOf(c) || catName(c))}${nameOf(c) ? ` <span class="custom-chip">${t('bulk_newcat')}</span>` : ''}</b>${items.map(i => [i, rec(i)]).filter(([, r]) => r.cat === c).map(([i, r]) => `<div><span>${esc(r.name)}${r.note ? `<small class="blk">${esc(r.note)}</small>` : ''}</span><span>${i.old ? `<small>${t('invf_has')}: ${esc(stockText(i.old))} →</small> ` : ''}${esc(isCounted(r) ? stockText(r) : t('prio_count'))}</span></div>`).join('')}</div>`).join('')}
+    ${had ? `<label class="check"><input type="checkbox" name="upd"><span>${t('invf_upd', { n: had })}<small class="blk">${t('invf_upd_p')}</small></span></label>` : ''}
+    <div class="form-act"><button class="btn btn-gold" id="invf-go"></button><a class="btn" href="#/inventario">${t('cancel')}</a></div></form>`;
+}
+const invFileTodo = f => inv.file.items.filter(i => !i.old || f.upd?.checked);
+function updateInvFile() { const f = $('form[data-f="invfile"]'), n = invFileTodo(f).length, go = $('#invf-go'); go.textContent = t('invf_go', { n }); go.disabled = !n; }
+function saveInvFile(f) {
+  const { newCats, date, name } = inv.file, todo = invFileTodo(f), when = date && date < localDay() ? new Date(date + 'T12:00:00').toISOString() : null;
+  if (!todo.length) return;
+  OFFICE.cats.push(...newCats.filter(c => todo.some(i => i.vals.cat === c.id)));
+  for (const i of todo) {
+    const r = normItemRec({ ...(i.old || { id: newId() }), ...i.vals });
+    if (isCounted(r)) { touchStock(r); if (when) r.upd = when; }   // la data è quella in cui le quantità sono state contate
+    if (i.old) Object.assign(i.old, r); else OFFICE.items.push(r);
+  }
+  const a = todo.filter(i => !i.old).length;
+  saveOffice(); logAct('inventory', 'item_bulk', { what: name, to: todo.map(i => i.vals.name).join(', ') });
+  inv.file = null; clearDirty(); toast(t('invf_done', { a, u: todo.length - a })); location.hash = '#/inventario';
+}
+
 /* Lista ordini */
 let ordOrigin = 'antwerp';
 function orderHTML() {
@@ -825,6 +890,7 @@ function orderText(sel) {
 function invAction(act, el) {
   const row = el.closest('.inv-row'), it = row && OFFICE.items.find(i => i.id === row.dataset.id);
   switch (act) {
+    case 'pickfile': $('#inv-file').click(); break;
     case 'cats': inv.panel = inv.panel === 'cats' ? '' : 'cats'; renderInventory(); break;
     case 'all': Object.assign(inv, { q: '', origin: '', filter: '' }); if (location.hash === '#/inventario') renderInventory(); else location.hash = '#/inventario'; break;
     case 'ok': touchStock(it); saveOffice(); logAct('inventory', 'stock_ok', { what: it.name, to: stockText(it) }); repaintItem(it); toast(t('stock_ok')); break;
@@ -869,26 +935,27 @@ function invAction(act, el) {
 
 /* ═══════════════════════════════════════════════════════════════════════════
    CONTABILITÀ CASH — controlli periodici
-   Differenza = cash reale (cassaforte) − cash che dovrebbe esserci.
+   Differenza = cash reale (cassaforte) − cash che dovrebbe esserci, che dal
+   primo controllo in poi calcola l'app (cassa.js).
    Il cash ad Anversa è separato e non entra nel conto.
    ═══════════════════════════════════════════════════════════════════════════ */
-let cashPanel = '';   // '' | 'new' | 'paste' | id del controllo in modifica
+let cashPanel = '';   // '' | 'new' | 'paste' | 'move' | id del controllo | 'mv:' + id del movimento in modifica
 const cashDiff = c => round2(c.real - c.exp);
-const cashSorted = () => OFFICE.cash.slice().sort((a, b) => (a.date === b.date ? (String(a.upd) < String(b.upd) ? 1 : -1) : a.date < b.date ? 1 : -1));
+const cashSorted = () => OFFICE.cash.slice().sort((a, b) => (a.date === b.date ? (String(a.at || a.upd) < String(b.at || b.upd) ? 1 : -1) : a.date < b.date ? 1 : -1));
 const diffClass = c => { const d = cashDiff(c); return Math.abs(d) < 0.005 ? 'd-zero' : d > 0 ? 'd-pos' : 'd-neg'; };
 const cashText = c => `${t('c_real')} ${eur2(c.real)} · ${t('c_exp')} ${eur2(c.exp)} · ${t('c_ant')} ${eur2(c.ant)}`;
 
 function renderCash() {
   const box = $('#cash-root'), list = cashSorted(), last = list[0];
-  if (!['', 'new', 'paste'].includes(cashPanel) && !OFFICE.cash.some(c => c.id === cashPanel)) cashPanel = '';
+  if (!['', 'new', 'paste', 'move'].includes(cashPanel) && !OFFICE.cash.some(c => c.id === cashPanel) && !mvEditing()) cashPanel = '';
   const max = Math.max(...list.map(c => Math.abs(cashDiff(c))), 0.01);
-  const tools = `<div class="tool-row"><button type="button" class="btn btn-gold" data-ca="new">${t('cash_new')}</button><button type="button" class="btn" data-ca="paste">${t('cash_paste')}</button></div>`;
-  const panel = cashPanel === 'paste' ? cashPasteHTML() : cashPanel ? cashFormHTML() : '';
+  const tools = `<div class="tool-row"><button type="button" class="btn btn-gold" data-ca="new">${t(cashBase() ? 'mv_count' : 'cash_new')}</button>${cashBase() ? `<button type="button" class="btn" data-ca="move">${t('mv_new')}</button>` : ''}<button type="button" class="btn" data-ca="paste">${t('cash_paste')}</button></div>`;
+  const panel = cashPanel === 'paste' ? cashPasteHTML() : cashPanel === 'move' || mvEditing() ? moveFormHTML() : cashPanel ? cashFormHTML() : '';
   if (!last) {
     box.innerHTML = panel || `<div class="panel empty-state"><h2>${t('cash_empty_h')}</h2><p>${t('cash_empty')}</p><div class="empty-act">${tools}</div></div>`;
   } else {
     const prev = list[1];
-    box.innerHTML = `${panel || tools}
+    box.innerHTML = `${panel || tools}${cashNowHTML()}
       <div class="panel cash-last ${diffClass(last)}"><div><span class="tile-l">${t('cash_last')} · ${esc(fmtDay(last.date))}</span><b class="num big">${eur2(last.real)}</b>${prev ? `<small>${t('cash_since', { v: eurDiff(round2(last.real - prev.real)) })}</small>` : ''}</div>
         <div><span class="tile-l">${t('c_diff')}</span><b class="num big diff">${eurDiff(cashDiff(last))}</b><small>${t(diffClass(last) === 'd-zero' ? 'd_ok' : diffClass(last) === 'd-pos' ? 'd_more' : 'd_less')}</small></div>
         <div><span class="tile-l">${t('c_ant')}</span><b class="num big">${eur2(last.ant)}</b></div></div>
@@ -898,7 +965,7 @@ function renderCash() {
         <td class="dcell ${diffClass(c)}" data-l="${esc(t('c_diff'))}" style="--k:${Math.round(12 + 38 * Math.abs(cashDiff(c)) / max)}%">${eurDiff(cashDiff(c))}</td>
         <td class="acts"><button type="button" class="btn btn-sm" data-ca="edit">${t('edit_s')}</button></td></tr>`).join('')}</tbody></table></div>`;
   }
-  updateCashDiff(); updateCashPaste();
+  syncCashExp(true); syncMoveForm(true); updateCashDiff(); updateCashPaste();
 }
 function cashFormHTML() {
   const c = OFFICE.cash.find(x => x.id === cashPanel), last = cashSorted()[0];
@@ -906,7 +973,7 @@ function cashFormHTML() {
   const money = (name, val, hint) => fieldHTML(t('c_' + name), `<input class="text-in num" name="${name}" inputmode="decimal" autocomplete="off" value="${esc(v(val))}" placeholder="0,00">`, hint);
   return `<form class="panel form" data-f="cash" data-keep data-id="${c ? esc(c.id) : ''}"><h2 class="form-h">${t(c ? 'cash_edit_h' : 'cash_new_h')}</h2><div class="form-grid">
     ${fieldHTML(t('c_date'), `<input class="text-in" type="date" name="date" value="${c ? c.date : localDay()}">`)}
-    ${money('ant', c ? c.ant : last?.ant)}${money('real', c?.real, t('c_real_hint'))}${money('exp', c?.exp)}
+    ${money('ant', c ? c.ant : last?.ant)}${money('real', c?.real, t('c_real_hint'))}${money('exp', c?.exp, '<span id="exp-hint"></span>')}
     ${fieldHTML(t('c_note'), `<input class="text-in" name="note" maxlength="500" value="${esc(c?.note || '')}" autocomplete="off">`, '', 'wide')}</div>
     <p class="cash-live" id="cash-live" aria-live="polite"></p>
     <div class="form-act"><button class="btn btn-gold">${t('save')}</button><button type="button" class="btn" data-ca="close">${t('cancel')}</button>${c ? `<button type="button" class="btn btn-ghost-danger" data-ca="del">${t('del')}</button>` : ''}</div></form>`;
@@ -920,9 +987,10 @@ function updateCashDiff() {
 }
 function saveCashForm(f) {
   const old = OFFICE.cash.find(x => x.id === f.dataset.id);
-  const real = parseMoney(f.real.value), exp = parseMoney(f.exp.value), antRaw = f.ant.value.trim(), ant = antRaw === '' ? null : parseMoney(antRaw);
+  // primo controllo senza un valore da confrontare: si parte dal cash contato
+  const base = cashBase(), real = parseMoney(f.real.value), exp = !old && !base && !f.exp.value.trim() ? real : parseMoney(f.exp.value), antRaw = f.ant.value.trim(), ant = antRaw === '' ? null : parseMoney(antRaw);
   if (!isDay(f.date.value) || !Number.isFinite(real) || !Number.isFinite(exp) || Number.isNaN(ant)) { toast(t('err_cash'), true); return; }
-  const rec = normCashRec({ id: old?.id, date: f.date.value, ant, real, exp, note: f.note.value.trim(), by: old?.by || USER?.name || '', upd: nowIso() });
+  const rec = normCashRec({ id: old?.id, date: f.date.value, ant, real, exp, note: f.note.value.trim(), by: old?.by || USER?.name || '', upd: nowIso(), at: old ? old.at : base || f.date.value === localDay() ? nowIso() : null });
   const from = old && `${fmtDay(old.date)} · ${cashText(old)}`;
   if (old) Object.assign(old, rec); else OFFICE.cash.push(rec);
   saveOffice();
@@ -964,12 +1032,12 @@ function saveCashPaste(f) {
   clearDirty(); cashPanel = ''; renderCash(); toast(t('cash_paste_done', { n: rows.length }));
 }
 function cashAction(act, el) {
-  if (['new', 'paste', 'close', 'edit'].includes(act)) {
+  if (['new', 'paste', 'close', 'edit', 'move'].includes(act) || act.startsWith('mv:')) {
     if (formDirty() && !confirm(t('confirm_leave'))) return;
     clearDirty();
     cashPanel = act === 'close' ? '' : act === 'edit' ? el.closest('tr').dataset.id : act;
     renderCash();
-    if (cashPanel) { const f = $('#cash-root form'); f.scrollIntoView({ block: 'nearest' }); (f.real || f.txt).focus(); }
+    if (cashPanel) { const f = $('#cash-root form'); f.scrollIntoView({ block: 'nearest' }); (f.real || f.txt || f.amt).focus(); }
   }
   if (act === 'del') {
     const c = OFFICE.cash.find(x => x.id === cashPanel);
@@ -1034,7 +1102,7 @@ async function changePw(f) {
 /* ═══════════════════════════════════════════════════════════════════════════
    EVENTI
    ═══════════════════════════════════════════════════════════════════════════ */
-const OFFICE_VIEWS = { inventario: renderInventory, cash: renderCash, takein: parts => renderTakein(parts), pagamenti: parts => renderPay(parts), statistiche: parts => renderStats(parts), prezzi: () => renderPrices(), registro: renderLog, utenti: renderUsers };
+const OFFICE_VIEWS = { inventario: renderInventory, cash: renderCash, takein: parts => renderTakein(parts), pagamenti: parts => renderPay(parts), statistiche: parts => renderStats(parts), prezzi: () => renderPrices(), cliente: parts => renderCust(parts), oggi: () => renderToday(), registro: renderLog, utenti: renderUsers };
 
 function closeNavMore() { document.body.classList.remove('nav-open'); $('#nav-more').setAttribute('aria-expanded', 'false'); }
 
@@ -1042,6 +1110,10 @@ function bindOffice() {
   bindGate();
   bindTakein();
   bindPayments();
+  bindCusts();
+  bindToday();
+  bindMoves();
+  bindReport();
   $('#user-chip').addEventListener('click', switchUser);
   $('#nav-more').addEventListener('click', () => { const on = document.body.classList.toggle('nav-open'); $('#nav-more').setAttribute('aria-expanded', String(on)); });
   document.addEventListener('click', e => { if (!e.target.closest('.nav')) closeNavMore(); });
@@ -1058,7 +1130,12 @@ function bindOffice() {
   window.addEventListener('pagehide', () => { flushLogs(); Sync.flush(); });
   document.addEventListener('visibilitychange', () => { if (document.hidden) { flushLogs(); Sync.flush(); Backup.flush(); } });
 
-  const box = $('#inventario-root');
+  const box = $('#inventario-root'), ifile = $('#inv-file');
+  ifile.addEventListener('change', async () => {
+    const f = ifile.files[0]; ifile.value = ''; if (!f) return;
+    let j = null; try { j = JSON.parse(await f.text()); } catch (e) { /* non è un file dell'app */ }
+    openInvFile(j, f.name);
+  });
   box.addEventListener('click', e => {
     const a = e.target.closest('[data-ia]'); if (a) { invAction(a.dataset.ia, a); return; }
     const flt = e.target.closest('[data-ifilter]');
@@ -1075,6 +1152,7 @@ function bindOffice() {
   });
   box.addEventListener('change', e => {
     const el = e.target;
+    if (el.name === 'upd') updateInvFile();
     if (el.id === 'inv-group') { inv.group = el.value; $('#inv-list').innerHTML = invListHTML(); }
     if (el.id === 'inv-origin') { inv.origin = el.value; $('#inv-list').innerHTML = invListHTML(); }
     if (el.id === 'ord-origin') { ordOrigin = el.value; box.innerHTML = orderHTML(); }
@@ -1105,6 +1183,7 @@ function bindOffice() {
 
   const users = $('#utenti-root');
   $('#main').addEventListener('click', e => {   // anche dagli avvisi in home
+    const cp = e.target.closest('[data-cp]'); if (cp) { copyChoice(cp.dataset.cp); return; }
     const b = e.target.closest('[data-ua]'); if (!b) return;
     if (b.dataset.ua.startsWith('bk-') && needAdmin()) Backup[b.dataset.ua.slice(3)]();
     if (b.dataset.ua === 'restore' && needAdmin()) $('#file-input').click();
@@ -1125,7 +1204,7 @@ function bindOffice() {
   });
 
   $('#main').addEventListener('submit', e => {
-    const f = e.target, h = { item: saveItemForm, bulk: saveBulk, cash: saveCashForm, cashpaste: saveCashPaste, takein: confirmTakein, payfill: saveFill, price: savePrice, phone: makePhone, user: addUser, pw: changePw, order: () => {} }[f.dataset.f];
+    const f = e.target, h = { item: saveItemForm, bulk: saveBulk, cash: saveCashForm, move: saveMove, cashpaste: saveCashPaste, takein: confirmTakein, payfill: saveFill, review: () => settle('form'), price: savePrice, card: saveCard, invfile: saveInvFile, phone: makePhone, user: addUser, pw: changePw, order: () => {} }[f.dataset.f];
     if (h) { e.preventDefault(); h(f); }
   });
 }
