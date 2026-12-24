@@ -51,6 +51,7 @@ const csTabs = on => `<div class="ti-tabs"><a href="#/cliente" aria-selected="${
 function renderCust(parts = []) {
   const box = $('#cliente-root'), key = parts[0] || '';
   $('#view-cliente .page-head').hidden = !!key;
+  if (key && parts[1] === 'resoconto' && custEntries(key).length) { if (key !== cs.key) Object.assign(cs, { key, show: 'all', max: TI_PAGE, edit: false }); renderReport(key); return; }
   if (key) { if (key !== cs.key) Object.assign(cs, { key, show: 'all', max: TI_PAGE, edit: false }); box.innerHTML = custSheet(key); return; }
   cs.key = '';
   const sel = (id, list, cur, label) => `<select class="text-in" data-cs="${id}" aria-label="${esc(label)}">${opts(list, cur)}</select>`;
@@ -108,9 +109,9 @@ function pricesHTML({ key, rate, note, quotes }) {
       <div><dt>${t('cs_quotes')}</dt><dd>${quotes.length ? quotes.slice(0, 8).map(q => `<a class="cs-q" href="#/preventivo" data-cs-quote="${esc(q.id)}">${esc(t('q_n_date', { n: q.n, date: fmtDate(q.date) }))} · ${fmtEur(quoteTotal(q, q.tier))}</a>`).join('') : t('cs_no_quotes')}</dd></div></dl></div>`;
 }
 // Pulsanti in alto: l'elenco da pagare c'è solo se manca qualcosa
-function custActions({ list, phone }) {
+function custActions({ key, list, phone }) {
   const due = list.some(P_STATES.open), tel = normPhone(phone);
-  return `${tel ? `<a class="btn btn-sm" href="https://wa.me/${tel}" target="_blank" rel="noopener">WhatsApp</a>` : ''}${due ? `<button type="button" class="btn btn-sm" data-csa="copy">${t('st_copy')}</button>${tel ? `<button type="button" class="btn btn-sm btn-gold" data-csa="wa">${t('cs_wa_due')}</button>` : ''}` : ''}`;
+  return `${list.length ? `<a class="btn btn-sm" href="${custHref(key)}/resoconto">${t('rp_btn')}</a>` : ''}${tel ? `<a class="btn btn-sm" href="https://wa.me/${tel}" target="_blank" rel="noopener">WhatsApp</a>` : ''}${due ? `<button type="button" class="btn btn-sm" data-csa="copy">${t('st_copy')}</button>${tel ? `<button type="button" class="btn btn-sm btn-gold" data-csa="wa">${t('cs_wa_due')}</button>` : ''}` : ''}`;
 }
 function custSums(l) {
   const group = f => { const g = new Map(); l.forEach(e => { const k = f(e); if (!g.has(k)) g.set(k, []); g.get(k).push(e); }); return [...g]; };

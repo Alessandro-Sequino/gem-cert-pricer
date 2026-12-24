@@ -541,3 +541,31 @@ small.blk { display: block; margin: .15rem 0 0 !important; color: var(--faint) !
 .mv-off .td-main, .mv-off .td-v { opacity: .5; }
 .mv-off .td-v { text-decoration: line-through; }
 @media (max-width: 720px) { .mv-now { grid-template-columns: minmax(0, 1fr); gap: var(--s3); } .mv-scroll { max-height: none; } }
+
+/* ═══ Resoconto del cliente ═══ (stessi colori del foglio Excel) */
+.rp-bar { margin-top: var(--s4); }
+.rp-prev { overflow-x: auto; }
+.rp { color: #000; font-variant-numeric: tabular-nums; }
+.rp table { border-collapse: collapse; font-size: var(--text-sm); }
+.rp th { background: #5B9BD5; color: #fff; font-weight: 700; }
+.rp th, .rp td { padding: .45rem .7rem; text-align: center; white-space: nowrap; }
+.rp-main { width: 100%; }
+.rp-prev .rp-main :is(th, td) { padding-inline: .4rem; font-size: .8rem; }
+@media (min-width: 861px) { .rp-prev .rp-main th, .rp-prev .rp-main td:nth-child(3) { white-space: normal; } }
+.rp tbody tr:nth-child(odd) td { background: #DDEBF7; }
+.rp .ok { color: #1E7B45; } .rp .due { color: #C00000; }
+.rp-two { display: flex; flex-wrap: wrap; gap: var(--s5) var(--s7); margin-top: var(--s5); }
+.rp-box h3 { font-size: 1.05rem; font-weight: 700; color: inherit; margin-bottom: var(--s2); }
+.rp-box tbody td { color: #000; }
+.rp-box tfoot td { font-weight: 700; border-top: 1px solid currentColor; }
+@page resoconto { size: A4 landscape; margin: 12mm; }
+@media print {
+  .rp-page { page: resoconto; }
+  .rp-page .rp { margin-top: 6mm; }
+  .rp-page .rp * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  #print-sheet .rp th { color: #fff; border: 0; text-align: center; text-transform: none; letter-spacing: 0; font-size: 8.5pt; padding: 1.6mm; }
+  #print-sheet .rp td { padding: 1.4mm 1.6mm; border: 0; font-size: 8.5pt; }
+  #print-sheet .rp-main td:nth-child(3) { white-space: normal; }
+  #print-sheet .rp-box table { width: auto; }
+  #print-sheet .rp-box tfoot td { border-top: 1px solid currentColor; }
+}

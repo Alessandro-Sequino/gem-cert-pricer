@@ -78,6 +78,7 @@ Le scelte sui nomi spettano all'amministratore e l'app le ricorda. Tutti possono
 - **Confronta con Excel** fa il contrario: legge il file condiviso, confronta totali e mesi, elenca ogni riga che non torna con il motivo e poi compila i pagamenti. Più fatture sullo stesso documento si sommano.
 - **Esamina una per una** apre ogni incongruenza con i dati dell'Excel accanto a quelli dell'app: si sceglie il valore giusto o lo si corregge, si scrive il DOC mancante o sbagliato con le entrate simili suggerite. L'app non modifica l'Excel: prepara l'elenco delle righe da correggere lì.
 - **Schede clienti**: entrate e pagamenti modificabili sul posto, stato, copie mancanti, contatti, listino, note prezzi, preventivi, riepilogo per mese e per tipo, elenco da pagare da inviare. Il nome del cliente porta alla scheda da ogni pagina.
+- **Resoconto**: dalla scheda di un cliente si crea il foglio da dargli, in Excel o stampa/PDF, con entrate, fatture saldate, fatture in sospeso e totali; si può scegliere il periodo. Le note interne non compaiono.
 - **Statistiche** ha un riepilogo e l'elenco dei clienti. Si basa sulla data di entrata e segnala quante entrate non hanno ancora un importo.
 - Le **note prezzi** compaiono anche nei Pagamenti, accanto al cliente. Le modifica l'amministratore, come l'estrazione.
 
@@ -360,6 +361,7 @@ gem-cert-pricer/
 ├── clienti.js             # Schede clienti
 ├── oggi.js                # Da fare oggi
 ├── cassa.js               # Movimenti e cash che dovrebbe esserci
+├── resoconto.js           # Resoconto del cliente (Excel e stampa)
 ├── copie.js               # Copie di sicurezza e file per il telefono
 ├── sync.js                 # Sincronizzazione con Firebase (spenta)
 ├── firebase-config.js      # null = dati solo su questo PC

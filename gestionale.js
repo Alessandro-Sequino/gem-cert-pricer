@@ -1113,6 +1113,7 @@ function bindOffice() {
   bindCusts();
   bindToday();
   bindMoves();
+  bindReport();
   $('#user-chip').addEventListener('click', switchUser);
   $('#nav-more').addEventListener('click', () => { const on = document.body.classList.toggle('nav-open'); $('#nav-more').setAttribute('aria-expanded', String(on)); });
   document.addEventListener('click', e => { if (!e.target.closest('.nav')) closeNavMore(); });

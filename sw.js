@@ -1,8 +1,8 @@
 /* Copia offline dell'app: prima la rete (così gli aggiornamenti arrivano subito),
    poi la copia salvata se manca la connessione. I dati li gestisce Firestore. */
-const CACHE = 'gestionale-v8';
+const CACHE = 'gestionale-v9';
 const FONTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
-const FILES = ['./', 'index.html', 'gestionale.css', 'gestionale.js', 'takein.js', 'pagamenti.js', 'revisione.js', 'clienti.js', 'oggi.js', 'cassa.js', 'copie.js', 'sync.js', 'firebase-config.js', 'manifest.json', 'icon-192.png'];
+const FILES = ['./', 'index.html', 'gestionale.css', 'gestionale.js', 'takein.js', 'pagamenti.js', 'revisione.js', 'clienti.js', 'oggi.js', 'cassa.js', 'resoconto.js', 'copie.js', 'sync.js', 'firebase-config.js', 'manifest.json', 'icon-192.png'];
 
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES))); });
 self.addEventListener('activate', e => e.waitUntil(

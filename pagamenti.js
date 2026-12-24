@@ -178,20 +178,49 @@ function zipStore(files) {
   e.setUint32(0, 0x06054b50, true); e.setUint16(8, k, true); e.setUint16(10, k, true); e.setUint32(12, size, true); e.setUint32(16, at, true);
   return new Blob([...out, ...dir, e.buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
 }
-function xlsxBlob(rows) {
-  const x = v => esc(String(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '')), C = 'ABCDEFGHI', NS = 'http://schemas.openxmlformats.org/';
-  const s = (c, r, v, st = 0) => (v === '' ? '' : `<c r="${c}${r}" t="inlineStr" s="${st}"><is><t xml:space="preserve">${x(v)}</t></is></c>`), n = (c, r, v, st) => (v === null ? '' : `<c r="${c}${r}" s="${st}"><v>${v}</v></c>`);
-  const serial = d => Math.round(Date.parse(d + 'T00:00:00Z') / 864e5) + 25569;
-  const body = rows.map((e, i) => { const c = xlCells(e), r = i + 2; return `<row r="${r}">${n('A', r, serial(c[0]), 2)}${n('B', r, c[1] || null, 0)}${s('C', r, c[2])}${s('D', r, c[3])}${n('E', r, c[4], 0)}${s('F', r, c[5])}${n('G', r, c[6], 0)}${s('H', r, c[7], 4)}${n('I', r, c[8], 3)}</row>`; }).join('');
-  const last = rows.length + 1, w = [10, 11, 44, 10, 7, 19, 11, 9, 11], H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+const XLSX_NS = 'http://schemas.openxmlformats.org/';
+const xlsxDay = d => Math.round(Date.parse(d + 'T00:00:00Z') / 864e5) + 25569;
+const xlsxText = v => esc(String(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ''));
+// Un foglio solo: styles e sheet sono l'XML completo degli stili e il contenuto di <worksheet>
+function xlsxFile(name, styles, sheet) {
+  const H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', NS = XLSX_NS;
   return zipStore({
     '[Content_Types].xml': `${H}<Types xmlns="${NS}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`,
     '_rels/.rels': `${H}<Relationships xmlns="${NS}package/2006/relationships"><Relationship Id="rId1" Type="${NS}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
-    'xl/workbook.xml': `${H}<workbook xmlns="${NS}spreadsheetml/2006/main" xmlns:r="${NS}officeDocument/2006/relationships"><sheets><sheet name="Dati" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+    'xl/workbook.xml': `${H}<workbook xmlns="${NS}spreadsheetml/2006/main" xmlns:r="${NS}officeDocument/2006/relationships"><sheets><sheet name="${xlsxText(name)}" sheetId="1" r:id="rId1"/></sheets></workbook>`,
     'xl/_rels/workbook.xml.rels': `${H}<Relationships xmlns="${NS}package/2006/relationships"><Relationship Id="rId1" Type="${NS}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${NS}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`,
-    'xl/styles.xml': `${H}<styleSheet xmlns="${NS}spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="d\\-mmm"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><sz val="11"/><color rgb="FF00A650"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`,
-    'xl/worksheets/sheet1.xml': `${H}<worksheet xmlns="${NS}spreadsheetml/2006/main"><dimension ref="A1:I${last}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${w.map((v, i) => `<col min="${i + 1}" max="${i + 1}" width="${v}" customWidth="1"/>`).join('')}</cols><sheetData><row r="1">${XL_HEAD.map((h, i) => s(C[i], 1, h, 1)).join('')}</row>${body}</sheetData><autoFilter ref="A1:I${last}"/></worksheet>`,
+    'xl/styles.xml': H + styles,
+    'xl/worksheets/sheet1.xml': `${H}<worksheet xmlns="${NS}spreadsheetml/2006/main">${sheet}</worksheet>`,
   });
+}
+// Stili richiesti a parole ({ sz, b, color, fill, fmt, center, line }) e numerati una volta sola
+function xlsxStyles() {
+  const fonts = ['<font><sz val="11"/><name val="Calibri"/></font>'], fills = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>'], fmts = [], xfs = ['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'];
+  const add = (l, x) => { const i = l.indexOf(x); return i >= 0 ? i : l.push(x) - 1; };
+  return {
+    id: s => {
+      const f = add(fonts, `<font>${s.b ? '<b/>' : ''}<sz val="${s.sz || 11}"/>${s.color ? `<color rgb="${s.color}"/>` : ''}<name val="Calibri"/></font>`), p = s.fill ? add(fills, `<fill><patternFill patternType="solid"><fgColor rgb="${s.fill}"/><bgColor indexed="64"/></patternFill></fill>`) : 0, n = s.fmt ? 164 + add(fmts, s.fmt) : 0;
+      return add(xfs, `<xf numFmtId="${n}" fontId="${f}" fillId="${p}" borderId="${s.line ? 1 : 0}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment${s.center ? ' horizontal="center"' : ''} vertical="center"/></xf>`);
+    },
+    xml: () => `<styleSheet xmlns="${XLSX_NS}spreadsheetml/2006/main">${fmts.length ? `<numFmts count="${fmts.length}">${fmts.map((c, i) => `<numFmt numFmtId="${164 + i}" formatCode="${xlsxText(c)}"/>`).join('')}</numFmts>` : ''}<fonts count="${fonts.length}">${fonts.join('')}</fonts><fills count="${fills.length}">${fills.join('')}</fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top style="thin"><color auto="1"/></top><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`,
+  };
+}
+const xlsxCols = w => `<cols>${Object.entries(w).map(([c, v]) => { const n = c.charCodeAt(0) - 64; return `<col min="${n}" max="${n}" width="${v}" customWidth="1"/>`; }).join('')}</cols>`;
+// cells: [riga, colonna (una lettera), valore, stile, formula]
+function xlsxRows(cells) {
+  const rows = new Map();
+  cells.slice().sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : 1)).forEach(([r, c, v, s, f]) => {
+    if (!rows.has(r)) rows.set(r, []);
+    rows.get(r).push(typeof v === 'number' ? `<c r="${c}${r}" s="${s}">${f ? `<f>${f}</f>` : ''}<v>${v}</v></c>` : v === '' ? `<c r="${c}${r}" s="${s}"/>` : `<c r="${c}${r}" t="inlineStr" s="${s}"><is><t xml:space="preserve">${xlsxText(v)}</t></is></c>`);
+  });
+  return [...rows].map(([r, l]) => `<row r="${r}">${l.join('')}</row>`).join('');
+}
+function xlsxBlob(rows) {
+  const x = xlsxText, C = 'ABCDEFGHI', NS = XLSX_NS;
+  const s = (c, r, v, st = 0) => (v === '' ? '' : `<c r="${c}${r}" t="inlineStr" s="${st}"><is><t xml:space="preserve">${x(v)}</t></is></c>`), n = (c, r, v, st) => (v === null ? '' : `<c r="${c}${r}" s="${st}"><v>${v}</v></c>`);
+  const body = rows.map((e, i) => { const c = xlCells(e), r = i + 2; return `<row r="${r}">${n('A', r, xlsxDay(c[0]), 2)}${n('B', r, c[1] || null, 0)}${s('C', r, c[2])}${s('D', r, c[3])}${n('E', r, c[4], 0)}${s('F', r, c[5])}${n('G', r, c[6], 0)}${s('H', r, c[7], 4)}${n('I', r, c[8], 3)}</row>`; }).join('');
+  const last = rows.length + 1, w = [10, 11, 44, 10, 7, 19, 11, 9, 11];
+  return xlsxFile('Dati', `<styleSheet xmlns="${NS}spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="d\\-mmm"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><sz val="11"/><color rgb="FF00A650"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`, `<dimension ref="A1:I${last}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${w.map((v, i) => `<col min="${i + 1}" max="${i + 1}" width="${v}" customWidth="1"/>`).join('')}</cols><sheetData><row r="1">${XL_HEAD.map((h, i) => s(C[i], 1, h, 1)).join('')}</row>${body}</sheetData><autoFilter ref="A1:I${last}"/>`);
 }
 function saveBlob(blob, name) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
