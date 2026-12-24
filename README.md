@@ -29,6 +29,7 @@ La sincronizzazione tra dispositivi con Firebase è già nel codice ma **spenta*
 | Schermata | Descrizione |
 |---|---|
 | **Home** | Riepilogo dell'ufficio (scorte critiche, ultimo controllo cash) e i tre percorsi di stima |
+| **Da fare oggi** | Fatture in ritardo, out da registrare, copie da stampare e scorte da ordinare, da segnare sul posto |
 | **Inventario** | Materiali per funzione o priorità d'ordine, scorte esatte, stimate o a livello, data dell'ultimo controllo, lista ordini |
 | **Cash** | Controlli periodici: cash reale, cash che dovrebbe esserci, differenza; righe incollabili da Excel |
 | **Take-in** | Entrate della propria sede, filtrate dall'Excel «Take-In Details»: Reception, Re-Entry, Altro e Da valutare |
@@ -78,6 +79,10 @@ Le scelte sui nomi spettano all'amministratore e l'app le ricorda. Tutti possono
 - **Schede clienti**: entrate e pagamenti modificabili sul posto, stato, copie mancanti, contatti, listino, note prezzi, preventivi, riepilogo per mese e per tipo, elenco da pagare da inviare. Il nome del cliente porta alla scheda da ogni pagina.
 - **Statistiche** ha un riepilogo e l'elenco dei clienti. Si basa sulla data di entrata e segnala quante entrate non hanno ancora un importo.
 - Le **note prezzi** compaiono anche nei Pagamenti, accanto al cliente. Le modifica l'amministratore, come l'estrazione.
+
+### Da fare oggi
+
+Raccoglie ciò che è rimasto in sospeso: clienti con fatture non incassate da oltre 30 giorni, out da registrare, copie da stampare e scorte critiche o per la prossima spedizione. Ogni pulsante segna lo stesso stato delle altre pagine e si può annullare finché la pagina resta aperta. Un cliente segnato come *Sollecitato* esce dall'elenco e torna dopo 7 giorni se non ha pagato.
 
 ### Preventivo con più pezzi
 
@@ -352,6 +357,7 @@ gem-cert-pricer/
 ├── pagamenti.js           # Pagamenti, estrazione Excel, note prezzi, statistiche
 ├── revisione.js           # Incongruenze con l'Excel, una per una
 ├── clienti.js             # Schede clienti
+├── oggi.js                # Da fare oggi
 ├── copie.js               # Copie di sicurezza e file per il telefono
 ├── sync.js                 # Sincronizzazione con Firebase (spenta)
 ├── firebase-config.js      # null = dati solo su questo PC

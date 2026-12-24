@@ -96,7 +96,7 @@ function contactsHTML(d) {
   }
   const row = (k, v, html = esc(v)) => (v ? `<div><dt>${t('cs_' + k)}</dt><dd>${html}</dd></div>` : '');
   const tel = d.phone && `<a href="tel:${esc(d.phone.replace(/[^\d+]/g, ''))}">${esc(d.phone)}</a>${own.phone ? '' : ` <small>${t('cs_from_rate')}</small>`}`;
-  const rows = row('phone', d.phone, tel) + row('mail', own.mail, `<a href="mailto:${esc(encodeURIComponent(own.mail || ''))}">${esc(own.mail || '')}</a>`) + row('ref', own.ref) + row('addr', own.addr) + row('vat', own.vat) + row('note', own.note);
+  const rows = row('phone', d.phone, tel) + row('mail', own.mail, `<a href="mailto:${esc(encodeURIComponent(own.mail || ''))}">${esc(own.mail || '')}</a>`) + row('ref', own.ref) + row('addr', own.addr) + row('vat', own.vat) + row('note', own.note) + row('rem', own.rem && fmtDay(own.rem));
   return `<div class="panel"><div class="panel-title">${t('cs_contacts')}</div>${rows ? `<dl class="cs-dl">${rows}</dl>` : `<p class="hint">${t('cs_no_contacts')}</p>`}<div class="form-act"><button type="button" class="btn btn-sm" data-csa="edit">${t(rows ? 'edit_s' : 'cs_add')}</button></div></div>`;
 }
 function pricesHTML({ key, rate, note, quotes }) {
@@ -131,10 +131,13 @@ function custSheet(key) {
 }
 
 /* ─── Modifiche ────────────────────────────────────────────────────────── */
-function setCard(key, patch) {
+function patchCard(key, patch) {
   const c = normCards({ x: { ...OFFICE.cards[key], ...patch } }).x;
   if (c) OFFICE.cards[key] = c; else delete OFFICE.cards[key];
-  saveOffice(); logAct('clients', 'client_edit', { what: custData(key).name || key });
+  saveOffice();
+}
+function setCard(key, patch) {
+  patchCard(key, patch); logAct('clients', 'client_edit', { what: custData(key).name || key });
 }
 function saveCard(f) {
   setCard(cs.key, Object.fromEntries(['phone', 'mail', 'ref', 'addr', 'vat', 'note'].map(k => [k, f.elements[k].value.trim()])));

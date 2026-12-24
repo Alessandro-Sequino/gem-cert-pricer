@@ -226,8 +226,8 @@ const normCodes = o => Object.fromEntries(Object.entries(o && typeof o === 'obje
 // note prezzi: { id: { id, cust, note, by, upd } }
 const normPrices = o => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).filter(([k, p]) => /^\w+$/.test(k) && p?.cust).map(([id, p]) => [id, { id, cust: str(p.cust, 120), note: str(p.note, 2000), by: str(p.by, 60), upd: isoOrNull(p.upd) }]));
 // schede clienti: { chiave del nome: contatti, note e rate = id del listino in Clienti }
-const CARD_FIELDS = { phone: 30, mail: 120, ref: 80, addr: 160, vat: 30, note: 2000, rate: 60 };
-const normCards = o => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).map(([k, c]) => [str(k, 120), Object.fromEntries(Object.entries(CARD_FIELDS).map(([f, n]) => [f, str(c?.[f], n)]))]).filter(([k, c]) => k && Object.values(c).some(Boolean)));
+const CARD_FIELDS = { phone: 30, mail: 120, ref: 80, addr: 160, vat: 30, note: 2000, rate: 60, rem: 10 };   // rem: giorno dell'ultimo sollecito
+const normCards = o => Object.fromEntries(Object.entries(o && typeof o === 'object' ? o : {}).map(([k, c]) => [str(k, 120), Object.fromEntries(Object.entries(CARD_FIELDS).map(([f, n]) => [f, f === 'rem' && !isDay(c?.rem) ? '' : str(c?.[f], n)]))]).filter(([k, c]) => k && Object.values(c).some(Boolean)));
 const arr = a => (Array.isArray(a) ? a : []);
 
 function normOffice(d) {
@@ -562,6 +562,10 @@ function refreshView() {
 /* ═══════════════════════════════════════════════════════════════════════════
    HOME DELL'UFFICIO
    ═══════════════════════════════════════════════════════════════════════════ */
+function homeTodo() {
+  const d = todoData(), l = TD_SECS.filter(k => d[k].length);
+  return l.length ? `<a class="td-home" href="#/oggi"><b>${t('nav_today')}</b><span>${l.map(k => `${t('td_' + k)} <b>${intFmt(d[k].length)}</b>`).join(' · ')}</span><i aria-hidden="true">→</i></a>` : '';
+}
 function renderOfficeHome() {
   const names = l => (l.length ? l.slice(0, 3).map(i => esc(i.name)).join(' · ') + (l.length > 3 ? ' ' + t('tile_and', { n: l.length - 3 }) : '') : t(OFFICE.items.length ? 'tile_ok' : 'tile_none'));
   const by = p => OFFICE.items.filter(i => effPrio(i) === p);
@@ -572,6 +576,7 @@ function renderOfficeHome() {
   $('#home-office').innerHTML = `<div class="page-head"><div><span class="eyebrow">${t('home_office_eyebrow')}</span>
       <h1>${USER ? esc(t('hi', { name: USER.name })) : t('hi_none')}</h1>
       <p>${esc(new Date().toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</p></div>${USER?.admin ? `<a class="btn" href="#/utenti">${t('ph_btn')}</a>` : ''}</div>${backupNotice()}
+    ${homeTodo()}
     <div class="tiles">
       ${tile('#/inventario/f/crit', crit.length ? 'is-crit' : '', t('tile_crit'), crit.length, names(crit))}
       ${tile('#/inventario/f/next', next.length ? 'is-next' : '', t('tile_next'), next.length, names(next))}
@@ -604,6 +609,7 @@ function stockText(i) {
   return `${i.mode === 'approx' ? t('about') + ' ' : ''}${fmtQty(i.qty)}${i.unit ? ' ' + i.unit : ''}`;
 }
 function updateInvCount() {
+  updateTodoCount();
   const n = OFFICE.items.filter(i => effPrio(i) === 'crit').length, el = $('#nav-inv-count');
   el.hidden = !n; el.textContent = n;
 }
@@ -1090,7 +1096,7 @@ async function changePw(f) {
 /* ═══════════════════════════════════════════════════════════════════════════
    EVENTI
    ═══════════════════════════════════════════════════════════════════════════ */
-const OFFICE_VIEWS = { inventario: renderInventory, cash: renderCash, takein: parts => renderTakein(parts), pagamenti: parts => renderPay(parts), statistiche: parts => renderStats(parts), prezzi: () => renderPrices(), cliente: parts => renderCust(parts), registro: renderLog, utenti: renderUsers };
+const OFFICE_VIEWS = { inventario: renderInventory, cash: renderCash, takein: parts => renderTakein(parts), pagamenti: parts => renderPay(parts), statistiche: parts => renderStats(parts), prezzi: () => renderPrices(), cliente: parts => renderCust(parts), oggi: () => renderToday(), registro: renderLog, utenti: renderUsers };
 
 function closeNavMore() { document.body.classList.remove('nav-open'); $('#nav-more').setAttribute('aria-expanded', 'false'); }
 
@@ -1099,6 +1105,7 @@ function bindOffice() {
   bindTakein();
   bindPayments();
   bindCusts();
+  bindToday();
   $('#user-chip').addEventListener('click', switchUser);
   $('#nav-more').addEventListener('click', () => { const on = document.body.classList.toggle('nav-open'); $('#nav-more').setAttribute('aria-expanded', String(on)); });
   document.addEventListener('click', e => { if (!e.target.closest('.nav')) closeNavMore(); });

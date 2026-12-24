@@ -496,3 +496,30 @@ small.blk { display: block; margin: .15rem 0 0 !important; color: var(--faint) !
   .cs-sum :is(td, thead th):nth-child(2) { display: none; }
 }
 @media (max-width: 480px) { .cs-dl > div { grid-template-columns: minmax(0, 1fr); gap: .1rem; } }
+
+/* ═══ Da fare oggi ═══ */
+.td-home { display: flex; align-items: center; gap: var(--s2) var(--s4); flex-wrap: wrap; margin-bottom: var(--s4); padding: var(--s4) var(--s5); border-radius: var(--r-md); background: var(--black); color: #fff; text-decoration: none; }
+.td-home > b { font-family: var(--font-display); font-weight: 500; font-size: 1.25rem; }
+.td-home span { flex: 1 1 260px; font-size: var(--text-sm); color: rgba(255, 255, 255, .82); }
+.td-home span b { color: #fff; }
+.td-home i { font-style: normal; }
+.td-sec + .td-sec { margin-top: var(--s4); }
+.td-head { display: flex; justify-content: space-between; align-items: center; gap: var(--s3); }
+.td-head h2 { font-size: var(--text-xl); }
+.td-n { display: inline-block; min-width: 1.9em; padding: .1em .5em; border-radius: var(--r-pill); background: var(--ink-3); font-family: var(--font-body); font-size: .62em; font-weight: 700; text-align: center; vertical-align: .22em; }
+.td-n.ok { background: #E6F1EB; color: #1B5A3F; }
+.td-rows { margin-top: var(--s3); }
+.td-row { display: flex; align-items: center; gap: var(--s3); padding: .7rem 0; border-top: 1px solid var(--line); }
+.td-main { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.td-main b { font-weight: 600; }
+.td-main small { display: block; color: var(--muted); font-size: var(--text-xs); margin-top: .1rem; }
+.td-v { white-space: nowrap; font-size: var(--text-sm); }
+.td-act { display: flex; gap: var(--s2); }
+.td-row.is-done .td-main, .td-row.is-done .td-v { opacity: .5; }
+.td-row.is-done .td-main > b { text-decoration: line-through; }
+.td-more { margin-top: var(--s3); }
+@media (max-width: 720px) {
+  .td-row { flex-wrap: wrap; gap: var(--s2) var(--s3); }
+  .td-act { flex-basis: 100%; }
+  .td-act .btn { flex: 1; min-height: 44px; }
+}

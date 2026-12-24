@@ -718,6 +718,7 @@ table.rt.ov input::placeholder, .fee-row input::placeholder { color: var(--faint
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5.5 9.5V20h13V9.5M10 20v-6h4v6"/></symbol>
   <symbol id="i-gem" viewBox="0 0 24 24"><path d="M7 4h10l4 5-9 11L3 9zM3 9h18M9 9l3 11 3-11-3-5z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M3.500 6l1.500 1.500L8 4.500M3.500 12.500L5 14l3-3M3.500 19L5 20.500l3-3M11.500 6h9M11.500 12.500h9M11.500 19h9"/></symbol>
   <symbol id="i-box" viewBox="0 0 24 24"><path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5zM3.5 7.5L12 12l8.5-4.5M12 12v9"/></symbol>
   <symbol id="i-cash" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM12 9.2a2.8 2.8 0 100 5.6 2.8 2.8 0 000-5.6M6 9v0M18 15v0"/></symbol>
   <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M12 3v10M8 9.500l4 4 4-4M4 14v6h16v-6"/></symbol>
@@ -741,6 +742,7 @@ table.rt.ov input::placeholder, .fee-row input::placeholder { color: var(--faint
     </a>
     <nav class="nav" aria-label="Navigazione principale" data-i18n-attr="aria-label:nav_aria">
       <a href="#/" data-route="home"><svg class="ni" aria-hidden="true"><use href="#i-home"/></svg><span data-i18n="nav_home">Home</span></a>
+      <a href="#/oggi" data-route="oggi" class="company-only sec"><svg class="ni" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="nav_today">Da fare oggi</span><span class="nav-count" id="nav-todo-count" hidden></span></a>
       <a href="#/stima" data-route="stima"><svg class="ni" aria-hidden="true"><use href="#i-gem"/></svg><span data-i18n-html="nav_stima">Stima<span class="long"> certificato</span></span></a>
       <a href="#/inventario" data-route="inventario" class="company-only"><svg class="ni" aria-hidden="true"><use href="#i-box"/></svg><span data-i18n="nav_inv">Inventario</span><span class="nav-count" id="nav-inv-count" hidden></span></a>
       <a href="#/cash" data-route="cash" class="company-only"><svg class="ni" aria-hidden="true"><use href="#i-cash"/></svg><span data-i18n="nav_cash">Cash</span></a>
@@ -1071,6 +1073,20 @@ table.rt.ov input::placeholder, .fee-row input::placeholder { color: var(--faint
       </div>
       <div id="clients-tabs"></div>
       <div id="clients-root"></div>
+      <div style="height:var(--s7)"></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-oggi" aria-labelledby="oggi-title">
+    <div class="wrap">
+      <div class="page-head">
+        <div>
+          <span class="eyebrow" data-i18n="home_office_eyebrow"></span>
+          <h1 id="oggi-title" data-i18n-html="td_h1"></h1>
+          <p data-i18n="td_intro"></p>
+        </div>
+      </div>
+      <div id="oggi-root"></div>
       <div style="height:var(--s7)"></div>
     </div>
   </section>
@@ -2363,7 +2379,7 @@ function route() {
   if (view === 'preventivo') renderQuote();
   if (view === 'home') renderHome();
   if (OFFICE_VIEWS[view]) OFFICE_VIEWS[view](parts.slice(1).map(decodeURIComponent));
-  closeNavMore();
+  closeNavMore(); updateInvCount();
   const key = view + '/' + (parts[1] || '');
   if (key !== route.last) window.scrollTo({ top: 0, behavior: 'instant' });
   route.last = key;
@@ -3872,6 +3888,7 @@ function init() {
 <script src="pagamenti.js"></script>
 <script src="revisione.js"></script>
 <script src="clienti.js"></script>
+<script src="oggi.js"></script>
 <script src="copie.js"></script>
 <script src="sync.js"></script>
 <script>init();</script>
