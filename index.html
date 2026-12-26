@@ -718,6 +718,7 @@ table.rt.ov input::placeholder, .fee-row input::placeholder { color: var(--faint
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5.5 9.5V20h13V9.5M10 20v-6h4v6"/></symbol>
   <symbol id="i-gem" viewBox="0 0 24 24"><path d="M7 4h10l4 5-9 11L3 9zM3 9h18M9 9l3 11 3-11-3-5z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M3.500 6l1.500 1.500L8 4.500M3.500 12.500L5 14l3-3M3.500 19L5 20.500l3-3M11.500 6h9M11.500 12.500h9M11.500 19h9"/></symbol>
   <symbol id="i-box" viewBox="0 0 24 24"><path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5zM3.5 7.5L12 12l8.5-4.5M12 12v9"/></symbol>
   <symbol id="i-cash" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM12 9.2a2.8 2.8 0 100 5.6 2.8 2.8 0 000-5.6M6 9v0M18 15v0"/></symbol>
   <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M12 3v10M8 9.500l4 4 4-4M4 14v6h16v-6"/></symbol>
@@ -741,6 +742,7 @@ table.rt.ov input::placeholder, .fee-row input::placeholder { color: var(--faint
     </a>
     <nav class="nav" aria-label="Navigazione principale" data-i18n-attr="aria-label:nav_aria">
       <a href="#/" data-route="home"><svg class="ni" aria-hidden="true"><use href="#i-home"/></svg><span data-i18n="nav_home">Home</span></a>
+      <a href="#/oggi" data-route="oggi" class="company-only sec"><svg class="ni" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="nav_today">Da fare oggi</span><span class="nav-count" id="nav-todo-count" hidden></span></a>
       <a href="#/stima" data-route="stima"><svg class="ni" aria-hidden="true"><use href="#i-gem"/></svg><span data-i18n-html="nav_stima">Stima<span class="long"> certificato</span></span></a>
       <a href="#/inventario" data-route="inventario" class="company-only"><svg class="ni" aria-hidden="true"><use href="#i-box"/></svg><span data-i18n="nav_inv">Inventario</span><span class="nav-count" id="nav-inv-count" hidden></span></a>
       <a href="#/cash" data-route="cash" class="company-only"><svg class="ni" aria-hidden="true"><use href="#i-cash"/></svg><span data-i18n="nav_cash">Cash</span></a>
@@ -749,7 +751,7 @@ table.rt.ov input::placeholder, .fee-row input::placeholder { color: var(--faint
       <a href="#/statistiche" data-route="statistiche" class="company-only admin-only sec"><svg class="ni" aria-hidden="true"><use href="#i-chart"/></svg><span data-i18n="nav_stats">Statistiche</span></a>
       <a href="#/prezzi" data-route="prezzi" class="company-only sec"><svg class="ni" aria-hidden="true"><use href="#i-note"/></svg><span data-i18n="nav_prices">Note prezzi</span></a>
       <a href="#/preventivo" data-route="preventivo" class="company-only sec"><svg class="ni" aria-hidden="true"><use href="#i-doc"/></svg><span data-i18n="nav_quote">Preventivo</span><span class="nav-count" id="nav-quote-count" hidden></span></a>
-      <a href="#/clienti" data-route="clienti" class="company-only sec"><svg class="ni" aria-hidden="true"><use href="#i-people"/></svg><span data-i18n="nav_clients">Clienti</span></a>
+      <a href="#/cliente" data-route="cliente" class="company-only sec"><svg class="ni" aria-hidden="true"><use href="#i-people"/></svg><span data-i18n="nav_clients">Clienti</span></a>
       <a href="#/tariffe" data-route="tariffe" class="company-only sec"><svg class="ni" aria-hidden="true"><use href="#i-tag"/></svg><span data-i18n="nav_rates">Tariffe</span></a>
       <a href="#/registro" data-route="registro" class="company-only admin-only sec"><svg class="ni" aria-hidden="true"><use href="#i-log"/></svg><span data-i18n="nav_log">Registro</span></a>
       <a href="#/utenti" data-route="utenti" class="company-only sec"><svg class="ni" aria-hidden="true"><use href="#i-gear"/></svg><span data-i18n="nav_users">Utenti e dati</span></a>
@@ -1069,7 +1071,36 @@ table.rt.ov input::placeholder, .fee-row input::placeholder { color: var(--faint
           <button class="btn btn-gold" type="button" id="btn-new-client" data-i18n="btn_new_client">+ Nuovo cliente</button>
         </div>
       </div>
+      <div id="clients-tabs"></div>
       <div id="clients-root"></div>
+      <div style="height:var(--s7)"></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-oggi" aria-labelledby="oggi-title">
+    <div class="wrap">
+      <div class="page-head">
+        <div>
+          <span class="eyebrow" data-i18n="home_office_eyebrow"></span>
+          <h1 id="oggi-title" data-i18n-html="td_h1"></h1>
+          <p data-i18n="td_intro"></p>
+        </div>
+      </div>
+      <div id="oggi-root"></div>
+      <div style="height:var(--s7)"></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-cliente" aria-labelledby="cliente-title">
+    <div class="wrap">
+      <div class="page-head">
+        <div>
+          <span class="eyebrow" data-i18n="cs_eyebrow"></span>
+          <h1 id="cliente-title" data-i18n-html="cs_h1"></h1>
+          <p data-i18n="cs_intro"></p>
+        </div>
+      </div>
+      <div id="cliente-root"></div>
       <div style="height:var(--s7)"></div>
     </div>
   </section>
@@ -1084,6 +1115,7 @@ table.rt.ov input::placeholder, .fee-row input::placeholder { color: var(--faint
           <p data-i18n="inv_intro"></p>
         </div>
       </div>
+      <input type="file" id="inv-file" accept=".json,application/json" hidden>
       <div id="inventario-root"></div>
       <div style="height:var(--s7)"></div>
     </div>
@@ -2208,6 +2240,7 @@ function importRates(file) {
   fr.onload = () => {
     try {
       const json = JSON.parse(fr.result);
+      if (json.format === INV_FORMAT) { openInvFile(json, file.name); return; }
       if (json.format !== FORMAT) {
         throw new Error(json.format === 'gcp-pricing-v1' || json.data?.PRICE_TABLE
           ? t('err_old')
@@ -2332,7 +2365,7 @@ function route() {
   }
   $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-' + view));
   $$('.nav a').forEach(a => {
-    if (a.dataset.route === view) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    if (a.dataset.route === (view === 'clienti' ? 'cliente' : view)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
   });
   const title = t({ home: 'title_home', stima: 'title_stima', tariffe: 'title_rates', clienti: 'title_clients', preventivo: 'title_quote', richiesta: 'title_request', installa: 'title_install' }[view] || 'title_' + view);
   document.title = CLIENT ? `${CLIENT.name} · ${title}` : title;
@@ -2346,7 +2379,7 @@ function route() {
   if (view === 'preventivo') renderQuote();
   if (view === 'home') renderHome();
   if (OFFICE_VIEWS[view]) OFFICE_VIEWS[view](parts.slice(1).map(decodeURIComponent));
-  closeNavMore();
+  closeNavMore(); updateInvCount();
   const key = view + '/' + (parts[1] || '');
   if (key !== route.last) window.scrollTo({ top: 0, behavior: 'instant' });
   route.last = key;
@@ -3010,6 +3043,7 @@ let clientQuery = '';
 function renderClients(id) {
   const box = $('#clients-root');
   const c = id && RATES.clients.find(x => x.id === id);
+  $('#clients-tabs').innerHTML = c ? '' : csTabs('rates');
   box.innerHTML = c ? clientEditorHTML(c) : clientListHTML();
   $$('[data-panel]').forEach(b => b.setAttribute('aria-pressed', String(!c && b.dataset.panel === clientsPanel)));
   if (!c && clientsPanel === 'shop') refreshShopQr();
@@ -3076,7 +3110,8 @@ function clientEditorHTML(c) {
   const feeTier = tierFor(c, FEE_PATH);
   const feeBase = Number(RATES.mounted.labCenter[feeTier]) || 0;
   const feeOv = c.overrides[FEE_PATH];
-  return `<a class="back-link" href="#/clienti">← ${t('all_clients')}</a>
+  const card = allCusts().find(x => x.rate === c);
+  return `<div class="cs-links"><a class="back-link" href="#/clienti">← ${t('all_clients')}</a>${card ? `<a class="btn btn-sm" href="${custHref(card.key)}">${t('cs_card')}</a>` : ''}</div>
     <div class="client-editor" data-id="${esc(c.id)}">
       <div class="panel">
         <div class="panel-title">${t('client_data')}</div>
@@ -3851,6 +3886,11 @@ function init() {
 <script src="gestionale.js"></script>
 <script src="takein.js"></script>
 <script src="pagamenti.js"></script>
+<script src="revisione.js"></script>
+<script src="clienti.js"></script>
+<script src="oggi.js"></script>
+<script src="cassa.js"></script>
+<script src="resoconto.js"></script>
 <script src="copie.js"></script>
 <script src="sync.js"></script>
 <script>init();</script>

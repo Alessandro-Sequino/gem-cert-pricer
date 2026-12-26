@@ -17,17 +17,17 @@ Object.assign(I18N.it, {
   pay_eyebrow: 'Fatture', pay_h1: 'Pagamenti', pay_intro: 'Fattura, importo e incasso di ogni entrata tenuta nel Take-in.',
   pay_none: 'Prima carica le entrate dalla sezione Take-in.', pay_to_ti: 'Vai al Take-in', pay_extract: 'Estrai per Excel', pay_fill: 'Confronta con Excel',
   p_all: 'Tutte', p_noamt: 'Senza importo', p_open: 'Da incassare', p_late: 'Da incassare da oltre {n} giorni', p_paid: 'Incassate', p_state: 'Situazione', p_any_m: 'Tutti i metodi', p_method: 'Metodo', p_nom: 'Metodo non indicato', p_wire: 'Bonifico', p_cash: 'Cash', p_any_k: 'Reception, Re-Entry e altro',
-  p_billed: 'Fatturato', p_got: 'Incassato', p_due: 'Da incassare', p_inv: 'Fattura', p_inv_ph: 'n. fattura', p_amt: 'Importo', p_full: '✓ Tutto', p_full_t: 'Segna incassato l\'intero importo', p_qty: '{n} report', p_note: 'Nota prezzi', p_late_chip: 'in ritardo',
+  p_billed: 'Fatturato', p_got: 'Incassato', p_due: 'Da incassare', p_inv: 'Fattura', p_inv_ph: 'n. fattura', p_amt: 'Importo', p_full: '✓ Tutto', p_full_t: 'Segna incassato l\'intero importo', p_qty: '{n} report', p_note: 'Nota prezzi', p_late_chip: 'in ritardo', p_nocopy: 'Manca la mia copia',
   act_pay: 'ha aggiornato il pagamento di', act_pay_fill: 'ha compilato i pagamenti da Excel', act_pay_exp: 'ha segnato come riportate nell\'Excel condiviso',
   x_h: 'Estrai per Excel', x_p: 'Stesse colonne del file condiviso: {c}.', x_new: 'Righe nuove', x_chg: 'Righe modificate', x_all: 'Tutto il periodo', x_what: 'Cosa estrarre', x_from: 'Dal', x_to: 'Al', x_inv: 'Solo le entrate con numero di fattura',
   x_new_p: 'Mai riportate nel file condiviso: incollale in fondo.', x_chg_p: 'Già riportate, poi cambiate qui: aggiorna le righe con lo stesso DOC.', x_all_p: 'Tutte le entrate del periodo scelto.',
   x_copy: 'Copia righe', x_dl: 'Scarica Excel', x_mark: 'Segna come riportate', x_marked: '{n} righe segnate come riportate', x_mark_p: 'Dopo averle incollate nel file condiviso, premi qui: la prossima volta vedrai solo le novità.', x_none: 'Nessuna riga da estrarre.', x_copied: '{n} righe copiate: ora incollale in Excel', x_dec: 'Decimali quando copi', x_dot: 'Punto (231.25)', x_comma: 'Virgola (231,25)', x_rows: '{n} righe', x_more: 'Anteprima delle prime {n} righe.', x_codes: 'Sigle della colonna TYPE', x_file: 'pagamenti',
-  y_h: 'Confronta con Excel', y_p: 'Carica il file condiviso, oppure copia le righe (meglio con l\'intestazione) e incollale qui. L\'app le abbina con il numero di documento, mostra ogni differenza e poi compila i pagamenti. Finché non premi il pulsante in fondo non cambia nulla.', y_file: 'Scegli file .xlsx', y_ph: 'DATE  DOC  CUST  TYPE  QTY  inv  amnt  paid  rcvd', y_conf: 'Usa i valori dell\'Excel per le {n} entrate con valori diversi', y_add: 'Aggiungi {n} entrate che non sono nel Take-in', y_keep: 'Tieni le {n} entrate da valutare presenti nel file',
+  y_h: 'Confronta con Excel', y_p: 'Carica il file condiviso, oppure copia le righe (meglio con l\'intestazione) e incollale qui. L\'app le abbina con il numero di documento, mostra ogni differenza e compila i pagamenti. Non cambia nulla finché non premi il pulsante in fondo o non esamini le righe una per una.', y_file: 'Scegli file .xlsx', y_ph: 'DATE  DOC  CUST  TYPE  QTY  inv  amnt  paid  rcvd', y_conf: 'Usa i valori dell\'Excel per le {n} entrate con valori diversi', y_add: 'Aggiungi {n} entrate che non sono nel Take-in', y_keep: 'Tieni le {n} entrate da valutare presenti nel file',
   y_cmp: 'Confronto dei totali', y_xl: 'Excel', y_app: 'App', y_n: 'Righe con importo', y_bym: 'Confronto mese per mese', y_nodate: 'Senza data', y_why: 'Da dove nasce la differenza', y_line: 'riga {n} dell\'Excel', y_equal: 'Nessuna differenza: Excel e app coincidono.',
   y_s_fill: 'Da compilare nell\'app: {n}', y_s_fill_p: 'Sono nel Take-in ma senza importo: si riempiono con i dati dell\'Excel.', y_s_miss: 'Non sono nel Take-in: {n}', y_s_miss_p: 'Il documento non è nei file caricati: periodo non scaricato, oppure entrata registrata da un nome che hai scartato.', y_s_held: 'Da valutare o scartate: {n}', y_s_held_p: 'Sono nel Take-in ma non le hai ancora tenute, quindi non contano nei totali.', y_s_conf: 'Valori diversi: {n}', y_s_conf_p: 'La stessa entrata ha dati diversi nell\'Excel e nell\'app.', y_s_nodoc: 'Righe senza numero DOC: {n}', y_s_nodoc_p: 'L\'app non può abbinarle: scrivi il DOC nell\'Excel e ricarica il file.', y_s_twin: 'Righe ripetute identiche: {n}', y_s_twin_p: 'Stesso documento, fattura e importi: l\'Excel le somma due volte, l\'app una.', y_s_multi: 'Documenti con più fatture: {n}', y_s_multi_p: 'L\'app somma gli importi in una riga sola: il totale è uguale, il numero di righe no.', y_s_extra: 'Nell\'app ma non nell\'Excel: {n}', y_s_extra_p: 'Hanno un importo nell\'app ma il documento non c\'è nel file.', y_go: 'Compila {n} entrate', y_done: '{n} entrate compilate', y_bad: 'Non trovo le colonne DOC, inv, amnt, paid e rcvd.', y_badm: '{n} righe con un metodo di pagamento che non riconosco: lo lascio vuoto.',
   pr_eyebrow: 'Clienti', pr_h1: 'Note prezzi', pr_intro: 'Accordi e prezzi personalizzati, cliente per cliente. La nota compare anche nei Pagamenti.', pr_add: '+ Nuova nota', pr_cust: 'Cliente', pr_cust_ph: 'Inizia a scrivere il nome', pr_note: 'Accordo sul prezzo', pr_note_ph: 'es. JIR a 60 €, sopra i 10 pezzi 55 €', pr_saved: 'Nota salvata', pr_deleted: 'Nota eliminata', pr_del: 'Eliminare la nota di {name}?', pr_err: 'Scrivi il cliente e la nota', pr_search: 'Cerca cliente o nota…', pr_empty: 'Nessuna nota. Aggiungi il primo accordo.', pr_none: 'Nessuna nota trovata.', pr_upd: 'Aggiornata {when}', pr_upd_by: 'Aggiornata {when} da {who}', pr_ro: 'Solo l\'amministratore può modificare le note.', pr_exists: 'Questo cliente ha già una nota: modificala lì.',
   act_price_new: 'ha aggiunto la nota prezzi di', act_price_edit: 'ha modificato la nota prezzi di', act_price_del: 'ha eliminato la nota prezzi di',
-  st_eyebrow: 'Fine periodo', st_h1: 'Statistiche', st_intro: 'Calcolate sulla data di entrata, con le entrate tenute nel Take-in.', st_month: 'Mese', st_quarter: 'Trimestre', st_year: 'Anno', st_custom: 'Date a scelta', st_all: 'Tutto', st_sum: 'Riepilogo', st_custs: 'Clienti', st_paid: 'Pagato', st_missing: 'manca', st_miss_c: 'Manca da pagare', st_settled: 'saldato', st_sort: 'Ordina per', st_find: 'Cerca cliente…', st_noamt: 'senza importo', st_status: 'Situazione', st_seen: 'Mostra', st_f_all: 'Tutte', st_f_due: 'Da pagare', st_f_ok: 'Saldate', st_copy: 'Copia elenco da pagare', st_copied: 'Elenco copiato', st_copy_h: 'Fatture da pagare · {c}', st_no_note: 'Nessuna nota prezzi.', st_total_due: 'Totale da pagare', st_kind: 'Periodo', st_prev: 'Periodo precedente', st_next: 'Periodo successivo', st_q: '{q}° trimestre {y}', st_was: 'prima: {v}', st_none: 'Nessuna entrata in questo periodo.', st_miss: '{n} entrate su {t} non hanno ancora un importo: gli importi qui sotto sono parziali.', st_miss_b: 'Completa importi', st_method: 'Per metodo di pagamento', st_trend: 'Andamento mensile', st_type: 'Per tipo', st_cust: 'Per cliente', st_who: 'Per persona', st_others: 'Altri {n} clienti', st_measure: 'Mostra le barre per', st_total: 'Totale', st_name: 'Voce', st_mth: 'Mese',
+  st_eyebrow: 'Fine periodo', st_h1: 'Statistiche', st_intro: 'Calcolate sulla data di entrata, con le entrate tenute nel Take-in.', st_month: 'Mese', st_quarter: 'Trimestre', st_year: 'Anno', st_custom: 'Date a scelta', st_all: 'Tutto', st_sum: 'Riepilogo', st_custs: 'Clienti', st_paid: 'Pagato', st_missing: 'manca', st_miss_c: 'Manca da pagare', st_settled: 'saldato', st_sort: 'Ordina per', st_find: 'Cerca cliente…', st_noamt: 'senza importo', st_status: 'Situazione', st_copy: 'Copia elenco da pagare', st_copied: 'Elenco copiato', st_copy_h: 'Fatture da pagare · {c}', st_no_note: 'Nessuna nota prezzi.', st_total_due: 'Totale da pagare', st_kind: 'Periodo', st_prev: 'Periodo precedente', st_next: 'Periodo successivo', st_q: '{q}° trimestre {y}', st_was: 'prima: {v}', st_none: 'Nessuna entrata in questo periodo.', st_miss: '{n} entrate su {t} non hanno ancora un importo: gli importi qui sotto sono parziali.', st_miss_b: 'Completa importi', st_method: 'Per metodo di pagamento', st_trend: 'Andamento mensile', st_type: 'Per tipo', st_cust: 'Per cliente', st_who: 'Per persona', st_others: 'Altri {n} clienti', st_measure: 'Mostra le barre per', st_total: 'Totale', st_name: 'Voce', st_mth: 'Mese',
 });
 Object.assign(I18N.en, {
   nav_pay: 'Payments', nav_stats: 'Statistics', nav_prices: 'Price notes', area_payments: 'Payments', area_prices: 'Price notes',
@@ -35,17 +35,17 @@ Object.assign(I18N.en, {
   pay_eyebrow: 'Invoices', pay_h1: 'Payments', pay_intro: 'Invoice, amount and payment of each reception kept in Take-in.',
   pay_none: 'First load the receptions from the Take-in section.', pay_to_ti: 'Go to Take-in', pay_extract: 'Extract for Excel', pay_fill: 'Compare with Excel',
   p_all: 'All', p_noamt: 'Without amount', p_open: 'To be received', p_late: 'To be received for over {n} days', p_paid: 'Received', p_state: 'Situation', p_any_m: 'All methods', p_method: 'Method', p_nom: 'Method not set', p_wire: 'Wire', p_cash: 'Cash', p_any_k: 'Reception, Re-Entry and other',
-  p_billed: 'Invoiced', p_got: 'Received', p_due: 'To be received', p_inv: 'Invoice', p_inv_ph: 'invoice no.', p_amt: 'Amount', p_full: '✓ In full', p_full_t: 'Mark the whole amount as received', p_qty: '{n} reports', p_note: 'Price note', p_late_chip: 'late',
+  p_billed: 'Invoiced', p_got: 'Received', p_due: 'To be received', p_inv: 'Invoice', p_inv_ph: 'invoice no.', p_amt: 'Amount', p_full: '✓ In full', p_full_t: 'Mark the whole amount as received', p_qty: '{n} reports', p_note: 'Price note', p_late_chip: 'late', p_nocopy: 'My copy missing',
   act_pay: 'updated the payment of', act_pay_fill: 'filled in payments from Excel', act_pay_exp: 'marked as copied to the shared Excel',
   x_h: 'Extract for Excel', x_p: 'Same columns as the shared file: {c}.', x_new: 'New rows', x_chg: 'Changed rows', x_all: 'Whole period', x_what: 'What to extract', x_from: 'From', x_to: 'To', x_inv: 'Only receptions with an invoice number',
   x_new_p: 'Never copied to the shared file: paste them at the bottom.', x_chg_p: 'Already copied, then changed here: update the rows with the same DOC.', x_all_p: 'All receptions of the chosen period.',
   x_copy: 'Copy rows', x_dl: 'Download Excel', x_mark: 'Mark as copied', x_marked: '{n} rows marked as copied', x_mark_p: 'After pasting them into the shared file, press here: next time you will only see what is new.', x_none: 'No rows to extract.', x_copied: '{n} rows copied: now paste them into Excel', x_dec: 'Decimals when copying', x_dot: 'Point (231.25)', x_comma: 'Comma (231,25)', x_rows: '{n} rows', x_more: 'Preview of the first {n} rows.', x_codes: 'Codes of the TYPE column', x_file: 'payments',
-  y_h: 'Compare with Excel', y_p: 'Load the shared file, or copy the rows (ideally with the header) and paste them here. The app matches them by document number, shows every difference and then fills in the payments. Nothing changes until you press the button at the bottom.', y_file: 'Choose .xlsx file', y_ph: 'DATE  DOC  CUST  TYPE  QTY  inv  amnt  paid  rcvd', y_conf: 'Use the Excel values for the {n} receptions with different values', y_add: 'Add {n} receptions that are not in Take-in', y_keep: 'Keep the {n} receptions to review that are in the file',
+  y_h: 'Compare with Excel', y_p: 'Load the shared file, or copy the rows (ideally with the header) and paste them here. The app matches them by document number, shows every difference and fills in the payments. Nothing changes until you press the button at the bottom or review the rows one by one.', y_file: 'Choose .xlsx file', y_ph: 'DATE  DOC  CUST  TYPE  QTY  inv  amnt  paid  rcvd', y_conf: 'Use the Excel values for the {n} receptions with different values', y_add: 'Add {n} receptions that are not in Take-in', y_keep: 'Keep the {n} receptions to review that are in the file',
   y_cmp: 'Totals compared', y_xl: 'Excel', y_app: 'App', y_n: 'Rows with amount', y_bym: 'Month by month', y_nodate: 'No date', y_why: 'Where the difference comes from', y_line: 'Excel row {n}', y_equal: 'No differences: Excel and app match.',
   y_s_fill: 'To fill in: {n}', y_s_fill_p: 'They are in Take-in without an amount: they are filled with the Excel data.', y_s_miss: 'Not in Take-in: {n}', y_s_miss_p: 'The document is not in the loaded files: period not downloaded, or registered by a name you discarded.', y_s_held: 'To review or discarded: {n}', y_s_held_p: 'They are in Take-in but you have not kept them yet, so they do not count in the totals.', y_s_conf: 'Different values: {n}', y_s_conf_p: 'The same reception has different data in Excel and in the app.', y_s_nodoc: 'Rows without DOC number: {n}', y_s_nodoc_p: 'The app cannot match them: write the DOC in Excel and load the file again.', y_s_twin: 'Identical repeated rows: {n}', y_s_twin_p: 'Same document, invoice and amounts: Excel counts them twice, the app once.', y_s_multi: 'Documents with several invoices: {n}', y_s_multi_p: 'The app adds the amounts in a single row: the total is the same, the number of rows is not.', y_s_extra: 'In the app but not in Excel: {n}', y_s_extra_p: 'They have an amount in the app but the document is not in the file.', y_go: 'Fill in {n} receptions', y_done: '{n} receptions filled in', y_bad: 'I can\'t find the columns DOC, inv, amnt, paid and rcvd.', y_badm: '{n} rows with an unknown payment method: left empty.',
   pr_eyebrow: 'Clients', pr_h1: 'Price notes', pr_intro: 'Agreements and custom prices, client by client. The note also appears in Payments.', pr_add: '+ New note', pr_cust: 'Client', pr_cust_ph: 'Start typing the name', pr_note: 'Price agreement', pr_note_ph: 'e.g. JIR at 60 €, above 10 pieces 55 €', pr_saved: 'Note saved', pr_deleted: 'Note deleted', pr_del: 'Delete the note of {name}?', pr_err: 'Enter the client and the note', pr_search: 'Search client or note…', pr_empty: 'No notes. Add the first agreement.', pr_none: 'No notes found.', pr_upd: 'Updated {when}', pr_upd_by: 'Updated {when} by {who}', pr_ro: 'Only the administrator can edit the notes.', pr_exists: 'This client already has a note: edit it there.',
   act_price_new: 'added the price note of', act_price_edit: 'edited the price note of', act_price_del: 'deleted the price note of',
-  st_eyebrow: 'End of period', st_h1: 'Statistics', st_intro: 'Based on the reception date, with the receptions kept in Take-in.', st_month: 'Month', st_quarter: 'Quarter', st_year: 'Year', st_custom: 'Custom dates', st_all: 'Everything', st_sum: 'Summary', st_custs: 'Clients', st_paid: 'Paid', st_missing: 'missing', st_miss_c: 'Still to pay', st_settled: 'settled', st_sort: 'Sort by', st_find: 'Search client…', st_noamt: 'no amount', st_status: 'Situation', st_seen: 'Show', st_f_all: 'All', st_f_due: 'To pay', st_f_ok: 'Settled', st_copy: 'Copy list to pay', st_copied: 'List copied', st_copy_h: 'Invoices to pay · {c}', st_no_note: 'No price note.', st_total_due: 'Total to pay', st_kind: 'Period', st_prev: 'Previous period', st_next: 'Next period', st_q: 'Q{q} {y}', st_was: 'before: {v}', st_none: 'No receptions in this period.', st_miss: '{n} receptions out of {t} have no amount yet: the amounts below are partial.', st_miss_b: 'Complete amounts', st_method: 'By payment method', st_trend: 'Monthly trend', st_type: 'By type', st_cust: 'By client', st_who: 'By person', st_others: '{n} other clients', st_measure: 'Show bars for', st_total: 'Total', st_name: 'Item', st_mth: 'Month',
+  st_eyebrow: 'End of period', st_h1: 'Statistics', st_intro: 'Based on the reception date, with the receptions kept in Take-in.', st_month: 'Month', st_quarter: 'Quarter', st_year: 'Year', st_custom: 'Custom dates', st_all: 'Everything', st_sum: 'Summary', st_custs: 'Clients', st_paid: 'Paid', st_missing: 'missing', st_miss_c: 'Still to pay', st_settled: 'settled', st_sort: 'Sort by', st_find: 'Search client…', st_noamt: 'no amount', st_status: 'Situation', st_copy: 'Copy list to pay', st_copied: 'List copied', st_copy_h: 'Invoices to pay · {c}', st_no_note: 'No price note.', st_total_due: 'Total to pay', st_kind: 'Period', st_prev: 'Previous period', st_next: 'Next period', st_q: 'Q{q} {y}', st_was: 'before: {v}', st_none: 'No receptions in this period.', st_miss: '{n} receptions out of {t} have no amount yet: the amounts below are partial.', st_miss_b: 'Complete amounts', st_method: 'By payment method', st_trend: 'Monthly trend', st_type: 'By type', st_cust: 'By client', st_who: 'By person', st_others: '{n} other clients', st_measure: 'Show bars for', st_total: 'Total', st_name: 'Item', st_mth: 'Month',
 });
 
 /* ─── Regole comuni ────────────────────────────────────────────────────── */
@@ -56,7 +56,7 @@ const codeOf = k => OFFICE.typeCodes[k] ?? TYPE_CODES[k] ?? k.toUpperCase();
 const typeCode = e => codeOf(typeKey(e));
 const dueOf = e => (e.amt === null ? 0 : Math.max(0, round2(e.amt - (e.rcv || 0))));
 const isLate = e => dueOf(e) > 0 && daysSince(e.ts) > LATE_DAYS;
-const P_STATES = { all: () => true, noamt: e => e.amt === null, open: e => dueOf(e) > 0, late: isLate, paid: e => e.amt !== null && dueOf(e) === 0 };
+const P_STATES = { all: () => true, noamt: e => e.amt === null, open: e => dueOf(e) > 0, late: isLate, paid: e => e.amt !== null && dueOf(e) === 0, nocopy: e => e.no !== '' && !e.inv };
 // «S.R.L.», «srl» e «S.r.l» sono lo stesso cliente
 const custKey = n => n.toLowerCase().replace(/[.'’]/g, '').replace(/[^a-z0-9à-ÿ]+/g, ' ').trim();
 const priceNote = cust => { const k = custKey(cust); return Object.values(OFFICE.prices).find(p => custKey(p.cust) === k); };
@@ -83,11 +83,11 @@ function renderPay(parts = []) {
   if (['estrai', 'compila'].includes(parts[0]) && !isAdmin()) { location.replace('#/pagamenti'); return; }
   $('#view-pagamenti .page-head').hidden = !!parts[0] && parts[0] !== 's';
   if (parts[0] === 'estrai') { box.innerHTML = extractHTML(); return; }
-  if (parts[0] === 'compila') { fill = newFill(); box.innerHTML = fillHTML(); return; }
+  if (parts[0] === 'compila') { if (parts[1] === 'uno') { renderReview(); return; } box.innerHTML = fillHTML(); fillSum(); return; }
   if (parts[0] === 's' && P_STATES[parts[1]]) Object.assign(pay, { state: parts[1], q: '', month: '', pay: '', kind: '' });
   const months = uniq(ourEntries(), tiMonth).reverse();
   const sel = (k, list) => `<select class="text-in" data-pf="${k}" aria-label="${esc(t({ month: 'ti_month', state: 'p_state', pay: 'p_method', kind: 'ti_kind' }[k]))}">${opts(list, pay[k])}</select>`;
-  box.innerHTML = `${isAdmin() ? `<div class="tool-row"><a class="btn btn-gold" href="#/pagamenti/estrai">${t('pay_extract')}</a><a class="btn" href="#/pagamenti/compila">${t('pay_fill')}</a></div>` : ''}
+  box.innerHTML = `${copyNoticeHTML()}${isAdmin() ? `<div class="tool-row"><a class="btn btn-gold" href="#/pagamenti/estrai">${t('pay_extract')}</a><a class="btn" href="#/pagamenti/compila">${t('pay_fill')}</a></div>` : ''}
     <div class="inv-filters"><input type="search" class="text-in" id="pay-q" value="${esc(pay.q)}" placeholder="${esc(t('ti_search'))}" aria-label="${esc(t('ti_search'))}" autocomplete="off">
       ${sel('state', Object.keys(P_STATES).map(k => [k, t('p_' + k, { n: LATE_DAYS })]))}${sel('month', [['', t('ti_all_months')], ...months.map(m => [m, monthName(m)])])}
       ${sel('pay', [['', t('p_any_m')], ['wire', t('p_wire')], ['cash', t('p_cash')], ['none', t('p_nom')]])}${sel('kind', [['', t('p_any_k')], ...['reception', 'reentry', 'other'].map(k => [k, t('ti_' + k)])])}</div>
@@ -103,18 +103,19 @@ function payListHTML() {
   if (!list.length) return `<p class="clients-empty">${t('ti_none')}</p>`;
   const rest = list.length - pay.max;
   return `<div class="tiles four" id="pay-tiles">${payTiles(list)}</div>
-    <div class="ti-wrap"><table class="ti pay"><thead><tr>${['ti_doc', 'ti_cust', 'p_inv', 'p_amt', 'p_method', 'p_got'].map(k => `<th scope="col">${t(k)}</th>`).join('')}</tr></thead><tbody>${list.slice(0, pay.max).map(payRow).join('')}</tbody></table></div>
+    <div class="ti-wrap"><table class="ti pay"><thead><tr>${['ti_doc', 'ti_cust', 'p_inv', 'p_amt', 'p_method', 'p_got'].map(k => `<th scope="col">${t(k)}</th>`).join('')}</tr></thead><tbody>${list.slice(0, pay.max).map(e => payRow(e)).join('')}</tbody></table></div>
     ${rest > 0 ? `<div class="empty-act"><button type="button" class="btn" data-pa="more">${t('ti_more', { n: Math.min(rest, TI_PAGE) })}</button></div>` : ''}`;
 }
-function payRow(e) {
-  const n = priceNote(e.cust), lab = k => `${esc(t(k))} ${e.doc || ''}`;
+// card: la riga è nella scheda del cliente, dove il nome è già nel titolo
+function payRow(e, card = false) {
+  const n = !card && priceNote(e.cust), lab = k => `${esc(t(k))} ${e.doc || ''}`;
   const seg = ['wire', 'cash'].map(m => `<button type="button" data-pm="${m}" aria-pressed="${e.pay === m}">${t('p_' + m)}</button>`).join('');
   return `<tr data-k="${esc(e.k)}" class="${isLate(e) ? 'is-late' : ''}"><th scope="row">${e.doc || `<small>${t('ti_no_doc')}</small>`}<small>${esc(tiWhen(e))}</small></th>
-    <td class="ti-c"><b>${esc(e.cust || '—')}</b><small>${esc(typeCode(e))} · ${esc(t('p_qty', { n: e.rep }))}${tiKind(e) === 'reception' ? '' : ` · ${esc(e.kind)}`} <span class="late-tag">${t('p_late_chip')}</span></small>${n ? `<small class="p-note" title="${esc(n.note)}"><b>${t('p_note')}:</b> ${esc(n.note)}</small>` : ''}</td>
-    <td class="p-i" data-l="${esc(t('p_inv'))}"><input class="text-in" data-pi="no" value="${esc(e.no)}" placeholder="${esc(t('p_inv_ph'))}" maxlength="90" autocomplete="off" aria-label="${lab('p_inv')}"></td>
+    <td class="ti-c">${card ? '' : `<b>${custLink(e.cust)}</b>`}<small>${esc(typeCode(e))} · ${esc(t('p_qty', { n: e.rep }))}${tiKind(e) === 'reception' ? '' : ` · ${esc(e.kind)}`} <span class="late-tag">${t('p_late_chip')}</span></small>${n ? `<small class="p-note" title="${esc(n.note)}"><b>${t('p_note')}:</b> ${esc(n.note)}</small>` : ''}</td>
+    <td class="p-i" data-l="${esc(t('p_inv'))}"><input class="text-in" data-pi="no" value="${esc(e.no)}" placeholder="${esc(t('p_inv_ph'))}" maxlength="90" autocomplete="off" aria-label="${lab('p_inv')}">${card ? '' : copyChip(e)}</td>
     <td class="p-a" data-l="${esc(t('p_amt'))}"><input class="text-in num" data-pi="amt" inputmode="decimal" value="${money(e.amt)}" placeholder="0,00" autocomplete="off" aria-label="${lab('p_amt')}"></td>
     <td class="p-m" data-l="${esc(t('p_method'))}"><div class="p-seg" role="group" aria-label="${lab('p_method')}">${seg}</div></td>
-    <td class="p-r" data-l="${esc(t('p_got'))}"><div><input class="text-in num ${dueOf(e) === 0 && e.rcv !== null ? 'ok' : ''}" data-pi="rcv" inputmode="decimal" value="${money(e.rcv)}" placeholder="—" autocomplete="off" aria-label="${lab('p_got')}"><button type="button" class="btn btn-sm" data-pa="full" title="${esc(t('p_full_t'))}"${dueOf(e) > 0 ? '' : ' hidden'}>${t('p_full')}</button></div></td></tr>`;
+    <td class="p-r" data-l="${esc(t('p_got'))}"><div><input class="text-in num ${dueOf(e) === 0 && e.rcv !== null ? 'ok' : ''}" data-pi="rcv" inputmode="decimal" value="${money(e.rcv)}" placeholder="—" autocomplete="off" aria-label="${lab('p_got')}"><button type="button" class="btn btn-sm" data-pa="full" title="${esc(t('p_full_t'))}"${dueOf(e) > 0 ? '' : ' hidden'}>${t('p_full')}</button></div></td>${card ? `<td class="ti-w">${tiFlagsHTML(e)}</td>` : ''}</tr>`;
 }
 // Ritocca la riga senza ricrearla: chi compila col tasto Tab non perde il punto
 function patchPay(row, e) {
@@ -127,9 +128,9 @@ function patchPay(row, e) {
   const tl = $('#pay-tiles'); if (tl) tl.innerHTML = payTiles(payFiltered());
 }
 function setPay(e, patch) {
-  const from = payText(e);
+  const from = payText(e), was = cashOf(e);
   Object.assign(e, patch);
-  if (patch.no) e.inv = '1';   // c'è il numero: la fattura è stata fatta
+  trackCash(e, was, false);
   saveTakein();
   logLater('pay:' + e.k, 'payments', 'pay', () => tiLabel(e), from, () => payText(e));
 }
@@ -177,20 +178,49 @@ function zipStore(files) {
   e.setUint32(0, 0x06054b50, true); e.setUint16(8, k, true); e.setUint16(10, k, true); e.setUint32(12, size, true); e.setUint32(16, at, true);
   return new Blob([...out, ...dir, e.buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
 }
-function xlsxBlob(rows) {
-  const x = v => esc(String(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, '')), C = 'ABCDEFGHI', NS = 'http://schemas.openxmlformats.org/';
-  const s = (c, r, v, st = 0) => (v === '' ? '' : `<c r="${c}${r}" t="inlineStr" s="${st}"><is><t xml:space="preserve">${x(v)}</t></is></c>`), n = (c, r, v, st) => (v === null ? '' : `<c r="${c}${r}" s="${st}"><v>${v}</v></c>`);
-  const serial = d => Math.round(Date.parse(d + 'T00:00:00Z') / 864e5) + 25569;
-  const body = rows.map((e, i) => { const c = xlCells(e), r = i + 2; return `<row r="${r}">${n('A', r, serial(c[0]), 2)}${n('B', r, c[1] || null, 0)}${s('C', r, c[2])}${s('D', r, c[3])}${n('E', r, c[4], 0)}${s('F', r, c[5])}${n('G', r, c[6], 0)}${s('H', r, c[7], 4)}${n('I', r, c[8], 3)}</row>`; }).join('');
-  const last = rows.length + 1, w = [10, 11, 44, 10, 7, 19, 11, 9, 11], H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n';
+const XLSX_NS = 'http://schemas.openxmlformats.org/';
+const xlsxDay = d => Math.round(Date.parse(d + 'T00:00:00Z') / 864e5) + 25569;
+const xlsxText = v => esc(String(v).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ''));
+// Un foglio solo: styles e sheet sono l'XML completo degli stili e il contenuto di <worksheet>
+function xlsxFile(name, styles, sheet) {
+  const H = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n', NS = XLSX_NS;
   return zipStore({
     '[Content_Types].xml': `${H}<Types xmlns="${NS}package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>`,
     '_rels/.rels': `${H}<Relationships xmlns="${NS}package/2006/relationships"><Relationship Id="rId1" Type="${NS}officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>`,
-    'xl/workbook.xml': `${H}<workbook xmlns="${NS}spreadsheetml/2006/main" xmlns:r="${NS}officeDocument/2006/relationships"><sheets><sheet name="Dati" sheetId="1" r:id="rId1"/></sheets></workbook>`,
+    'xl/workbook.xml': `${H}<workbook xmlns="${NS}spreadsheetml/2006/main" xmlns:r="${NS}officeDocument/2006/relationships"><sheets><sheet name="${xlsxText(name)}" sheetId="1" r:id="rId1"/></sheets></workbook>`,
     'xl/_rels/workbook.xml.rels': `${H}<Relationships xmlns="${NS}package/2006/relationships"><Relationship Id="rId1" Type="${NS}officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="${NS}officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>`,
-    'xl/styles.xml': `${H}<styleSheet xmlns="${NS}spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="d\\-mmm"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><sz val="11"/><color rgb="FF00A650"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`,
-    'xl/worksheets/sheet1.xml': `${H}<worksheet xmlns="${NS}spreadsheetml/2006/main"><dimension ref="A1:I${last}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${w.map((v, i) => `<col min="${i + 1}" max="${i + 1}" width="${v}" customWidth="1"/>`).join('')}</cols><sheetData><row r="1">${XL_HEAD.map((h, i) => s(C[i], 1, h, 1)).join('')}</row>${body}</sheetData><autoFilter ref="A1:I${last}"/></worksheet>`,
+    'xl/styles.xml': H + styles,
+    'xl/worksheets/sheet1.xml': `${H}<worksheet xmlns="${NS}spreadsheetml/2006/main">${sheet}</worksheet>`,
   });
+}
+// Stili richiesti a parole ({ sz, b, color, fill, fmt, center, line }) e numerati una volta sola
+function xlsxStyles() {
+  const fonts = ['<font><sz val="11"/><name val="Calibri"/></font>'], fills = ['<fill><patternFill patternType="none"/></fill>', '<fill><patternFill patternType="gray125"/></fill>'], fmts = [], xfs = ['<xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/>'];
+  const add = (l, x) => { const i = l.indexOf(x); return i >= 0 ? i : l.push(x) - 1; };
+  return {
+    id: s => {
+      const f = add(fonts, `<font>${s.b ? '<b/>' : ''}<sz val="${s.sz || 11}"/>${s.color ? `<color rgb="${s.color}"/>` : ''}<name val="Calibri"/></font>`), p = s.fill ? add(fills, `<fill><patternFill patternType="solid"><fgColor rgb="${s.fill}"/><bgColor indexed="64"/></patternFill></fill>`) : 0, n = s.fmt ? 164 + add(fmts, s.fmt) : 0;
+      return add(xfs, `<xf numFmtId="${n}" fontId="${f}" fillId="${p}" borderId="${s.line ? 1 : 0}" xfId="0" applyNumberFormat="1" applyFont="1" applyFill="1" applyBorder="1" applyAlignment="1"><alignment${s.center ? ' horizontal="center"' : ''} vertical="center"/></xf>`);
+    },
+    xml: () => `<styleSheet xmlns="${XLSX_NS}spreadsheetml/2006/main">${fmts.length ? `<numFmts count="${fmts.length}">${fmts.map((c, i) => `<numFmt numFmtId="${164 + i}" formatCode="${xlsxText(c)}"/>`).join('')}</numFmts>` : ''}<fonts count="${fonts.length}">${fonts.join('')}</fonts><fills count="${fills.length}">${fills.join('')}</fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left/><right/><top style="thin"><color auto="1"/></top><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="${xfs.length}">${xfs.join('')}</cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`,
+  };
+}
+const xlsxCols = w => `<cols>${Object.entries(w).map(([c, v]) => { const n = c.charCodeAt(0) - 64; return `<col min="${n}" max="${n}" width="${v}" customWidth="1"/>`; }).join('')}</cols>`;
+// cells: [riga, colonna (una lettera), valore, stile, formula]
+function xlsxRows(cells) {
+  const rows = new Map();
+  cells.slice().sort((a, b) => a[0] - b[0] || (a[1] < b[1] ? -1 : 1)).forEach(([r, c, v, s, f]) => {
+    if (!rows.has(r)) rows.set(r, []);
+    rows.get(r).push(typeof v === 'number' ? `<c r="${c}${r}" s="${s}">${f ? `<f>${f}</f>` : ''}<v>${v}</v></c>` : v === '' ? `<c r="${c}${r}" s="${s}"/>` : `<c r="${c}${r}" t="inlineStr" s="${s}"><is><t xml:space="preserve">${xlsxText(v)}</t></is></c>`);
+  });
+  return [...rows].map(([r, l]) => `<row r="${r}">${l.join('')}</row>`).join('');
+}
+function xlsxBlob(rows) {
+  const x = xlsxText, C = 'ABCDEFGHI', NS = XLSX_NS;
+  const s = (c, r, v, st = 0) => (v === '' ? '' : `<c r="${c}${r}" t="inlineStr" s="${st}"><is><t xml:space="preserve">${x(v)}</t></is></c>`), n = (c, r, v, st) => (v === null ? '' : `<c r="${c}${r}" s="${st}"><v>${v}</v></c>`);
+  const body = rows.map((e, i) => { const c = xlCells(e), r = i + 2; return `<row r="${r}">${n('A', r, xlsxDay(c[0]), 2)}${n('B', r, c[1] || null, 0)}${s('C', r, c[2])}${s('D', r, c[3])}${n('E', r, c[4], 0)}${s('F', r, c[5])}${n('G', r, c[6], 0)}${s('H', r, c[7], 4)}${n('I', r, c[8], 3)}</row>`; }).join('');
+  const last = rows.length + 1, w = [10, 11, 44, 10, 7, 19, 11, 9, 11];
+  return xlsxFile('Dati', `<styleSheet xmlns="${NS}spreadsheetml/2006/main"><numFmts count="1"><numFmt numFmtId="164" formatCode="d\\-mmm"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><sz val="11"/><color rgb="FF00A650"/><name val="Calibri"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="5"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>`, `<dimension ref="A1:I${last}"/><sheetViews><sheetView workbookViewId="0"><pane ySplit="1" topLeftCell="A2" activePane="bottomLeft" state="frozen"/></sheetView></sheetViews><cols>${w.map((v, i) => `<col min="${i + 1}" max="${i + 1}" width="${v}" customWidth="1"/>`).join('')}</cols><sheetData><row r="1">${XL_HEAD.map((h, i) => s(C[i], 1, h, 1)).join('')}</row>${body}</sheetData><autoFilter ref="A1:I${last}"/>`);
 }
 function saveBlob(blob, name) {
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
@@ -201,12 +231,13 @@ function saveBlob(blob, name) {
    Nessuna riga del file sparisce in silenzio: ciò che non si può compilare
    viene elencato con il motivo e l'importo, così i totali si riconciliano. */
 const WHO_XL = 'excel';   // entrate aggiunte dal file condiviso perché assenti nel Take-in
-const newFill = () => ({ rows: null, badm: 0, conf: false, keep: true, add: true });
+// seen: incongruenze già esaminate una per una; rev: elenco aperto in revisione (revisione.js)
+const newFill = () => ({ rows: null, file: '', badm: 0, conf: false, keep: true, add: true, seen: new Map(), rev: null });
 let fill = newFill();
 const FILL_COLS = { doc: ['doc', 'doc #', 'doc#'], date: ['date'], cust: ['cust', 'customer', 'client'], type: ['type'], qty: ['qty'], no: ['inv', 'invoice'], amt: ['amnt', 'amt', 'amount'], pay: ['paid'], rcv: ['rcvd', 'rcv', 'received'] };
 function fillHTML() {
   return `<a class="back-link" href="#/pagamenti">${t('back')}</a><form class="panel form" data-f="payfill" data-keep><h1 class="form-h">${t('y_h')}</h1><p class="hint">${t('y_p')}</p>
-    <div class="tool-row"><button type="button" class="btn btn-gold" data-pa="pickfill">${t('y_file')}</button></div>
+    <div class="tool-row"><button type="button" class="btn btn-gold" data-pa="pickfill">${t('y_file')}</button>${fill.file ? `<span class="rv-file">${esc(fill.file)}</span>` : ''}</div>
     <textarea class="text-in" name="txt" rows="4" placeholder="${esc(t('y_ph'))}" aria-label="${esc(t('y_h'))}"></textarea><div id="fill-sum"></div></form>`;
 }
 // grid: righe di celle (testo). typed = numeri già in formato macchina (file .xlsx)
@@ -227,25 +258,35 @@ function parseFill(grid, typed) {
     if (!dm && (amt === null || !cust || /^tot/i.test(cust))) return;
     const p = norm(g('pay')), m = /wire|bonif|bank/.test(p) ? 'wire' : /cash|contant/.test(p) ? 'cash' : '';
     if (p && !m) badm++;
-    out.push({ n: start + i + 1, doc: dm ? Number(dm[1]) : 0, day: tiDate(g('date'))?.slice(0, 10) || parseDay(g('date')), cust, type: clean(g('type'), 20).toUpperCase(), qty: num(g('qty')) || 0, no: clean(g('no'), 40), amt, pay: m, rcv: num(g('rcv')) });
+    out.push({ n: r.n || start + i + 1, doc: dm ? Number(dm[1]) : 0, day: tiDate(g('date'))?.slice(0, 10) || parseDay(g('date')), cust, type: clean(g('type'), 20).toUpperCase(), qty: num(g('qty')) || 0, no: clean(g('no'), 40), amt, pay: m, rcv: num(g('rcv')) });
   });
+  out.forEach((r, i) => { r.i = i; });
   return out.length ? { rows: out, badm } : null;
 }
 const PAY_KEYS = ['no', 'amt', 'pay', 'rcv'], hasVal = v => v !== '' && v !== null && v !== undefined;
+const sameRow = (a, b) => a.no === b.no && a.amt === b.amt && a.rcv === b.rcv;
+// più fatture sullo stesso documento: si sommano, e si ricorda da quali righe arrivano
+function mergeRows(l) {
+  if (l.length === 1) return l[0];
+  const add = k => (l.some(x => x[k] !== null) ? sumOf(l, x => x[k]) : null);
+  return { ...l[0], no: [...new Set(l.map(x => x.no).filter(Boolean))].join(' + ').slice(0, 90), amt: add('amt'), rcv: add('rcv'), pay: l.map(x => x.pay).find(Boolean) || '', src: l };
+}
+// Reception e Re-Entry possono avere lo stesso numero: decide la data
+function findEntry(doc, day) {
+  const c = [TAKEIN.get('d' + doc), TAKEIN.get('d' + doc + 'r')].filter(Boolean);
+  return c.length > 1 && day ? c.find(x => x.ts.startsWith(day)) || c[0] : c[0];
+}
 function fillPlan() {
   const p = { fill: [], conf: [], same: [], miss: [], held: [], nodoc: [], twin: [], multi: [], extra: [], rows: fill.rows || [] }, docs = new Map(), used = new Set();
   for (const r of p.rows) {
     if (!r.doc) { p.nodoc.push(r); continue; }
     if (!docs.has(r.doc)) docs.set(r.doc, []);
     const l = docs.get(r.doc);
-    if (l.some(x => x.no === r.no && x.amt === r.amt && x.rcv === r.rcv)) p.twin.push(r); else l.push(r);   // riga ripetuta identica
+    if (!r.both && l.some(x => sameRow(x, r))) p.twin.push(r); else l.push(r);   // riga ripetuta identica
   }
   for (const [doc, l] of docs) {
-    // più fatture sullo stesso documento: si sommano
-    const add = k => (l.some(x => x[k] !== null) ? sumOf(l, x => x[k]) : null);
-    const r = l.length === 1 ? l[0] : { ...l[0], no: [...new Set(l.map(x => x.no).filter(Boolean))].join(' + ').slice(0, 90), amt: add('amt'), rcv: add('rcv'), pay: l.map(x => x.pay).find(Boolean) || '' };
+    const r = mergeRows(l), e = findEntry(doc, r.day);
     if (l.length > 1) p.multi.push(r);
-    const c = [TAKEIN.get('d' + doc), TAKEIN.get('d' + doc + 'r')].filter(Boolean), e = c.length > 1 && r.day ? c.find(x => x.ts.startsWith(r.day)) || c[0] : c[0];
     if (!e) { p.miss.push(r); continue; }
     used.add(e.k);
     if (!isOurs(e)) { p.held.push([e, r]); continue; }
@@ -256,15 +297,20 @@ function fillPlan() {
   p.addable = p.miss.filter(r => r.day);
   return p;
 }
-const rowLine = (r, why = '') => `<div><span>${r.doc || '—'} · ${esc(r.cust || '')}${r.day ? ` <small>${esc(fmtDay(r.day))}</small>` : ''}${why ? `<small class="blk">${why}</small>` : ''}</span><span class="num">${esc(r.no || '')} <b>${eur2(r.amt)}</b></span></div>`;
+// Ciò che il pulsante in fondo compila in blocco: mai le righe già esaminate (o saltate) una per una
+function batchOf(p) {
+  const f = (l, r) => l.filter(x => !fill.seen.has(issueId(r(x)))), b = { fill: f(p.fill, x => x[1]), conf: f(p.conf, x => x[1]), held: f(p.held, x => x[1]), add: f(p.addable, x => x) };
+  return { ...b, n: b.fill.length + (fill.conf ? b.conf.length : 0) + (fill.keep ? b.held.length : 0) + (fill.add ? b.add.length : 0) };
+}
+const rowLine = (r, why = '', id = '') => `<div${fill.seen.has(id) ? ' class="rv-seen"' : ''}><span>${r.doc || '—'} · ${esc(r.cust || '')}${r.day ? ` <small>${esc(fmtDay(r.day))}</small>` : ''}${why ? `<small class="blk">${why}</small>` : ''}</span><span class="num">${esc(r.no || '')} <b>${eur2(r.amt)}</b>${id ? `<button type="button" class="btn btn-sm" data-rv-open="${esc(id)}">${t(fill.seen.get(id)?.st === 'ok' ? 'rv_again' : 'rv_open')}</button>` : ''}</span></div>`;
 function fillSum() {
   const box = $('#fill-sum'); if (!box) return;
   if (!fill.rows) { box.innerHTML = $('[name="txt"]').value.trim() ? `<p class="hint warn">${t('y_bad')}</p>` : ''; return; }
-  const p = fillPlan(), app = ourEntries().filter(e => e.amt !== null), xl = p.rows.filter(r => r.amt !== null);
-  const n = p.fill.length + (fill.conf ? p.conf.length : 0) + (fill.keep ? p.held.length : 0) + (fill.add ? p.addable.length : 0);
+  const p = fillPlan(), issues = reviewList(p), ids = new Set(issues.map(x => x.id)), left = issues.filter(x => !fill.seen.has(x.id)).length, app = ourEntries().filter(e => e.amt !== null), xl = p.rows.filter(r => r.amt !== null);
+  const B = batchOf(p), n = B.n;
   const cmp = (label, a, b, fm) => `<tr><th scope="row">${label}</th><td class="r">${fm(a)}</td><td class="r">${fm(b)}</td><td class="r ${Math.abs(a - b) < .005 ? '' : 'st-due'}">${Math.abs(a - b) < .005 ? '✓' : (a > b ? '+' : '−') + fm(Math.abs(round2(a - b)))}</td></tr>`;
   const sec = (key, list, lines, cls = '') => (list.length ? `<details class="ti-bulk y-sec ${cls}"><summary>${t(key, { n: intFmt(list.length) })}${lines.sum === undefined ? '' : ` · ${eur2(lines.sum)}`}</summary><p class="hint">${t(key + '_p')}</p><div class="bulk-g">${lines.html}</div></details>` : '');
-  const S = (list, f = x => x, why) => ({ sum: sumOf(list, x => f(x).amt), html: list.slice(0, 300).map(x => rowLine(f(x), why ? why(x) : '')).join('') });
+  const S = (list, f = x => x, why) => ({ sum: sumOf(list, x => f(x).amt), html: list.slice(0, 300).map(x => rowLine(f(x), why ? why(x) : '', ids.has(issueId(f(x))) ? issueId(f(x)) : '')).join('') });
   const diff = ([e, r, ks]) => ks.map(k => `${t({ no: 'p_inv', amt: 'p_amt', pay: 'p_method', rcv: 'p_got' }[k])}: ${t('y_xl')} <b>${esc(k === 'pay' ? t('p_' + r[k]) : k === 'no' ? r[k] : eur2(r[k]))}</b>, ${t('y_app')} <b>${esc(!hasVal(e[k]) ? '—' : k === 'pay' ? t('p_' + e[k]) : k === 'no' ? e[k] : eur2(e[k]))}</b>`).join(' · ');
   // confronto per mese: mostra dove nasce la differenza
   const months = new Map(), slot = m => { if (!months.has(m)) months.set(m, [0, 0, 0, 0]); return months.get(m); };
@@ -276,23 +322,29 @@ function fillSum() {
       ${cmp(t('y_n'), xl.length, app.length, intFmt)}${cmp(t('p_billed'), sumOf(xl, r => r.amt), sumOf(app, e => e.amt), eur2)}${cmp(t('p_got'), sumOf(p.rows, r => r.rcv), sumOf(ourEntries(), e => e.rcv), eur2)}</tbody></table></div>
       <details class="ti-bulk"><summary>${t('y_bym')}</summary><div class="st-scroll"><table><thead><tr><th>${t('st_mth')}</th><th class="r">${t('y_n')} ${t('y_xl')}</th><th class="r">${t('y_n')} ${t('y_app')}</th><th class="r">${t('y_xl')}</th><th class="r">${t('y_app')}</th><th class="r">${t('c_diff')}</th></tr></thead><tbody>${mrows}</tbody></table></div></details></section>
     <h2 class="y-why">${t('y_why')}</h2>
-    ${sec('y_s_fill', p.fill, S(p.fill, x => x[1]))}${sec('y_s_miss', p.miss, S(p.miss))}${sec('y_s_held', p.held, S(p.held, x => x[1], x => esc(cap(x[0].who))))}${sec('y_s_conf', p.conf, { html: p.conf.slice(0, 300).map(x => rowLine(x[1], diff(x))).join('') })}
+    ${issues.length ? `<div class="notice rv-start"><p>${t('rv_p')}</p><button type="button" class="btn btn-gold" data-rv-open="">${left ? t(left < issues.length ? 'rv_resume' : 'rv_start', { n: intFmt(left) }) : t('rv_redo')}</button></div>` : ''}
+    ${fixesHTML()}
+    ${sec('y_s_fill', p.fill, S(p.fill, x => x[1]))}${sec('y_s_miss', p.miss, S(p.miss))}${sec('y_s_held', p.held, S(p.held, x => x[1], x => esc(cap(x[0].who))))}${sec('y_s_conf', p.conf, { html: p.conf.slice(0, 300).map(x => rowLine(x[1], diff(x), issueId(x[1]))).join('') })}
     ${sec('y_s_nodoc', p.nodoc, S(p.nodoc, x => x, x => t('y_line', { n: x.n })))}${sec('y_s_twin', p.twin, S(p.twin, x => x, x => t('y_line', { n: x.n })))}${sec('y_s_multi', p.multi, S(p.multi))}${sec('y_s_extra', p.extra, S(p.extra, e => ({ ...e, day: e.ts.slice(0, 10) })))}
     ${p.fill.length + p.miss.length + p.held.length + p.conf.length + p.nodoc.length + p.twin.length + p.extra.length ? '' : `<p class="hint">${t('y_equal')}</p>`}
     ${fill.badm ? `<p class="hint warn">${t('y_badm', { n: fill.badm })}</p>` : ''}
-    <div class="y-opts">${p.addable.length ? check('add', fill.add, 'y_add', p.addable.length) : ''}${p.held.length ? check('keep', fill.keep, 'y_keep', p.held.length) : ''}${p.conf.length ? check('conf', fill.conf, 'y_conf', p.conf.length) : ''}</div>
+    <div class="y-opts">${B.add.length ? check('add', fill.add, 'y_add', B.add.length) : ''}${B.held.length ? check('keep', fill.keep, 'y_keep', B.held.length) : ''}${B.conf.length ? check('conf', fill.conf, 'y_conf', B.conf.length) : ''}</div>
     <div class="form-act"><button class="btn btn-gold"${n || p.same.length ? '' : ' disabled'}>${n ? t('y_go', { n: intFmt(n) }) : t('save')}</button><a class="btn" href="#/pagamenti">${t('cancel')}</a></div>`;
 }
+// Entrata presente solo nel file condiviso
+function entryFromExcel(r) {
+  const item = Object.keys(TYPE_CODES).find(k => codeOf(k).toUpperCase() === r.type) || r.type || 'Others', lab = item === 'Lab Grown Jewelry';
+  const e = { doc: r.doc, ts: r.day + 'T00:00', who: WHO_XL, kind: 'Reception', prog: lab ? item : '', item: lab ? 'Jewelry' : item, cust: r.cust, memo: '', rep: r.qty, st: r.qty, pk: 0, wt: 0, com: '', ...tiMine() };
+  e.k = tiKey(e); TAKEIN.set(e.k, e); OFFICE.tiNames[WHO_XL] = 'own';
+  return e;
+}
+function keepHeld(e) { e.dec = 'k'; if (tiClass(e.who) !== 'review') OFFICE.tiNames[e.who] = 'review'; }
 function saveFill() {
   if (!fill.rows || !needAdmin()) return;
-  const p = fillPlan(), todo = [...p.fill, ...(fill.conf ? p.conf : [])];
-  if (fill.keep) for (const [e, r] of p.held) { e.dec = 'k'; if (tiClass(e.who) !== 'review') OFFICE.tiNames[e.who] = 'review'; todo.push([e, r, PAY_KEYS.filter(k => hasVal(r[k]))]); }
-  if (fill.add) for (const r of p.addable) {
-    const item = Object.keys(TYPE_CODES).find(k => codeOf(k).toUpperCase() === r.type) || r.type || 'Others', lab = item === 'Lab Grown Jewelry';
-    const e = { doc: r.doc, ts: r.day + 'T00:00', who: WHO_XL, kind: 'Reception', prog: lab ? item : '', item: lab ? 'Jewelry' : item, cust: r.cust, memo: '', rep: r.qty, st: r.qty, pk: 0, wt: 0, com: '', ...tiMine() };
-    e.k = tiKey(e); TAKEIN.set(e.k, e); OFFICE.tiNames[WHO_XL] = 'own'; todo.push([e, r, PAY_KEYS.filter(k => hasVal(r[k]))]);
-  }
-  for (const [e, r, ks] of todo) { ks.forEach(k => { e[k] = r[k]; }); if (e.no) e.inv = '1'; }
+  const p = fillPlan(), B = batchOf(p), todo = [...B.fill, ...(fill.conf ? B.conf : [])];
+  if (fill.keep) for (const [e, r] of B.held) { keepHeld(e); todo.push([e, r, PAY_KEYS.filter(k => hasVal(r[k]))]); }
+  if (fill.add) for (const r of B.add) todo.push([entryFromExcel(r), r, PAY_KEYS.filter(k => hasVal(r[k]))]);
+  for (const [e, r, ks] of todo) { const was = cashOf(e); ks.forEach(k => { e[k] = r[k]; }); trackCash(e, was, true); }
   // righe identiche al file: sono già riportate, non vanno proposte di nuovo
   for (const [e, r] of [...todo, ...p.same]) if (PAY_KEYS.every(k => (hasVal(r[k]) ? r[k] : k === 'no' || k === 'pay' ? '' : null) === e[k])) e.exp = expSig(e);
   saveTakein(); logAct('payments', 'pay_fill', { what: t('ti_n_rows', { n: todo.length }) });
@@ -303,21 +355,23 @@ async function loadFill(file) {
     const zip = await unzip(await file.arrayBuffer()), shared = [...(await zip.text('xl/sharedStrings.xml')).matchAll(/<(?:\w+:)?si>([\s\S]*?)<\/(?:\w+:)?si>/g)].map(m => texts(m[1]));
     const ci = c => [...c].reduce((n, x) => n * 26 + x.charCodeAt(0) - 64, 0) - 1, all = []; let badm = 0;
     for (const name of zip.names.filter(n => /^xl\/worksheets\/[^/]+\.xml$/.test(n))) {
-      const g = sheetRows(await zip.text(name), shared).map(r => { const a = []; for (const [c, v] of Object.entries(r)) a[ci(c)] = v; return a; }), p = parseFill(g, true);
+      const g = sheetRows(await zip.text(name), shared).map(r => { const a = []; for (const [c, v] of Object.entries(r)) a[ci(c)] = v; a.n = r.n; return a; }), p = parseFill(g, true);
       if (p) { all.push(...p.rows); badm += p.badm; }
     }
     if (!all.length) throw new Error(t('y_bad'));
-    fill = { ...newFill(), rows: all, badm };
+    all.forEach((r, i) => { r.i = i; });   // più fogli possono avere lo stesso numero di riga
+    fill = { ...newFill(), rows: all, file: file.name, badm };
+    const h = $('#pagamenti-root .rv-file'); if (h) h.textContent = file.name; else $('#pagamenti-root .tool-row').insertAdjacentHTML('beforeend', `<span class="rv-file">${esc(file.name)}</span>`);
   } catch (e) { fill = newFill(); toast(e.constructor === Error ? e.message : t('y_bad'), true); }
   fillSum();
 }
 
 /* ═══ Note prezzi ═══ */
-const prc = { q: '', edit: null };
+const prc = { q: '', edit: null, cust: '' };   // cust: nome già scritto quando la nota nasce dalla scheda cliente
 function renderPrices() {
   const box = $('#prezzi-root'), adm = isAdmin(), all = Object.values(OFFICE.prices).sort((a, b) => a.cust.localeCompare(b.cust, locale()));
   const cur = prc.edit && prc.edit !== 'new' ? OFFICE.prices[prc.edit] : null; if (prc.edit && prc.edit !== 'new' && !cur) prc.edit = null;
-  const form = prc.edit && adm ? `<form class="panel form pr-form" data-f="price" data-keep>${fieldHTML(t('pr_cust'), `<input class="text-in" name="cust" list="pr-custs" maxlength="120" value="${esc(cur?.cust || '')}" placeholder="${esc(t('pr_cust_ph'))}" autocomplete="off">`)}
+  const form = prc.edit && adm ? `<form class="panel form pr-form" data-f="price" data-keep>${fieldHTML(t('pr_cust'), `<input class="text-in" name="cust" list="pr-custs" maxlength="120" value="${esc(cur?.cust || prc.cust)}" placeholder="${esc(t('pr_cust_ph'))}" autocomplete="off">`)}
       <datalist id="pr-custs">${[...new Map([...ourEntries().map(e => e.cust), ...RATES.clients.map(c => c.name)].filter(Boolean).map(n => [custKey(n), n])).values()].sort().map(n => `<option value="${esc(n)}">`).join('')}</datalist>
       ${fieldHTML(t('pr_note'), `<textarea class="text-in" name="note" rows="4" maxlength="2000" placeholder="${esc(t('pr_note_ph'))}">${esc(cur?.note || '')}</textarea>`)}
       <div class="form-act"><button class="btn btn-gold">${t('save')}</button><button type="button" class="btn" data-pra="close">${t('cancel')}</button>${cur ? `<button type="button" class="btn btn-ghost-danger" data-pra="del">${t('del')}</button>` : ''}</div></form>` : adm ? `<div class="tool-row"><button type="button" class="btn btn-gold" data-pra="new">${t('pr_add')}</button></div>` : `<p class="hint">${t('pr_ro')}</p>`;
@@ -325,7 +379,7 @@ function renderPrices() {
 }
 function priceListHTML(all = Object.values(OFFICE.prices).sort((a, b) => a.cust.localeCompare(b.cust, locale()))) {
   const q = prc.q.trim().toLowerCase(), l = all.filter(p => !q || `${p.cust} ${p.note}`.toLowerCase().includes(q));
-  return l.map(p => `<article class="panel pr-card" data-id="${esc(p.id)}"><div><h2>${esc(p.cust)}</h2><p>${esc(p.note)}</p><small>${esc(p.by ? t('pr_upd_by', { when: ago(p.upd), who: p.by }) : t('pr_upd', { when: ago(p.upd) }))}</small></div>${isAdmin() ? `<button type="button" class="btn btn-sm" data-pra="edit">${t('edit_s')}</button>` : ''}</article>`).join('') || `<p class="clients-empty">${t('pr_none')}</p>`;
+  return l.map(p => `<article class="panel pr-card" data-id="${esc(p.id)}"><div><h2>${custLink(p.cust)}</h2><p>${esc(p.note)}</p><small>${esc(p.by ? t('pr_upd_by', { when: ago(p.upd), who: p.by }) : t('pr_upd', { when: ago(p.upd) }))}</small></div>${isAdmin() ? `<button type="button" class="btn btn-sm" data-pra="edit">${t('edit_s')}</button>` : ''}</article>`).join('') || `<p class="clients-empty">${t('pr_none')}</p>`;
 }
 function savePrice(f) {
   if (!needAdmin()) return;
@@ -335,11 +389,11 @@ function savePrice(f) {
   const id = old?.id || 'p' + newId();
   OFFICE.prices[id] = { id, cust, note, by: USER?.name || '', upd: nowIso() };
   saveOffice(); logAct('prices', old ? 'price_edit' : 'price_new', { what: cust, ...(old ? { from: old.note } : {}), to: note });
-  prc.edit = null; clearDirty(); renderPrices(); toast(t('pr_saved'));
+  prc.edit = null; prc.cust = ''; clearDirty(); renderPrices(); toast(t('pr_saved'));
 }
 
 /* ═══ Statistiche ═══ */
-const sta = { kind: 'month', at: '', from: '', to: '', by: 'amt', tab: 'sum', q: '', sort: 'due', show: 'all' };
+const sta = { kind: 'month', at: '', from: '', to: '', by: 'amt', tab: 'sum', q: '', sort: 'due' };
 const lastDay = (y, m) => localDay(new Date(y, m, 0, 12));   // m: 1–12
 function statRange(shift = 0) {
   const [y, m] = sta.at.split('-').map(Number), p2 = n => String(n).padStart(2, '0');
@@ -359,8 +413,6 @@ const ST_MEASURE = { amt: [l => sumOf(l, e => e.amt), eur2, 'p_billed'], rcv: [l
 function renderStats(parts = []) {
   const box = $('#statistiche-root');
   if (!isAdmin()) { if (USER) location.replace('#/'); return; }
-  $('#view-statistiche .page-head').hidden = parts[0] === 'c';
-  if (parts[0] === 'c') { box.innerHTML = clientHTML(parts[1]); return; }
   sta.tab = parts[0] === 'clienti' ? 'cust' : 'sum';
   const today = localDay(); if (!sta.at) Object.assign(sta, { at: today.slice(0, 7), from: today.slice(0, 8) + '01', to: today });
   const range = statRange(), list = inRange(range), prev = inRange(statRange(-1)), [y, m] = range[0].split('-').map(Number);
@@ -391,10 +443,10 @@ function statTable(title, rows, total = false, first = 'st_name', link = false) 
   const [f, fm, lab] = ST_MEASURE[sta.by], max = Math.max(...rows.filter(r => !r[2]).map(r => f(r[1])), 0), cols = ['n', 'rep', 'amt', 'rcv'];
   const cells = l => cols.map(k => `<td class="r${k === sta.by ? ' on' : ''}">${ST_MEASURE[k][1](ST_MEASURE[k][0](l))}</td>`).join('');
   return `<section class="panel st-card"><h2>${t(title)}</h2><div class="st-scroll"><table><thead><tr><th scope="col">${t(first)}</th>${cols.map(k => `<th scope="col" class="r">${t(ST_MEASURE[k][2])}</th>`).join('')}</tr></thead><tbody>
-    ${rows.map(([n, l, rest]) => `<tr title="${esc(`${n} · ${t(lab)}: ${fm(f(l))}`)}"><th scope="row">${link && !rest ? `<a href="#/statistiche/c/${encodeURIComponent(custKey(n))}">${esc(n)}</a>` : esc(n)}${rest ? '' : `<span class="bar"><i style="width:${max > 0 ? Math.max(f(l) > 0 ? 1.5 : 0, f(l) / max * 100).toFixed(1) : 0}%"></i></span>`}</th>${cells(l)}</tr>`).join('')}</tbody>${total ? `<tfoot><tr><th scope="row">${t('st_total')}</th>${cells(rows.flatMap(r => r[1]))}</tr></tfoot>` : ''}</table></div></section>`;
+    ${rows.map(([n, l, rest]) => `<tr title="${esc(`${n} · ${t(lab)}: ${fm(f(l))}`)}"><th scope="row">${link && !rest ? custLink(n) : esc(n)}${rest ? '' : `<span class="bar"><i style="width:${max > 0 ? Math.max(f(l) > 0 ? 1.5 : 0, f(l) / max * 100).toFixed(1) : 0}%"></i></span>`}</th>${cells(l)}</tr>`).join('')}</tbody>${total ? `<tfoot><tr><th scope="row">${t('st_total')}</th>${cells(rows.flatMap(r => r[1]))}</tr></tfoot>` : ''}</table></div></section>`;
 }
 
-/* Clienti: cosa hanno fatto, cosa hanno pagato e cosa manca.
+/* Clienti: cosa hanno fatto, cosa hanno pagato e cosa manca (la scheda di ognuno è in clienti.js).
    Lo stesso cliente può essere scritto con spazi, punti o maiuscole diverse. */
 const custNames = list => new Map(list.map(e => [custKey(e.cust), e.cust]));
 function custRows(list) {
@@ -409,20 +461,7 @@ function custListHTML(list) {
   const rows = custRows(list), all = rows.flatMap(r => r[2]);
   if (!rows.length) return `<p class="clients-empty">${t('ti_none')}</p>`;
   const cells = l => { const d = sumOf(l, dueOf), no = l.filter(e => e.amt === null).length; return `<td class="r">${intFmt(l.length)}</td><td class="r">${intFmt(sumOf(l, e => e.rep))}</td><td class="r">${eur2(sumOf(l, e => e.amt))}${no ? `<small>${no} ${t('st_noamt')}</small>` : ''}</td><td class="r">${eur2(sumOf(l, e => e.rcv))}</td><td class="r ${d ? 'st-due' : ''}">${eur2(d)}</td>`; };
-  return `<section class="panel st-card st-full"><div class="st-scroll"><table><thead><tr><th scope="col">${t('ti_cust')}</th>${['ti_n', 'ti_rep', 'p_billed', 'st_paid', 'st_miss_c'].map(k => `<th scope="col" class="r">${t(k)}</th>`).join('')}</tr></thead><tbody>${rows.map(([k, n, l]) => `<tr><th scope="row"><a href="#/statistiche/c/${encodeURIComponent(k)}">${esc(n)}</a></th>${cells(l)}</tr>`).join('')}</tbody><tfoot><tr><th scope="row">${t('st_total')} · ${intFmt(rows.length)}</th>${cells(all)}</tr></tfoot></table></div></section>`;
-}
-function clientHTML(key) {
-  const all = ourEntries().filter(e => custKey(e.cust) === key).sort((a, b) => byDate(b, a));
-  if (!all.length) return `<a class="back-link" href="#/statistiche/clienti">${t('back')}</a><p class="clients-empty">${t('st_none')}</p>`;
-  const l = all.filter({ all: () => true, due: e => dueOf(e) > 0, ok: P_STATES.paid }[sta.show]), note = priceNote(all[0].cust), due = sumOf(all, dueOf);
-  const tile = (k, v, c = '') => `<div class="tile sm ${c}"><span class="tile-l">${t(k)}</span><b class="num">${v}</b></div>`, n = k => all.filter({ all: () => true, due: e => dueOf(e) > 0, ok: P_STATES.paid }[k]).length;
-  const by = [...new Set(all.map(typeCode))].map(c => [c, all.filter(e => typeCode(e) === c)]).sort((a, b) => b[1].length - a[1].length);
-  const st = e => (e.amt === null ? `<span class="st-tag">${t('st_noamt')}</span>` : dueOf(e) ? `<span class="st-tag ${isLate(e) ? 'late' : 'due'}">${t('st_missing')} ${eur2(dueOf(e))}</span>` : `<span class="st-tag ok">✓ ${t('st_settled')}</span>`);
-  return `<a class="back-link" href="#/statistiche/clienti">${t('back')}</a><h1 class="form-h st-name">${esc(all[0].cust)}</h1>
-    <div class="tiles">${tile('ti_n', intFmt(all.length))}${tile('ti_rep', intFmt(sumOf(all, e => e.rep)))}${tile('p_billed', eur2(sumOf(all, e => e.amt)))}${tile('st_paid', eur2(sumOf(all, e => e.rcv)))}${tile('st_miss_c', eur2(due), due ? 'is-crit' : '')}</div>
-    <div class="st-info"><p><b>${t('st_type')}:</b> ${by.map(([c, x]) => `${esc(c)} ${intFmt(sumOf(x, e => e.rep))}`).join(' · ')} <small>(${t('ti_rep').toLowerCase()})</small></p><p><b>${t('p_note')}:</b> ${note ? esc(note.note) : t('st_no_note')}</p></div>
-    <div class="st-bar"><div class="seg" role="group" aria-label="${esc(t('st_seen'))}">${['all', 'due', 'ok'].map(k => `<button type="button" data-sh="${k}" aria-pressed="${sta.show === k}">${t('st_f_' + k)} · ${n(k)}</button>`).join('')}</div>${due ? `<button type="button" class="btn btn-sm" data-sc="${esc(key)}">${t('st_copy')}</button>` : ''}</div>
-    ${l.length ? `<section class="panel st-card st-full"><div class="st-scroll"><table class="st-cl"><thead><tr>${['ti_doc', 'ti_date', 'st_type', 'p_inv', 'p_amt', 'p_method', 'st_paid', 'st_status'].map((k, i) => `<th scope="col"${i === 4 || i === 6 ? ' class="r"' : ''}>${k === 'st_type' ? 'Type' : t(k)}</th>`).join('')}</tr></thead><tbody>${l.map(e => `<tr><th scope="row">${e.doc || `<small>${t('ti_no_doc')}</small>`}</th><td>${esc(tiWhen(e))}</td><td>${esc(typeCode(e))} · ${intFmt(e.rep)}</td><td>${esc(e.no) || '—'}</td><td class="r">${e.amt === null ? '—' : eur2(e.amt)}</td><td>${e.pay ? t('p_' + e.pay) : '—'}</td><td class="r">${e.rcv === null ? '—' : eur2(e.rcv)}</td><td>${st(e)}</td></tr>`).join('')}</tbody></table></div></section>` : `<p class="clients-empty">${t('ti_none')}</p>`}`;
+  return `<section class="panel st-card st-full"><div class="st-scroll"><table><thead><tr><th scope="col">${t('ti_cust')}</th>${['ti_n', 'ti_rep', 'p_billed', 'st_paid', 'st_miss_c'].map(k => `<th scope="col" class="r">${t(k)}</th>`).join('')}</tr></thead><tbody>${rows.map(([k, n, l]) => `<tr><th scope="row">${custLink(n)}</th>${cells(l)}</tr>`).join('')}</tbody><tfoot><tr><th scope="row">${t('st_total')} · ${intFmt(rows.length)}</th>${cells(all)}</tr></tfoot></table></div></section>`;
 }
 function clientDueText(key) {
   const l = ourEntries().filter(e => custKey(e.cust) === key && dueOf(e) > 0).sort(byDate);
@@ -430,18 +469,34 @@ function clientDueText(key) {
 }
 
 /* ═══ Eventi ═══ */
+function bindPayRows(box, rowHTML, after = () => {}) {
+  const entry = el => TAKEIN.get(el.closest('tr[data-k]')?.dataset.k);
+  box.addEventListener('click', e => {
+    const m = e.target.closest('[data-pm]'), full = e.target.closest('[data-pa="full"]'), fl = e.target.closest('[data-fl]'), el = m || full || fl; if (!el) return;
+    const x = entry(el), row = el.closest('tr');
+    if (fl) toggleFlag(x, fl.dataset.fl, row, rowHTML);
+    else { setPay(x, m ? { pay: x.pay === m.dataset.pm ? '' : m.dataset.pm } : { rcv: x.amt }); patchPay(row, x); }
+    after();
+  });
+  box.addEventListener('change', e => {
+    const el = e.target; if (!el.dataset.pi) return;
+    const x = entry(el), row = el.closest('tr'), k = el.dataset.pi, raw = el.value.trim(), v = k === 'no' ? raw : raw === '' ? null : parseMoney(raw);
+    if (Number.isNaN(v) || v < 0) { toast(t('bad_num'), true); patchPay(row, x); return; }
+    setPay(x, { [k]: v }); patchPay(row, x); after();
+  });
+  box.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.pi) e.target.blur(); });
+}
 function bindPayments() {
   const box = $('#pagamenti-root'), file = $('#pay-file');
-  const entry = el => TAKEIN.get(el.closest('tr[data-k]')?.dataset.k);
+  bindPayRows(box, payRow);
+  bindReview(box);
   file.addEventListener('change', () => { const f = file.files[0]; file.value = ''; if (f) loadFill(f); });
   box.addEventListener('click', e => {
-    const m = e.target.closest('[data-pm]'); if (m) { const x = entry(m); setPay(x, { pay: x.pay === m.dataset.pm ? '' : m.dataset.pm }); patchPay(m.closest('tr'), x); return; }
     const w = e.target.closest('[data-xw]'); if (w) { xt.what = w.dataset.xw; box.innerHTML = extractHTML(); return; }
     const a = e.target.closest('[data-pa]'); if (!a) return;
     const rows = ['copy', 'xlsx', 'mark'].includes(a.dataset.pa) ? extractRows() : [];
     switch (a.dataset.pa) {
       case 'more': pay.max += TI_PAGE; $('#pay-list').innerHTML = payListHTML(); break;
-      case 'full': { const x = entry(a), r = a.closest('tr'); setPay(x, { rcv: x.amt }); patchPay(r, x); break; }
       case 'pickfill': file.click(); break;
       case 'copy': copyText(extractTsv(rows), t('x_copied', { n: intFmt(rows.length) })); break;
       case 'xlsx': saveBlob(xlsxBlob(rows), `${t('x_file')}-${localDay()}.xlsx`); break;
@@ -455,17 +510,11 @@ function bindPayments() {
   box.addEventListener('change', e => {
     const el = e.target;
     if (el.dataset.pf) { pay[el.dataset.pf] = el.value; pay.max = TI_PAGE; $('#pay-list').innerHTML = payListHTML(); }
-    if (el.dataset.fc) { fill[el.dataset.fc] = el.checked; const go = $('#fill-sum .form-act .btn-gold'), p = fillPlan(), n = p.fill.length + (fill.conf ? p.conf.length : 0) + (fill.keep ? p.held.length : 0) + (fill.add ? p.addable.length : 0); go.textContent = n ? t('y_go', { n: intFmt(n) }) : t('save'); go.disabled = !n && !p.same.length; }
+    if (el.dataset.fc) { fill[el.dataset.fc] = el.checked; const go = $('#fill-sum .form-act .btn-gold'), p = fillPlan(), { n } = batchOf(p); go.textContent = n ? t('y_go', { n: intFmt(n) }) : t('save'); go.disabled = !n && !p.same.length; }
     if (el.dataset.xf) { xt[el.dataset.xf] = el.type === 'checkbox' ? el.checked : el.value; box.innerHTML = extractHTML(); }
     if (el.matches('[data-xd]')) loc.set('gcp3_dec', el.value);
     if (el.dataset.xc !== undefined) { const v = el.value.trim(); if (v) OFFICE.typeCodes[el.dataset.xc] = v; else delete OFFICE.typeCodes[el.dataset.xc]; saveOffice(); el.value = codeOf(el.dataset.xc); }
-    if (el.dataset.pi) {
-      const x = entry(el), k = el.dataset.pi, raw = el.value.trim(), v = k === 'no' ? raw : raw === '' ? null : parseMoney(raw);
-      if (Number.isNaN(v) || v < 0) { toast(t('bad_num'), true); patchPay(el.closest('tr'), x); return; }
-      setPay(x, { [k]: v }); patchPay(el.closest('tr'), x);
-    }
   });
-  box.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.dataset.pi) e.target.blur(); });
 
   const pr = $('#prezzi-root');
   pr.addEventListener('input', e => { if (e.target.id === 'pr-q') { prc.q = e.target.value; $('#pr-list').innerHTML = priceListHTML(); } });
@@ -473,17 +522,15 @@ function bindPayments() {
     const a = e.target.closest('[data-pra]'); if (!a || !needAdmin()) return;
     const act = a.dataset.pra;
     if (act === 'del') { const p = OFFICE.prices[prc.edit]; if (!confirm(t('pr_del', { name: p.cust }))) return; delete OFFICE.prices[p.id]; saveOffice(); logAct('prices', 'price_del', { what: p.cust, from: p.note }); toast(t('pr_deleted')); } else if (formDirty() && !confirm(t('confirm_leave'))) return;
-    clearDirty(); prc.edit = act === 'new' ? 'new' : act === 'edit' ? a.closest('[data-id]').dataset.id : null; renderPrices();
+    clearDirty(); prc.cust = ''; prc.edit = act === 'new' ? 'new' : act === 'edit' ? a.closest('[data-id]').dataset.id : null; renderPrices();
     if (prc.edit) { const f = $('.pr-form'); f.scrollIntoView({ block: 'nearest' }); (prc.edit === 'new' ? f.cust : f.note).focus(); }
   });
 
   const st = $('#statistiche-root');
   st.addEventListener('click', e => {
-    const k = e.target.closest('[data-sk]'), s = e.target.closest('[data-ss]'), h = e.target.closest('[data-sh]'), c = e.target.closest('[data-sc]');
+    const k = e.target.closest('[data-sk]'), s = e.target.closest('[data-ss]');
     if (k) { sta.kind = k.dataset.sk; route(); }
     if (s) { sta.at = statRange(Number(s.dataset.ss))[0].slice(0, 7); route(); }
-    if (h) { sta.show = h.dataset.sh; route(); }
-    if (c) copyText(clientDueText(c.dataset.sc), t('st_copied'));
   });
   const custs = () => { $('#st-custs').innerHTML = custListHTML(inRange(statRange())); };
   st.addEventListener('input', e => { if (e.target.id === 'st-q') { sta.q = e.target.value; custs(); } });

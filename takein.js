@@ -31,10 +31,11 @@ Object.assign(I18N.it, {
   ti_none: 'Nessuna entrata con questi filtri.', ti_more: 'Mostra altre {n}',
   ti_st_todo: 'Da decidere', ti_st_keep: 'Tenute', ti_st_drop: 'Scartate', ti_state: 'Stato', ti_keep: 'Tieni', ti_drop: 'Scarta', ti_undo: 'Ripensaci', ti_kept: 'tenuta', ti_drop_all: 'Scarta tutte le {n} mostrate', ti_drop_conf: 'Scartare tutte le {n} entrate mostrate con questi filtri? Restano recuperabili in «Scartate».',
   ti_review_p: 'Entrate di {who}. Quelle che tieni compaiono insieme alle nostre in Reception, Re-Entry o Altro.', ti_review_ro: 'Solo l\'amministratore può decidere quali tenere.', ti_names_ro: 'Solo l\'amministratore può cambiare queste scelte.', ti_review_none: 'Non hai indicato nessun nome da valutare: lo scegli quando carichi un file.',
-  ti_in: 'In ufficio', ti_out: 'Fuori', ti_reg: 'Out a sistema', ti_inv: 'Fattura', ti_reg_on: 'Out registrato', ti_inv_on: 'Fattura stampata', ti_b_all: 'Tutto concluso',
-  ti_fl_all: 'Tutti gli stati', ti_fl_in: 'In ufficio', ti_fl_noreg: 'Fuori, out da registrare', ti_fl_noinv: 'Fattura da stampare', ti_fl_done: 'Concluse',
+  ti_in: 'In ufficio', ti_out: 'Fuori', ti_reg: 'Out a sistema', ti_inv: 'Mia copia', ti_reg_on: 'Out registrato', ti_inv_on: 'Mia copia stampata', ti_b_all: 'Tutto concluso',
+  ti_fl_all: 'Tutti gli stati', ti_fl_in: 'In ufficio', ti_fl_noreg: 'Fuori, out da registrare', ti_fl_noinv: 'Manca la mia copia', ti_fl_done: 'Concluse',
   ti_bulk: 'Aggiorna insieme le {n} mostrate', ti_bulk_conf: 'Segnare «{w}» su {n} entrate? Vale per tutte quelle che rispettano i filtri attivi.', ti_undo_p: 'Hai aggiornato {n} entrate insieme.', ti_undo_b: 'Annulla modifica',
   ti_dup: '{n} doppioni nel file, contati una volta sola.', act_ti_flag: 'ha aggiornato lo stato di', act_ti_unbulk: 'ha annullato l\'aggiornamento di',
+  cp_p: '<strong>{n} entrate</strong> hanno il segno «Mia copia» perché prima l\'app lo metteva da sola quando scrivevi il numero di fattura. Ora lo metti solo tu. Quelle che risultano toccate a mano non sono comprese.', cp_clear: 'Togli il segno a queste {n}', cp_keep: 'Lascia com\'è', cp_conf: 'Togliere il segno «Mia copia» a {n} entrate? Poi lo rimetti solo dove la copia ce l\'hai davvero.', cp_done: 'Segno tolto a {n} entrate', cp_t: 'Copia fisica della fattura per te, non quella data al cliente',
   ti_last: 'Ultimo file caricato {when} da {who} · entrate fino al {d}',
   act_ti_import: 'ha caricato', act_ti_keep: 'ha tenuto', act_ti_drop: 'ha scartato', act_ti_undo: 'ha rimesso da valutare', ti_n_rows: '{n} entrate',
 });
@@ -54,10 +55,11 @@ Object.assign(I18N.en, {
   ti_none: 'No receptions match these filters.', ti_more: 'Show {n} more',
   ti_st_todo: 'To decide', ti_st_keep: 'Kept', ti_st_drop: 'Discarded', ti_state: 'Status', ti_keep: 'Keep', ti_drop: 'Discard', ti_undo: 'Undo', ti_kept: 'kept', ti_drop_all: 'Discard all {n} shown', ti_drop_conf: 'Discard all {n} receptions shown with these filters? You can recover them under “Discarded”.',
   ti_review_p: 'Receptions by {who}. The ones you keep appear with ours in Reception, Re-Entry or Other.', ti_review_ro: 'Only the administrator can decide which ones to keep.', ti_names_ro: 'Only the administrator can change these choices.', ti_review_none: 'No name is set to be reviewed: choose it when you load a file.',
-  ti_in: 'In the office', ti_out: 'Out', ti_reg: 'Out in system', ti_inv: 'Invoice', ti_reg_on: 'Out registered', ti_inv_on: 'Invoice printed', ti_b_all: 'All completed',
-  ti_fl_all: 'All statuses', ti_fl_in: 'In the office', ti_fl_noreg: 'Out, to be registered', ti_fl_noinv: 'Invoice to print', ti_fl_done: 'Completed',
+  ti_in: 'In the office', ti_out: 'Out', ti_reg: 'Out in system', ti_inv: 'My copy', ti_reg_on: 'Out registered', ti_inv_on: 'My copy printed', ti_b_all: 'All completed',
+  ti_fl_all: 'All statuses', ti_fl_in: 'In the office', ti_fl_noreg: 'Out, to be registered', ti_fl_noinv: 'My copy missing', ti_fl_done: 'Completed',
   ti_bulk: 'Update all {n} shown together', ti_bulk_conf: 'Mark “{w}” on {n} receptions? This applies to all those matching the active filters.', ti_undo_p: 'You updated {n} receptions together.', ti_undo_b: 'Undo change',
   ti_dup: '{n} duplicates in the file, counted once.', act_ti_flag: 'updated the status of', act_ti_unbulk: 'undid the update of',
+  cp_p: '<strong>{n} receptions</strong> are marked “My copy” because the app used to set it by itself when you typed the invoice number. From now on only you set it. The ones you marked by hand are not included.', cp_clear: 'Remove the mark from these {n}', cp_keep: 'Leave as is', cp_conf: 'Remove the “My copy” mark from {n} receptions? Then set it again only where you really have the copy.', cp_done: 'Mark removed from {n} receptions', cp_t: 'Printed copy of the invoice for yourself, not the one given to the client',
   ti_last: 'Last file loaded {when} by {who} · receptions up to {d}',
   act_ti_import: 'loaded', act_ti_keep: 'kept', act_ti_drop: 'discarded', act_ti_undo: 'put back for review', ti_n_rows: '{n} receptions',
 });
@@ -91,8 +93,9 @@ const texts = x => [...x.matchAll(/<(?:\w+:)?t(?:\s[^>]*)?>([^<]*)<\/(?:\w+:)?t>
 // Restituisce le righe del foglio come oggetti { A: valore, B: valore… }
 function sheetRows(xml, shared) {
   const out = [];
-  for (const [, body] of xml.matchAll(/<(?:\w+:)?row\b[^>]*?(?:\/>|>([\s\S]*?)<\/(?:\w+:)?row>)/g)) {
+  for (const [, at, body] of xml.matchAll(/<(?:\w+:)?row\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?row>)/g)) {
     const row = {};
+    Object.defineProperty(row, 'n', { value: Number(at.match(/\br="(\d+)"/)?.[1]) || out.length + 1 });   // numero di riga in Excel
     for (const [, attrs, inner = ''] of (body || '').matchAll(/<(?:\w+:)?c\b([^>]*?)(?:\/>|>([\s\S]*?)<\/(?:\w+:)?c>)/g)) {
       const col = attrs.match(/\br="([A-Z]+)\d+"/)?.[1], type = attrs.match(/\bt="(\w+)"/)?.[1];
       if (!col) continue;
@@ -222,7 +225,7 @@ function renderTakein(parts = []) {
   if (!TAKEIN.size) { box.innerHTML = `<div class="panel empty-state"><h2>${t('ti_empty_h')}</h2><p>${t('ti_empty')}</p><div class="empty-act">${loadBtn}</div></div>`; return; }
   const all = [...TAKEIN.values()], last = OFFICE.tiLast;
   const count = k => (k === 'review' ? all.filter(e => tiInTab(k, e) && !e.dec).length : all.filter(e => tiInTab(k, e)).length);
-  box.innerHTML = `<div class="tool-row">${loadBtn}</div>
+  box.innerHTML = `${copyNoticeHTML()}<div class="tool-row">${loadBtn}</div>
     ${last ? `<p class="inv-last">${esc(t('ti_last', { when: ago(last.ts), who: last.by || t('log_noname'), d: fmtDay(last.to) }))}</p>` : ''}
     <div class="ti-tabs" role="tablist">${TI_TABS.map(k => `<a role="tab" aria-selected="${ti.tab === k}" href="#/takein/${k}">${t('ti_' + k)} <span>${intFmt(count(k))}</span></a>`).join('')}</div>
     <div id="ti-body">${tiBodyHTML()}</div>`;
@@ -249,7 +252,33 @@ const tiFlagOk = { in: e => !e.out, noreg: e => e.out && !e.reg, noinv: e => !e.
 const tiFlagText = e => [t(e.out ? 'ti_out' : 'ti_in'), e.reg && t('ti_reg_on'), e.inv && t('ti_inv_on')].filter(Boolean).join(' · ');
 function tiFlagsHTML(e) {
   const chip = (f, label, cls) => `<button type="button" class="ti-chip ${cls}" data-fl="${f}" aria-pressed="${!!e[f]}">${label}</button>`;
-  return `<div class="ti-flags">${chip('out', t(e.out ? 'ti_out' : 'ti_in'), e.out ? 'is-out' : 'is-in')}${chip('reg', `${e.reg ? '✓' : '○'} ${t('ti_reg')}`, e.reg ? 'is-ok' : e.out ? 'is-late' : '')}${chip('inv', `${e.inv ? '✓' : '○'} ${t('ti_inv')}`, e.inv ? 'is-ok' : '')}</div>`;
+  return `<div class="ti-flags">${chip('out', t(e.out ? 'ti_out' : 'ti_in'), e.out ? 'is-out' : 'is-in')}${chip('reg', `${e.reg ? '✓' : '○'} ${t('ti_reg')}`, e.reg ? 'is-ok' : e.out ? 'is-late' : '')}${copyChip(e)}</div>`;
+}
+// «Mia copia»: la fattura stampata per noi. La segna solo l'utente, mai l'app
+const copyChip = e => `<button type="button" class="ti-chip ${e.inv ? 'is-ok' : ''}" data-fl="inv" aria-pressed="${!!e.inv}" title="${esc(t('cp_t'))}">${e.inv ? '✓' : '○'} ${t('ti_inv')}</button>`;
+
+/* Le versioni precedenti segnavano la copia da sole insieme al numero di fattura.
+   Il registro dice quali sono state toccate a mano: le altre si propongono da togliere. */
+function autoCopies() {
+  if (OFFICE.copyOk) return [];
+  const on = /Fattura stampata|Invoice printed|Mia copia stampata|My copy printed/;
+  const hand = new Set(LOG.filter(l => l.act === 'ti_flag' && on.test(l.to || '') && !on.test(l.from || '')).map(l => l.what));
+  return [...TAKEIN.values()].filter(e => e.inv && e.no && !hand.has(tiLabel(e)));
+}
+function copyNoticeHTML() {
+  const n = isAdmin() ? autoCopies().length : 0;
+  return n ? `<div class="notice cp-note"><p>${t('cp_p', { n: intFmt(n) })}</p><div class="actions"><button type="button" class="btn btn-sm btn-gold" data-cp="clear">${t('cp_clear', { n: intFmt(n) })}</button><button type="button" class="btn btn-sm" data-cp="keep">${t('cp_keep')}</button></div></div>` : '';
+}
+function copyChoice(what) {
+  if (!needAdmin()) return;
+  const l = autoCopies();
+  if (what === 'clear') {
+    if (!confirm(t('cp_conf', { n: intFmt(l.length) }))) return;
+    l.forEach(e => { e.inv = ''; });
+    logAct('takein', 'ti_flag', { what: t('ti_n_rows', { n: l.length }), to: `${t('ti_inv')}: —` });
+    toast(t('cp_done', { n: intFmt(l.length) }));
+  }
+  OFFICE.copyOk = true; saveTakein(); route();
 }
 function tiRow(e) {
   const review = ti.tab === 'review', cell = (k, v, cls = '') => `<td class="${cls}" data-l="${esc(t(k))}">${v}</td>`;
@@ -257,7 +286,7 @@ function tiRow(e) {
   const act = !review ? tiFlagsHTML(e) : !isAdmin() ? '' : `<div class="ti-act">${e.dec ? `<button type="button" class="btn btn-sm" data-ta="undo">${t('ti_undo')}</button>` : `<button type="button" class="btn btn-sm btn-gold" data-ta="keep">${t('ti_keep')}</button><button type="button" class="btn btn-sm" data-ta="drop">${t('ti_drop')}</button>`}</div>`;
   return `<tr data-k="${esc(e.k)}"${!review && tiFlagOk.done(e) ? ' class="is-done"' : ''}><th scope="row">${e.doc || `<small>${t('ti_no_doc')}</small>`}</th>
     ${cell('ti_date', esc(tiWhen(e)) + who)}
-    <td class="ti-c"><b>${esc(e.cust || '—')}</b>${[review || ti.tab === 'other' ? `<span class="cat-chip">${esc(e.kind)}</span>` : '', e.memo && esc(`${t('ti_memo')} ${e.memo}`), e.com && esc(e.com)].filter(Boolean).map(x => `<small>${x}</small>`).join('')}</td>
+    <td class="ti-c"><b>${custLink(e.cust)}</b>${[review || ti.tab === 'other' ? `<span class="cat-chip">${esc(e.kind)}</span>` : '', e.memo && esc(`${t('ti_memo')} ${e.memo}`), e.com && esc(e.com)].filter(Boolean).map(x => `<small>${x}</small>`).join('')}</td>
     <td class="ti-p">${esc(e.prog)}<small>${esc(e.item)}</small></td>
     ${cell('ti_rep', intFmt(e.rep), 'r')}${cell('ti_st', intFmt(e.st) + (e.pk ? `<small>${esc(t('ti_pk'))} ${intFmt(e.pk)}</small>` : ''), 'r')}${cell('ti_wt', e.wt ? ctFmt(e.wt) : '—', 'r')}
     <td class="ti-w">${act}</td></tr>`;
@@ -277,14 +306,14 @@ function tiListHTML() {
 }
 const tiUndoHTML = () => (ti.undo ? `<div class="notice ti-undo"><p>${esc(t('ti_undo_p', { n: intFmt(ti.undo.size) }))}</p><button type="button" class="btn btn-sm" data-ta="unbulk">${t('ti_undo_b')}</button></div>` : '');
 
-function toggleFlag(e, f) {
+function toggleFlag(e, f, row, html = tiRow) {
   const from = tiFlagText(e);
   e[f] = e[f] ? '' : '1'; ti.undo = null; saveTakein();
   logLater('ti:' + e.k, 'takein', 'ti_flag', () => tiLabel(e), from, () => tiFlagText(e));
   // si aggiorna solo la riga: con un filtro attivo non sparisce sotto le dita
-  const row = $$('table.ti tr[data-k]').find(r => r.dataset.k === e.k);
-  row.outerHTML = tiRow(e);
-  $$('table.ti tr[data-k]').find(r => r.dataset.k === e.k).querySelector(`[data-fl="${f}"]`).focus({ preventScroll: true });
+  const list = row.parentElement;
+  row.outerHTML = html(e);
+  [...list.children].find(r => r.dataset.k === e.k).querySelector(`[data-fl="${f}"]`).focus({ preventScroll: true });
 }
 function bulkFlag(f) {
   const fs = f === 'all' ? ['out', 'reg', 'inv'] : [f], l = tiFiltered().filter(e => fs.some(x => !e[x]));
@@ -369,7 +398,7 @@ function bindTakein() {
   file.addEventListener('change', () => { const f = file.files[0]; file.value = ''; if (f) openTakein(f); });
   box.addEventListener('click', e => {
     const s = e.target.closest('[data-ts]'); if (s) { ti.state = s.dataset.ts; ti.max = TI_PAGE; $('#ti-body').innerHTML = tiBodyHTML(); return; }
-    const fl = e.target.closest('[data-fl]'); if (fl) { toggleFlag(TAKEIN.get(fl.closest('tr').dataset.k), fl.dataset.fl); return; }
+    const fl = e.target.closest('[data-fl]'); if (fl) { const r = fl.closest('tr'); toggleFlag(TAKEIN.get(r.dataset.k), fl.dataset.fl, r); return; }
     const bk = e.target.closest('[data-bulk]'); if (bk) { bulkFlag(bk.dataset.bulk); return; }
     const a = e.target.closest('[data-ta]'); if (!a) return;
     const rec = TAKEIN.get(a.closest('tr')?.dataset.k);
