@@ -25,11 +25,11 @@ const rp = { kind: 'all', from: '', to: '' };
 const RP_COLS = ['date', 'doc', 'cust', 'no', 'type', 'qty', 'amt', 'pay', 'rcv'];
 function reportData(key) {
   const y = localDay().slice(0, 4), [a, b] = rp.kind === 'year' ? [y + '-01-01', y + '-12-31'] : rp.kind === 'custom' ? [rp.from, rp.to] : ['', '9999'];
-  const all = custEntries(key).filter(e => e.ts.slice(0, 10) >= a && e.ts.slice(0, 10) <= b).sort(byDate), list = all.filter(e => e.amt !== null);
+  const all = custEntries(key).filter(e => e.ts.slice(0, 10) >= a && e.ts.slice(0, 10) <= b).sort(byDate), list = splitAll(all).filter(e => e.amt !== null);
   const name = e => e.no || 'Doc ' + e.doc, paid = e => round2(e.amt - dueOf(e));
   const ok = list.filter(e => dueOf(e) === 0 || paid(e) > 0).map(e => [name(e) + (dueOf(e) ? ` (${t('rp_part')})` : ''), paid(e)]), due = list.filter(e => dueOf(e) > 0).map(e => [name(e), dueOf(e)]);
   const sum = l => round2(l.reduce((s, x) => s + x[1], 0));
-  return { name: custData(key).name, list, miss: all.length - list.length, ok, due, tOk: sum(ok), tDue: sum(due), years: new Set(list.map(e => e.ts.slice(0, 4))).size > 1 };
+  return { name: custData(key).name, list, miss: all.filter(e => e.amt === null).length, ok, due, tOk: sum(ok), tDue: sum(due), years: new Set(list.map(e => e.ts.slice(0, 4))).size > 1 };
 }
 
 /* ─── Pagina e stampa ──────────────────────────────────────────────────── */
