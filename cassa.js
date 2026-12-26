@@ -54,7 +54,7 @@ function cashExpected(upto = null) {
 const mvAsk = () => { const b = cashBase(); return b ? movesSince(b).filter(m => m.st === 'q') : []; };
 
 /* ─── Incassi cash dai Pagamenti ───────────────────────────────────────── */
-const cashOf = e => (e.pay === 'cash' ? e.rcv || 0 : 0);
+const cashOf = e => sumOf(invoicesOf(e), p => (p.pay === 'cash' ? p.rcv : 0));
 // Dopo ogni modifica a metodo o incassato. ask = la data vera dell'incasso non si conosce.
 // Una correzione annulla prima i movimenti di quell'entrata successivi al controllo; se non
 // bastano, il resto riguarda soldi già contati: si chiede, invece di cambiare il conto da soli.

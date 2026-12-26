@@ -16,7 +16,7 @@ Object.assign(I18N.it, {
   rv_b_xl: 'Giusto l\'Excel', rv_b_app: 'Giusta l\'app', rv_b_form: 'Salva i valori scritti', rv_b_fill: 'Compila e continua', rv_b_held: 'Tieni e continua', rv_b_add: 'Aggiungi e continua', rv_b_link: 'Abbina e continua', rv_b_extra: 'È giusta, continua', rv_b_twin: 'È un doppione', rv_b_both: 'No, sono due importi veri', rv_skip: 'Salta', rv_prev: '← Precedente',
   rv_err_doc: 'Scrivi il numero DOC, oppure premi Salta', rv_err_day: 'Scrivi la data e il cliente', rv_done_h: 'Hai finito', rv_done_p: '{a} sistemate, {b} saltate.', rv_done_x: 'Estrai per Excel',
   rv_fix: 'Da correggere nell\'Excel: {n}', rv_fix_p: 'L\'app non modifica il file condiviso: correggi tu queste righe.', rv_fix_copy: 'Copia elenco', rv_fix_copied: 'Elenco copiato', rv_fix_h: 'Correzioni per l\'Excel dei pagamenti',
-  rv_n_doc: 'il DOC giusto è {d}', rv_n_twin: 'è ripetuta, da cancellare', rv_n_add: 'manca nel file, da aggiungere', rv_empty: 'vuoto',
+  rv_fat: 'Fatture giuste', rv_fat_p: 'Partono da quelle dell\'Excel, se ci sono: correggile qui se serve, poi premi «Salva i valori scritti».', rv_n_doc: 'il DOC giusto è {d}', rv_n_twin: 'è ripetuta, da cancellare', rv_n_add: 'manca nel file, da aggiungere', rv_empty: 'vuoto',
 });
 Object.assign(I18N.en, {
   rv_p: 'Look at them one at a time: the Excel data sits next to the app\'s, and you choose the right one or correct it by hand. Each choice is saved at once.',
@@ -28,7 +28,7 @@ Object.assign(I18N.en, {
   rv_b_xl: 'Excel is right', rv_b_app: 'The app is right', rv_b_form: 'Save the typed values', rv_b_fill: 'Fill in and continue', rv_b_held: 'Keep and continue', rv_b_add: 'Add and continue', rv_b_link: 'Match and continue', rv_b_extra: 'It is right, continue', rv_b_twin: 'It is a duplicate', rv_b_both: 'No, both amounts are real', rv_skip: 'Skip', rv_prev: '← Previous',
   rv_err_doc: 'Enter the DOC number, or press Skip', rv_err_day: 'Enter the date and the client', rv_done_h: 'All done', rv_done_p: '{a} settled, {b} skipped.', rv_done_x: 'Extract for Excel',
   rv_fix: 'To correct in Excel: {n}', rv_fix_p: 'The app never changes the shared file: please correct these rows.', rv_fix_copy: 'Copy list', rv_fix_copied: 'List copied', rv_fix_h: 'Corrections for the payments Excel',
-  rv_n_doc: 'the right DOC is {d}', rv_n_twin: 'is repeated, to be deleted', rv_n_add: 'missing in the file, to be added', rv_empty: 'empty',
+  rv_fat: 'Right invoices', rv_fat_p: 'They start from the Excel ones, if any: correct them here if needed, then press “Save the typed values”.', rv_n_doc: 'the right DOC is {d}', rv_n_twin: 'is repeated, to be deleted', rv_n_add: 'missing in the file, to be added', rv_empty: 'empty',
 });
 
 /* ─── Elenco delle incongruenze ────────────────────────────────────────── */
@@ -77,7 +77,28 @@ function pairDoc(x, doc) {
   x.doc = doc; x.r = doc ? mergeRows(rows) : mergeRows(x.own); x.e = doc ? findEntry(doc, x.r.day) : undefined;
 }
 // Differenze vere: tutti e due hanno un valore, ma non lo stesso
-const clashes = x => (x.e && x.r ? PAY_KEYS.filter(k => hasVal(x.r[k]) && hasVal(x.e[k]) && x.r[k] !== x.e[k]) : []);
+function clashes(x) {
+  if (!x.e || !x.r) return [];
+  const l = PAY_KEYS.filter(k => hasVal(x.r[k]) && hasVal(x.e[k]) && x.r[k] !== x.e[k]);
+  return !l.length && x.r.fat && hasVal(x.e.amt) && fatSig(x.r.fat) !== fatSig(x.e.fat) ? ['fat'] : l;
+}
+// Più fatture sulla stessa entrata: una riga da correggere per ognuna
+const fatRow = p => `<div class="fe-l"><input class="text-in" data-fe="no" value="${esc(p.no)}" placeholder="${esc(t('p_inv_ph'))}" maxlength="90" autocomplete="off" aria-label="${esc(t('p_inv'))}"><input class="text-in num" data-fe="amt" inputmode="decimal" value="${money(p.amt)}" placeholder="0,00" autocomplete="off" aria-label="${esc(t('p_amt'))}">
+    <select class="text-in" data-fe="pay" aria-label="${esc(t('p_method'))}">${opts([['', '—'], ['wire', t('p_wire')], ['cash', t('p_cash')]], p.pay)}</select><input class="text-in num" data-fe="rcv" inputmode="decimal" value="${money(p.rcv)}" placeholder="—" autocomplete="off" aria-label="${esc(t('p_got'))}"><button type="button" class="pf-x" data-fe-del data-rep="${p.rep ?? ''}" title="${esc(t('p_del_inv'))}" aria-label="${esc(t('p_del_inv'))}">×</button></div>`;
+const fatEditor = l => `<div class="fe"><span class="fld-l">${t('rv_fat')}</span><p class="hint">${t('rv_fat_p')}</p><div class="fe-l fe-h" aria-hidden="true">${PAY_KEYS.map(k => `<span>${t(RV_LAB[k])}</span>`).join('')}<span></span></div><div class="fe-rows">${l.map(fatRow).join('')}</div><button type="button" class="linkish" data-fe-add>${t('p_add')}</button></div>`;
+// Fatture scritte nel modulo; null se un numero non è valido
+function readFat(box) {
+  const out = [];
+  for (const l of $$('.fe-rows .fe-l', box)) {
+    const f = k => $(`[data-fe="${k}"]`, l), p = newInv({ no: f('no').value.trim(), pay: f('pay').value, rep: $('[data-fe-del]', l).dataset.rep === '' ? null : Number($('[data-fe-del]', l).dataset.rep) });
+    for (const k of ['amt', 'rcv']) {
+      const raw = f(k).value.trim(); p[k] = raw === '' ? null : parseMoney(raw);
+      if (Number.isNaN(p[k]) || p[k] < 0) { toast(t('bad_num'), true); f(k).focus(); return null; }
+    }
+    if (!emptyInv(p)) out.push(p);
+  }
+  return out.length ? out : [newInv()];
+}
 
 function renderReview() {
   const box = $('#pagamenti-root'), R = fill.rev;
@@ -87,14 +108,14 @@ function renderReview() {
   if (!x) { box.innerHTML = reviewEndHTML(); return; }
   if (x.r && x.doc && x.type !== 'twin') pairDoc(x, x.doc);   // una riga abbinata prima può essersi aggiunta a questo DOC
   const { r, e, type } = x, bad = clashes(x), ask = type === 'nodoc' || type === 'miss', isNew = ask && !e, seen = fill.seen.get(x.id);
-  const start = k => (r && hasVal(r[k]) && !bad.includes(k) ? r[k] : e ? e[k] : r[k]);
+  const many = !!(r?.fat || e?.fat) && type !== 'twin', start = k => (r && hasVal(r[k]) && !bad.includes(k) ? r[k] : e ? e[k] : r[k]);
   const val = (k, v) => (!hasVal(v) ? '' : k === 'no' ? v : money(v));
   const side = (from, src, k) => `<button type="button" class="rv-v" data-rv-use="${from}" data-k="${k}" title="${esc(t('rv_use'))}"${src ? '' : ' disabled'}><small>${t(from === 'xl' ? 'y_xl' : 'y_app')}</small>${esc(src ? rvText(k, src[k]) : '—')}</button>`;
   const field = k => `<div class="rv-f${bad.includes(k) ? ' is-diff' : ''}"><span class="rv-l">${t(RV_LAB[k])}</span>${side('xl', r, k)}${side('app', e, k)}
       ${k === 'pay' ? `<select class="text-in" name="pay" aria-label="${esc(t('p_method'))}">${opts([['', '—'], ['wire', t('p_wire')], ['cash', t('p_cash')]], start(k) || '')}</select>` : `<input class="text-in${k === 'no' ? '' : ' num'}" name="${k}" value="${esc(val(k, start(k)))}"${k === 'no' ? ' maxlength="90"' : ' inputmode="decimal"'} autocomplete="off" aria-label="${esc(t(RV_LAB[k]))}">`}</div>`;
   const who = (title, sub, lines, off) => `<div class="rv-side${off ? ' off' : ''}"><small>${title}</small><b>${esc(sub)}</b>${lines.filter(Boolean).map(l => `<span>${esc(l)}</span>`).join('')}</div>`;
-  const xl = r ? who(`${t('y_xl')} · ${rowNums(srcOf(r))}`, r.cust || '—', [r.day && fmtDay(r.day), r.doc && 'Doc ' + r.doc, [r.type, r.qty && t('p_qty', { n: r.qty })].filter(Boolean).join(' · ')]) : who(t('y_xl'), t('rv_no_xl'), [], true);
-  const app = e ? who(t('y_app'), e.cust || '—', [tiWhen(e), e.doc ? 'Doc ' + e.doc : t('ti_no_doc'), `${typeCode(e)} · ${t('p_qty', { n: e.rep })}`, `${t('ti_who')}: ${cap(e.who)}`]) : who(t('y_app'), t('rv_no_app'), [], true);
+  const xl = r ? who(`${t('y_xl')} · ${rowNums(srcOf(r))}`, r.cust || '—', [r.day && fmtDay(r.day), r.doc && 'Doc ' + r.doc, [r.type, r.qty && t('p_qty', { n: srcOf(r).map(y => y.qty).filter(Boolean).join(' + ') })].filter(Boolean).join(' · '), ...(r.fat || []).map(invText)]) : who(t('y_xl'), t('rv_no_xl'), [], true);
+  const app = e ? who(t('y_app'), e.cust || '—', [tiWhen(e), e.doc ? 'Doc ' + e.doc : t('ti_no_doc'), `${typeCode(e)} · ${t('p_qty', { n: e.rep })}`, `${t('ti_who')}: ${cap(e.who)}`, ...(many ? invoicesOf(e).filter(p => !emptyInv(p)).map(invText) : [])]) : who(t('y_app'), t('rv_no_app'), [], true);
   const wrongC = e && r && r.cust && custKey(e.cust) !== custKey(r.cust), near = ask ? guessEntries(x) : [];
   const b = (act, label, cls = '') => `<button type="button" class="btn ${cls}" data-rv="${act}">${t(label)}</button>`;
   const main = type === 'twin' ? b('twin', 'rv_b_twin', 'btn-gold') + b('both', 'rv_b_both')
@@ -106,7 +127,7 @@ function renderReview() {
     <div class="rv-sides">${xl}${app}</div>${wrongC ? `<p class="hint warn">${t('rv_diff_c')}</p>` : ''}
     ${ask ? `<div class="form-grid">${fieldHTML(t('rv_doc'), `<input class="text-in" name="doc" inputmode="numeric" maxlength="12" value="${x.doc || ''}" autocomplete="off">`)}${isNew ? fieldHTML(t('rv_day'), `<input class="text-in" type="date" name="day" value="${r.day || ''}">`) + fieldHTML(t('ti_cust'), `<input class="text-in" name="cust" maxlength="120" value="${esc(r.cust)}" autocomplete="off">`, '', 'wide') : ''}</div>
       ${near.length ? `<div class="rv-near"><span class="fld-l">${t('rv_guess')}</span>${near.map(g => `<button type="button" class="btn btn-sm" data-rv-doc="${g.doc}" aria-pressed="${g.doc === x.doc}"><b>${g.doc}</b> ${esc(g.cust)} · ${esc(tiWhen(g))} · ${esc(t('p_qty', { n: g.rep }))}</button>`).join('')}</div>` : ''}` : ''}
-    ${type === 'twin' ? `<div class="rv-grid is-ro">${PAY_KEYS.map(k => `<div class="rv-f"><span class="rv-l">${t(RV_LAB[k])}</span><b>${esc(rvText(k, r[k]))}</b></div>`).join('')}</div>` : `<div class="rv-grid"><div class="rv-f rv-h" aria-hidden="true"><span></span><span>${t('y_xl')}</span><span>${t('y_app')}</span><span>${t('rv_right')}</span></div>${PAY_KEYS.map(field).join('')}</div>`}
+    ${many ? `<div class="rv-grid is-cmp"><div class="rv-f rv-h" aria-hidden="true"><span></span><span>${t('y_xl')}</span><span>${t('y_app')}</span></div>${PAY_KEYS.map(k => `<div class="rv-f${bad.includes(k) ? ' is-diff' : ''}"><span class="rv-l">${t(RV_LAB[k])}</span>${[r, e].map(o => `<b>${esc(o ? rvText(k, o[k]) : '—')}</b>`).join('')}</div>`).join('')}</div>${fatEditor(r?.fat || invoicesOf(e))}` : type === 'twin' ? `<div class="rv-grid is-ro">${PAY_KEYS.map(k => `<div class="rv-f"><span class="rv-l">${t(RV_LAB[k])}</span><b>${esc(rvText(k, r[k]))}</b></div>`).join('')}</div>` : `<div class="rv-grid"><div class="rv-f rv-h" aria-hidden="true"><span></span><span>${t('y_xl')}</span><span>${t('y_app')}</span><span>${t('rv_right')}</span></div>${PAY_KEYS.map(field).join('')}</div>`}
     <div class="form-act">${main}</div>
     <div class="rv-nav">${R.i ? b('prev', 'rv_prev', 'btn-sm') : '<span></span>'}${b('skip', 'rv_skip', 'btn-sm')}</div></form>`;
 }
@@ -124,8 +145,9 @@ function stepReview(d) {
 // how: 'xl' = valori dell'Excel, 'app' = valori dell'app, 'form' = quelli scritti nel modulo
 function settle(how) {
   const x = fill.rev.list[fill.rev.i], f = $('form[data-f="review"]'); if (!x || !needAdmin()) return;
-  const r = x.r, v = {};
-  for (const k of PAY_KEYS) {
+  const r = x.r, v = { fat: how === 'app' ? x.e.fat : how === 'xl' && r.fat ? r.fat.map(newInv) : null }, box = how === 'form' && $('.fe', f);
+  if (box) { v.fat = readFat(box); if (!v.fat) return; }
+  else for (const k of PAY_KEYS) {
     if (how === 'form') {
       const raw = f[k].value.trim();
       v[k] = k === 'no' || k === 'pay' ? raw : raw === '' ? null : parseMoney(raw);
@@ -146,11 +168,13 @@ function settle(how) {
   const e = x.e, from = payText(e);
   if (!isOurs(e)) { keepHeld(e); logAct('takein', 'ti_keep', { what: tiLabel(e) }); }
   const was = cashOf(e);
-  Object.assign(e, v); trackCash(e, was, true);
+  Object.assign(e, v); if (!e.fat && e.pay === 'mix') e.pay = '';
+  syncFat(e); trackCash(e, was, true);
   if (r) {
     // ciò che resta diverso dal file ricompare in «Estrai per Excel» tra le righe modificate
-    e.exp = expSig({ ...e, no: r.no || '', amt: r.amt, pay: r.pay || '', rcv: r.rcv });
+    e.exp = expSig({ ...e, no: r.no || '', amt: r.amt, pay: r.pay || '', rcv: r.rcv, fat: r.fat || null });
     const ch = PAY_KEYS.filter(k => (hasVal(r[k]) ? r[k] : '') !== (hasVal(e[k]) ? e[k] : '')).map(k => `${t(RV_LAB[k])} ${hasVal(r[k]) ? rvText(k, r[k]) : t('rv_empty')} → ${hasVal(e[k]) ? rvText(k, e[k]) : t('rv_empty')}`);
+    if (!ch.length && fatSig(r.fat) !== fatSig(e.fat)) ch.push(`${t('y_invs')} ${payText({ ...r, fat: r.fat || null })} → ${payText(e)}`);
     if (ch.length) notes.push(`${where} · Doc ${e.doc}: ${ch.join(', ')}`);
   } else { e.exp = ''; if (hasVal(e.amt)) notes.push(`${tiLabel(e)} · ${tiWhen(e)}: ${t('rv_n_add')}`); }
   saveTakein();
@@ -176,6 +200,8 @@ function bindReview(box) {
     const a = e.target.closest('[data-rv]'); if (a) { reviewAct(a.dataset.rv); return; }
     const x = fill.rev?.list[fill.rev.i];
     const d = e.target.closest('[data-rv-doc]'); if (d) { pairDoc(x, Number(d.dataset.rvDoc)); renderReview(); return; }
+    if (e.target.closest('[data-fe-add]')) { const l = $('.fe-rows', box); l.insertAdjacentHTML('beforeend', fatRow(newInv())); $('[data-fe="no"]', l.lastElementChild).focus(); return; }
+    const del = e.target.closest('[data-fe-del]'); if (del) { del.closest('form').setAttribute('data-dirty', ''); del.closest('.fe-l').remove(); return; }
     const u = e.target.closest('[data-rv-use]');
     if (u) { const k = u.dataset.k, v = (u.dataset.rvUse === 'xl' ? x.r : x.e)[k], i = u.closest('form')[k]; i.value = !hasVal(v) ? '' : k === 'no' || k === 'pay' ? v : money(v); }
   });

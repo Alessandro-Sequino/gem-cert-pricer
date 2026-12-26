@@ -33,7 +33,7 @@ La sincronizzazione tra dispositivi con Firebase è già nel codice ma **spenta*
 | **Inventario** | Materiali per funzione o priorità d'ordine, scorte esatte, stimate o a livello, data dell'ultimo controllo, lista ordini |
 | **Cash** | Quanto cash dovrebbe esserci adesso, calcolato da incassi e uscite; controlli periodici con la differenza; righe incollabili da Excel |
 | **Take-in** | Entrate della propria sede, filtrate dall'Excel «Take-In Details»: Reception, Re-Entry, Altro e Da valutare |
-| **Pagamenti** | Fattura, importo, bonifico o cash, incassato e copia per l'ufficio di ogni entrata; estrazione per l'Excel condiviso e confronto riga per riga |
+| **Pagamenti** | Fattura, importo, bonifico o cash, incassato e copia per l'ufficio di ogni entrata; anche più fatture per entrata, ognuna con il suo metodo; estrazione per l'Excel condiviso e confronto riga per riga |
 | **Statistiche** | Riepilogo per mese, trimestre, anno o date a scelta (solo amministratore) |
 | **Note prezzi** | Accordi e prezzi personalizzati per cliente |
 | **Registro** | Chi ha fatto cosa e quando (solo amministratore) |

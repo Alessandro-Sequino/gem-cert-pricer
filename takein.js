@@ -159,10 +159,10 @@ async function readTakein(file) {
 }
 
 /* ─── Archivio: un documento per mese, così online costa poche letture ─── */
-const TI_FIELDS = ['doc', 'ts', 'who', 'kind', 'prog', 'item', 'cust', 'memo', 'rep', 'st', 'pk', 'wt', 'com', 'dec', 'out', 'reg', 'inv', 'no', 'amt', 'pay', 'rcv', 'exp'];
-const tiMine = e => ({ dec: e?.dec || '', out: e?.out || '', reg: e?.reg || '', inv: e?.inv || '', no: e?.no || '', amt: e?.amt ?? null, pay: e?.pay || '', rcv: e?.rcv ?? null, exp: e?.exp || '' });   // ciò che si decide nell'app
+const TI_FIELDS = ['doc', 'ts', 'who', 'kind', 'prog', 'item', 'cust', 'memo', 'rep', 'st', 'pk', 'wt', 'com', 'dec', 'out', 'reg', 'inv', 'no', 'amt', 'pay', 'rcv', 'exp', 'fat'];
+const tiMine = e => ({ dec: e?.dec || '', out: e?.out || '', reg: e?.reg || '', inv: e?.inv || '', no: e?.no || '', amt: e?.amt ?? null, pay: e?.pay || '', rcv: e?.rcv ?? null, exp: e?.exp || '', fat: e?.fat || null });   // ciò che si decide nell'app
 const TI_NUMS = ['doc', 'rep', 'st', 'pk', 'wt'];
-const tiPack = e => TI_FIELDS.map(f => e[f] ?? '');
+const tiPack = e => TI_FIELDS.map(f => (f === 'fat' ? fatPack(e.fat) : e[f] ?? ''));
 function tiUnpack(k, a) {
   if (!Array.isArray(a) || !/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/.test(a[1])) return null;
   const e = { k };
@@ -171,6 +171,7 @@ function tiUnpack(k, a) {
   for (const f of ['out', 'reg', 'inv']) e[f] = e[f] ? '1' : '';
   for (const f of ['amt', 'rcv']) e[f] = numOrNull(e[f]);
   if (!['', 'wire', 'cash'].includes(e.pay)) e.pay = '';
+  e.fat = fatUnpack(e.fat); syncFat(e);
   if (e.doc) e.k = tiKey(e);
   return e;
 }
