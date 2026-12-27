@@ -10,11 +10,11 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Gem Pricer">
+<meta name="apple-mobile-web-app-title" content="Caratura">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
-<title>Gem Cert Pricer</title>
+<title>Caratura</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Jost:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -719,6 +719,7 @@ table.rt.ov input::placeholder, .fee-row input::placeholder { color: var(--faint
   <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11l9-7 9 7M5.5 9.5V20h13V9.5M10 20v-6h4v6"/></symbol>
   <symbol id="i-gem" viewBox="0 0 24 24"><path d="M7 4h10l4 5-9 11L3 9zM3 9h18M9 9l3 11 3-11-3-5z"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M3.500 6l1.500 1.500L8 4.500M3.500 12.500L5 14l3-3M3.500 19L5 20.500l3-3M11.500 6h9M11.500 12.500h9M11.500 19h9"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M4 5h16v11H11l-4.500 4v-4H4zM8 9h8M8 12.500h5"/></symbol>
   <symbol id="i-box" viewBox="0 0 24 24"><path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5zM3.5 7.5L12 12l8.5-4.5M12 12v9"/></symbol>
   <symbol id="i-cash" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM12 9.2a2.8 2.8 0 100 5.6 2.8 2.8 0 000-5.6M6 9v0M18 15v0"/></symbol>
   <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M12 3v10M8 9.500l4 4 4-4M4 14v6h16v-6"/></symbol>
@@ -736,13 +737,14 @@ table.rt.ov input::placeholder, .fee-row input::placeholder { color: var(--faint
 
 <header class="topbar">
   <div class="wrap">
-    <a class="brand" href="#/" aria-label="Gem Cert Pricer — home">
+    <a class="brand" href="#/" aria-label="Caratura — home">
       <span class="brand-mark" data-logo></span>
-      <span class="brand-name">Gem <em>Cert</em> Pricer</span>
+      <span class="brand-name">Cara<em>tura</em></span>
     </a>
     <nav class="nav" aria-label="Navigazione principale" data-i18n-attr="aria-label:nav_aria">
       <a href="#/" data-route="home"><svg class="ni" aria-hidden="true"><use href="#i-home"/></svg><span data-i18n="nav_home">Home</span></a>
       <a href="#/oggi" data-route="oggi" class="company-only sec"><svg class="ni" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="nav_today">Da fare oggi</span><span class="nav-count" id="nav-todo-count" hidden></span></a>
+      <a href="#/messaggi" data-route="messaggi" class="company-only sec"><svg class="ni" aria-hidden="true"><use href="#i-msg"/></svg><span data-i18n="nav_msg">Messaggi</span><span class="nav-count" id="nav-msg-count" hidden></span></a>
       <a href="#/stima" data-route="stima"><svg class="ni" aria-hidden="true"><use href="#i-gem"/></svg><span data-i18n-html="nav_stima">Stima<span class="long"> certificato</span></span></a>
       <a href="#/inventario" data-route="inventario" class="company-only"><svg class="ni" aria-hidden="true"><use href="#i-box"/></svg><span data-i18n="nav_inv">Inventario</span><span class="nav-count" id="nav-inv-count" hidden></span></a>
       <a href="#/cash" data-route="cash" class="company-only"><svg class="ni" aria-hidden="true"><use href="#i-cash"/></svg><span data-i18n="nav_cash">Cash</span></a>
@@ -1032,7 +1034,7 @@ table.rt.ov input::placeholder, .fee-row input::placeholder { color: var(--faint
       <div class="page-head">
         <div>
           <span class="eyebrow" data-i18n="inst_eyebrow">App</span>
-          <h1 id="installa-title" data-i18n-html="inst_h1">Installa <em>Gem Cert Pricer</em></h1>
+          <h1 id="installa-title" data-i18n-html="inst_h1">Installa <em>Caratura</em></h1>
           <p data-i18n="inst_intro">L'app si installa dal browser, senza store: si apre in una finestra sua, con l'icona tra le applicazioni.</p>
         </div>
       </div>
@@ -1087,6 +1089,20 @@ table.rt.ov input::placeholder, .fee-row input::placeholder { color: var(--faint
         </div>
       </div>
       <div id="oggi-root"></div>
+      <div style="height:var(--s7)"></div>
+    </div>
+  </section>
+
+  <section class="view" id="view-messaggi" aria-labelledby="messaggi-title">
+    <div class="wrap">
+      <div class="page-head">
+        <div>
+          <span class="eyebrow" data-i18n="home_office_eyebrow"></span>
+          <h1 id="messaggi-title" data-i18n-html="ms_h1"></h1>
+          <p data-i18n="ms_intro"></p>
+        </div>
+      </div>
+      <div id="messaggi-root"></div>
       <div style="height:var(--s7)"></div>
     </div>
   </section>
@@ -1224,7 +1240,7 @@ table.rt.ov input::placeholder, .fee-row input::placeholder { color: var(--faint
 
 <footer class="foot">
   <div class="wrap">
-    <span>Gem Cert Pricer · Alessandro Sequino</span>
+    <span>Caratura · Alessandro Sequino</span>
     <span id="foot-privacy" data-i18n="foot_privacy">Le tariffe restano solo su questo dispositivo · nessun dato inviato</span>
     <a href="#/azienda" class="foot-link locked-only" data-i18n="company_link">Sei il negozio? Versione aziendale</a>
     <a href="#/installa" class="foot-link" data-i18n="install_link">Installa l'app</a>
@@ -1334,9 +1350,9 @@ const I18N = {
     status_off: 'Tariffe da configurare',
     status_on_t: 'Tariffe configurate',
     status_off_t: 'Tariffe non configurate',
-    title_home: 'Gem Cert Pricer',
-    title_stima: 'Stima certificato · Gem Cert Pricer',
-    title_rates: 'Tariffe · Gem Cert Pricer',
+    title_home: 'Caratura',
+    title_stima: 'Stima certificato · Caratura',
+    title_rates: 'Tariffe · Caratura',
 
     home_eyebrow: 'Certificazione gemmologica · Distretto Tarì',
     home_h1: 'Il costo del certificato, <em>in un istante.</em>',
@@ -1481,7 +1497,7 @@ const I18N = {
     export_name: 'tariffario',
     foot_privacy: 'Le tariffe restano solo su questo dispositivo · nessun dato inviato',
     nav_clients: 'Clienti',
-    title_clients: 'Clienti · Gem Cert Pricer',
+    title_clients: 'Clienti · Caratura',
     clients_eyebrow: 'Database clienti',
     clients_h1: 'I tuoi <em>clienti</em>',
     clients_intro: 'Assegna a ogni cliente un tier e, se serve, prezzi su misura. Poi inviagli il suo link personale: vedrà solo i suoi prezzi, senza tier né tariffe aziendali.',
@@ -1544,7 +1560,7 @@ const I18N = {
     link_invalid: 'Link cliente non valido o incompleto',
     client_loaded: 'Listino di {name} attivato',
     client_pill_title: 'Listino personale',
-    title_install: 'Installa l\'app · Gem Cert Pricer',
+    title_install: 'Installa l\'app · Caratura',
     install_btn: '⤓ Installa l\'app',
     install_link: 'Installa l\'app',
     company_link: 'Sei il negozio? Versione aziendale',
@@ -1554,7 +1570,7 @@ const I18N = {
     paste_clip: '📋 Incolla e crea',
     paste_clip_fail: 'Non riesco a leggere gli appunti: tieni premuto nel riquadro e scegli «Incolla»',
     inst_eyebrow: 'App',
-    inst_h1: 'Installa <em>Gem Cert Pricer</em>',
+    inst_h1: 'Installa <em>Caratura</em>',
     inst_intro: 'L\'app si installa dal browser, senza store: si apre in una finestra sua, con l\'icona tra le applicazioni.',
     inst_file: 'Stai usando la versione su <strong>file</strong>: non si può installare, perché Chrome ed Edge installano solo le app aperte da un sito.',
     inst_file_how: 'Per aprirla in una finestra sua, crea un collegamento sul desktop (clic destro → Nuovo → Collegamento) e incolla questo percorso:',
@@ -1573,7 +1589,7 @@ const I18N = {
     inst_android_t: 'Android · Chrome',
     inst_android: 'Menu <strong>⋮ → Installa app</strong> (o <em>Aggiungi a schermata Home</em>).',
     inst_data_note: 'Le tariffe e i clienti restano nel browser in cui li hai caricati. Con Chrome ed Edge l\'app installata li condivide con il sito; se non li vedi, importa il file .gcp.json da Tariffe.',
-    title_request: 'Richiedi listino · Gem Cert Pricer',
+    title_request: 'Richiedi listino · Caratura',
     req_eyebrow: 'Listino personale',
     req_h1: 'Richiedi il tuo <em>listino</em>',
     req_intro: 'Compila i tuoi dati e invia la richiesta su WhatsApp: riceverai un link personale con i tuoi prezzi.',
@@ -1592,7 +1608,7 @@ const I18N = {
     req_shop_fallback: 'il negozio',
     req_sent: 'Richiesta pronta su WhatsApp. Appena riceverai il link personale, aprilo da questo telefono per attivare il listino.',
     req_name_missing: 'Inserisci il tuo nome o la ragione sociale',
-    req_msg_title: 'Richiesta listino certificati — Gem Cert Pricer',
+    req_msg_title: 'Richiesta listino certificati — Caratura',
     req_no_shop: 'Inquadra il codice QR esposto in negozio per richiedere il tuo listino.',
     req_notice: 'Per vedere i prezzi dei certificati richiedi il tuo listino personale a <strong>{shop}</strong>.',
     req_cta: 'Richiedi listino',
@@ -1616,7 +1632,7 @@ const I18N = {
     wa_send: 'Invia su WhatsApp',
     wa_link_msg: 'Ciao {name}, ecco il tuo listino certificati personale. Aprilo da questo telefono per attivarlo:\n{url}',
     nav_quote: 'Preventivo',
-    title_quote: 'Preventivo · Gem Cert Pricer',
+    title_quote: 'Preventivo · Caratura',
     quote_eyebrow: 'Preventivo',
     quote_h1: 'Il tuo <em>preventivo</em>',
     quote_intro: 'Calcola i pezzi in «Stima certificato» e aggiungili con «+ Aggiungi al preventivo»: qui trovi l\'elenco, il totale e l\'archivio dei preventivi salvati.',
@@ -1693,9 +1709,9 @@ const I18N = {
     status_off: 'Rates not set up',
     status_on_t: 'Rates configured',
     status_off_t: 'Rates not configured',
-    title_home: 'Gem Cert Pricer',
-    title_stima: 'Certificate estimate · Gem Cert Pricer',
-    title_rates: 'Rates · Gem Cert Pricer',
+    title_home: 'Caratura',
+    title_stima: 'Certificate estimate · Caratura',
+    title_rates: 'Rates · Caratura',
 
     home_eyebrow: 'Gemmological certification · Tarì district',
     home_h1: 'Certificate pricing, <em>in an instant.</em>',
@@ -1840,7 +1856,7 @@ const I18N = {
     export_name: 'price-list',
     foot_privacy: 'Rates stay on this device only · no data is sent',
     nav_clients: 'Clients',
-    title_clients: 'Clients · Gem Cert Pricer',
+    title_clients: 'Clients · Caratura',
     clients_eyebrow: 'Client database',
     clients_h1: 'Your <em>clients</em>',
     clients_intro: 'Give each client a tier and, if needed, custom prices. Then send them their personal link: they will only see their own prices, with no tiers or company rates.',
@@ -1903,7 +1919,7 @@ const I18N = {
     link_invalid: 'Invalid or incomplete client link',
     client_loaded: '{name}’s price list is active',
     client_pill_title: 'Personal price list',
-    title_install: 'Install the app · Gem Cert Pricer',
+    title_install: 'Install the app · Caratura',
     install_btn: '⤓ Install the app',
     install_link: 'Install the app',
     company_link: 'Are you the shop? Company version',
@@ -1913,7 +1929,7 @@ const I18N = {
     paste_clip: '📋 Paste and create',
     paste_clip_fail: 'Cannot read the clipboard: long-press the box and choose «Paste»',
     inst_eyebrow: 'App',
-    inst_h1: 'Install <em>Gem Cert Pricer</em>',
+    inst_h1: 'Install <em>Caratura</em>',
     inst_intro: 'The app installs from the browser, no store needed: it opens in its own window, with an icon among your applications.',
     inst_file: 'You are using the <strong>file</strong> version: it can\'t be installed, because Chrome and Edge only install apps opened from a website.',
     inst_file_how: 'To open it in its own window, create a desktop shortcut (right click → New → Shortcut) and paste this path:',
@@ -1932,7 +1948,7 @@ const I18N = {
     inst_android_t: 'Android · Chrome',
     inst_android: 'Menu <strong>⋮ → Install app</strong> (or <em>Add to Home screen</em>).',
     inst_data_note: 'Rates and clients stay in the browser where you loaded them. In Chrome and Edge the installed app shares them with the site; if you don\'t see them, import your .gcp.json file from Rates.',
-    title_request: 'Request price list · Gem Cert Pricer',
+    title_request: 'Request price list · Caratura',
     req_eyebrow: 'Personal price list',
     req_h1: 'Request your <em>price list</em>',
     req_intro: 'Fill in your details and send the request on WhatsApp: you will receive a personal link with your prices.',
@@ -1951,7 +1967,7 @@ const I18N = {
     req_shop_fallback: 'the shop',
     req_sent: 'Request ready on WhatsApp. As soon as you receive your personal link, open it on this phone to activate your price list.',
     req_name_missing: 'Enter your name or company name',
-    req_msg_title: 'Certificate price list request — Gem Cert Pricer',
+    req_msg_title: 'Certificate price list request — Caratura',
     req_no_shop: 'Scan the QR code displayed in the shop to request your price list.',
     req_notice: 'To see certificate prices, request your personal price list from <strong>{shop}</strong>.',
     req_cta: 'Request price list',
@@ -1975,7 +1991,7 @@ const I18N = {
     wa_send: 'Send on WhatsApp',
     wa_link_msg: 'Hi {name}, here is your personal certificate price list. Open it on this phone to activate it:\n{url}',
     nav_quote: 'Quote',
-    title_quote: 'Quote · Gem Cert Pricer',
+    title_quote: 'Quote · Caratura',
     quote_eyebrow: 'Quote',
     quote_h1: 'Your <em>quote</em>',
     quote_intro: 'Price each piece in «Certificate estimate» and add it with «+ Add to quote»: here you find the list, the total and the archive of saved quotes.',
@@ -2217,7 +2233,7 @@ function load() {
 function exportPayload() {
   return {
     format: FORMAT, version: 2,
-    meta: { app: 'Gem Cert Pricer', exported: new Date().toISOString() },
+    meta: { app: 'Caratura', exported: new Date().toISOString() },
     data: CLIENT ? loadCompanyRates() : RATES,   // in anteprima cliente RATES è il suo listino
     office: officeExport(),
     log: LOG,
@@ -2990,7 +3006,7 @@ function downloadQrPng(url, title, caption, fileBase) {
   cv.toBlob(blob => {
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
-    a.download = `qr-${String(fileBase).toLowerCase().replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'gem-cert-pricer'}.png`;
+    a.download = `qr-${String(fileBase).toLowerCase().replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '') || 'caratura'}.png`;
     document.body.appendChild(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   }, 'image/png');
@@ -3222,7 +3238,7 @@ function bindClients() {
   root.addEventListener('click', e => {
     const sbtn = e.target.closest('[data-sact]');
     if (sbtn) {
-      if (sbtn.dataset.sact === 'download') downloadQrPng(shopLink(), RATES.shop.name || 'Gem Cert Pricer', t('shop_qr_caption'), 'negozio');
+      if (sbtn.dataset.sact === 'download') downloadQrPng(shopLink(), RATES.shop.name || 'Caratura', t('shop_qr_caption'), 'negozio');
       if (sbtn.dataset.sact === 'create') createFromRequest($('#req-paste').value);
       if (sbtn.dataset.sact === 'paste') {
         navigator.clipboard.readText()
@@ -3238,7 +3254,7 @@ function bindClients() {
     const c = RATES.clients.find(x => x.id === holder.dataset.id); if (!c) return;
     switch (btn.dataset.cact) {
       case 'link': copyClientLink(c); break;
-      case 'share': navigator.share({ title: 'Gem Cert Pricer', text: c.name, url: linkCache.get(c.id) }).catch(() => {}); break;
+      case 'share': navigator.share({ title: 'Caratura', text: c.name, url: linkCache.get(c.id) }).catch(() => {}); break;
       case 'preview': previewClient(c); break;
       case 'clear-ov':
         if (!overrideCount(c) || confirm(t('confirm_clear_custom', { name: c.name }))) { c.overrides = {}; saveRates(); logClient(c); renderClients(c.id); }
@@ -3889,6 +3905,7 @@ function init() {
 <script src="pagamenti.js"></script>
 <script src="revisione.js"></script>
 <script src="clienti.js"></script>
+<script src="messaggi.js"></script>
 <script src="oggi.js"></script>
 <script src="cassa.js"></script>
 <script src="resoconto.js"></script>

@@ -18,7 +18,7 @@ const MIN_PW = 6;
 const PRIOS = ['crit', 'next', 'wait', 'ok'];
 const MODES = ['exact', 'approx', 'level'];
 const ORIGINS = ['antwerp', 'local'];
-const AREAS = ['inventory', 'cash', 'takein', 'payments', 'prices', 'rates', 'clients', 'quotes', 'users'];
+const AREAS = ['inventory', 'cash', 'takein', 'payments', 'prices', 'rates', 'clients', 'quotes', 'users', 'messages'];
 
 let OFFICE = null;
 let LOG = [];
@@ -27,8 +27,8 @@ let USER = null;
 /* ─── Testi ────────────────────────────────────────────────────────────── */
 Object.assign(I18N.it, {
   nav_inv: 'Inventario', nav_cash: 'Cash', nav_log: 'Registro', nav_users: 'Utenti e dati', nav_more: 'Altro',
-  title_inventario: 'Inventario · Gem Cert Pricer', title_cash: 'Contabilità cash · Gem Cert Pricer',
-  title_registro: 'Registro attività · Gem Cert Pricer', title_utenti: 'Utenti e dati · Gem Cert Pricer',
+  title_inventario: 'Inventario · Caratura', title_cash: 'Contabilità cash · Caratura',
+  title_registro: 'Registro attività · Caratura', title_utenti: 'Utenti e dati · Caratura',
   switch_user: 'Cambia utente',
   need_admin: 'Questa operazione è riservata all\'amministratore',
   cancel: 'Annulla', save: 'Salva', edit_s: 'Modifica', del: 'Elimina', close: 'Chiudi', back: '← Indietro',
@@ -88,7 +88,7 @@ Object.assign(I18N.it, {
   ord_h: 'Lista ordini', ord_p: 'I materiali da ordinare, dal più urgente. Togli la spunta a ciò che non serve.', ord_empty: 'Niente da ordinare con questi filtri.', ord_copy: 'Copia elenco', ord_wa: 'WhatsApp', ord_mail: 'Email', ord_mark: 'Segna come ordinati', ord_marked: '{n} materiali segnati come ordinati', ord_title: 'Materiali da ordinare', ord_left: 'rimasti: {q}', ord_none_sel: 'Seleziona almeno un materiale', ord_copied: 'Elenco copiato', ord_qty_aria: 'Quantità da ordinare: {name}',
   ordered_on: 'Ordinato il {d}', arrived: 'È arrivato', arrived_q: '{name}: quanti ne hai adesso in ufficio?', ord_undo: 'Annulla ordine', bad_num: 'Scrivi un numero valido', copy_fail: 'Copia non riuscita',
 
-  cash_eyebrow: 'Contabilità', cash_h1: 'Controllo <em>cash</em>', cash_intro: 'Confronta il contante in cassaforte con quello che dovrebbe esserci.',
+  cash_eyebrow: 'Contabilità', cash_h1: 'Controllo <em>cash</em>', cash_intro: 'Quanto cash dovrebbe esserci: gli incassi cash dei Pagamenti meno il cash ad Anversa. Contalo e confronta.',
   cash_new: '+ Nuovo controllo', cash_paste: 'Incolla da Excel', c_date: 'Situazione al', c_ant: 'Cash ad Anversa', c_real: 'Cash reale', c_exp: 'Cash che dovrebbe esserci', c_diff: 'Differenza', c_note: 'Note', c_by: 'Registrato da',
   c_real_hint: 'Contante in cassaforte. Non comprende Anversa.', cash_last: 'Ultimo controllo', cash_empty_h: 'Nessun controllo registrato', cash_empty: 'Registra il primo controllo, oppure copia le righe dal tuo Excel e incollale qui.',
   cash_edit_h: 'Modifica controllo', cash_new_h: 'Nuovo controllo', cash_saved: 'Controllo salvato', cash_deleted: 'Controllo eliminato', confirm_del_cash: 'Eliminare il controllo del {d}?', err_cash: 'Compila data, cash reale e cash che dovrebbe esserci', cash_since: 'dal controllo precedente {v}',
@@ -112,8 +112,8 @@ Object.assign(I18N.it, {
 
 Object.assign(I18N.en, {
   nav_inv: 'Inventory', nav_cash: 'Cash', nav_log: 'Activity', nav_users: 'Users and data', nav_more: 'More',
-  title_inventario: 'Inventory · Gem Cert Pricer', title_cash: 'Cash accounting · Gem Cert Pricer',
-  title_registro: 'Activity log · Gem Cert Pricer', title_utenti: 'Users and data · Gem Cert Pricer',
+  title_inventario: 'Inventory · Caratura', title_cash: 'Cash accounting · Caratura',
+  title_registro: 'Activity log · Caratura', title_utenti: 'Users and data · Caratura',
   switch_user: 'Switch user',
   need_admin: 'Only the administrator can do this',
   cancel: 'Cancel', save: 'Save', edit_s: 'Edit', del: 'Delete', close: 'Close', back: '← Back',
@@ -173,7 +173,7 @@ Object.assign(I18N.en, {
   ord_h: 'Order list', ord_p: 'Items to order, most urgent first. Untick what you don\'t need.', ord_empty: 'Nothing to order with these filters.', ord_copy: 'Copy list', ord_wa: 'WhatsApp', ord_mail: 'Email', ord_mark: 'Mark as ordered', ord_marked: '{n} items marked as ordered', ord_title: 'Supplies to order', ord_left: 'left: {q}', ord_none_sel: 'Select at least one item', ord_copied: 'List copied', ord_qty_aria: 'Quantity to order: {name}',
   ordered_on: 'Ordered on {d}', arrived: 'It arrived', arrived_q: '{name}: how many do you have in the office now?', ord_undo: 'Undo order', bad_num: 'Enter a valid number', copy_fail: 'Copy failed',
 
-  cash_eyebrow: 'Accounting', cash_h1: '<em>Cash</em> check', cash_intro: 'Compare the cash in the safe with what should be there.',
+  cash_eyebrow: 'Accounting', cash_h1: '<em>Cash</em> check', cash_intro: 'How much cash there should be: the cash received in Payments minus the cash in Antwerp. Count it and compare.',
   cash_new: '+ New check', cash_paste: 'Paste from Excel', c_date: 'As of', c_ant: 'Cash in Antwerp', c_real: 'Actual cash', c_exp: 'Expected cash', c_diff: 'Difference', c_note: 'Notes', c_by: 'Recorded by',
   c_real_hint: 'Cash in the safe. Antwerp is not included.', cash_last: 'Last check', cash_empty_h: 'No checks recorded', cash_empty: 'Record the first check, or copy the rows from your Excel file and paste them here.',
   cash_edit_h: 'Edit check', cash_new_h: 'New check', cash_saved: 'Check saved', cash_deleted: 'Check deleted', confirm_del_cash: 'Delete the check of {d}?', err_cash: 'Fill in date, actual cash and expected cash', cash_since: '{v} since the previous check',
@@ -224,6 +224,7 @@ const normMove = d => ({
   id: str(d.id, 60) || newId(), date: isDay(d.date) ? d.date : localDay(), ts: isoOrNull(d.ts) || nowIso(), amt: round2(Number(d.amt) || 0), kind: pick(d.kind, ['pay', 'exp', 'ant', 'bank', 'out', 'in'], 'out'),
   note: str(d.note, 200), k: str(d.k, 60), st: pick(d.st, ['', 'q', 'x'], ''), by: str(d.by, 60),
 });
+const normAnt = d => (d && numOrNull(d.v) !== null ? { v: round2(Number(d.v)), upd: isoOrNull(d.upd), by: str(d.by, 60) } : null);   // cash ad Anversa
 const normUserRec = d => ({
   id: str(d.id, 60) || newId(), name: str(d.name, 60), admin: d.admin === true, email: str(d.email, 120),
   ...(d.pw?.salt && d.pw?.hash ? { pw: { salt: String(d.pw.salt), hash: String(d.pw.hash) } } : {}),
@@ -242,7 +243,7 @@ const arr = a => (Array.isArray(a) ? a : []);
 
 function normOffice(d) {
   return {
-    users: arr(d?.users).map(normUserRec), items: arr(d?.items).map(normItemRec), cash: arr(d?.cash).map(normCashRec), moves: arr(d?.moves).map(normMove).filter(m => m.amt),
+    users: arr(d?.users).map(normUserRec), items: arr(d?.items).map(normItemRec), cash: arr(d?.cash).map(normCashRec), moves: arr(d?.moves).map(normMove).filter(m => m.amt), ant: normAnt(d?.ant), msgs: arr(d?.msgs).map(normMsg).filter(m => m.text),
     cats: normCats(d?.cats), staleDays: normStale(d?.staleDays), tiNames: normTiNames(d?.tiNames), tiLast: normTiLast(d?.tiLast),
     typeCodes: normCodes(d?.typeCodes), prices: normPrices(d?.prices), cards: normCards(d?.cards), copyOk: d?.copyOk === true,
   };
@@ -252,6 +253,8 @@ function loadOffice() {
   let d = null;
   try { d = JSON.parse(localStorage.getItem(STORE_OFFICE) || 'null'); } catch (e) { /* dati non leggibili */ }
   OFFICE = normOffice(d);
+  // cifra di partenza messa da build-file.js: vale solo finché non se ne inserisce una
+  if (!OFFICE.ant && window.ANT_START !== undefined) { OFFICE.ant = normAnt({ v: window.ANT_START }); storeOffice(); }
   loadTakein();
   if (!anyCopy()) OFFICE.copyOk = true;   // niente da chiarire sulle copie
   try { LOG = arr(JSON.parse(localStorage.getItem(STORE_LOG) || '[]')); } catch (e) { LOG = []; }
@@ -269,10 +272,12 @@ function saveOffice() {
 }
 const hasCompany = () => isConfigured() || OFFICE.users.length > 0 || OFFICE.items.length > 0 || OFFICE.cash.length > 0 || TAKEIN.size > 0 || Sync.linked();
 
-const officeExport = () => ({ items: OFFICE.items, cash: OFFICE.cash, moves: OFFICE.moves, cats: OFFICE.cats, staleDays: OFFICE.staleDays, tiNames: OFFICE.tiNames, tiLast: OFFICE.tiLast, typeCodes: OFFICE.typeCodes, prices: OFFICE.prices, cards: OFFICE.cards, copyOk: OFFICE.copyOk, takein: takeinExport() });
+const officeExport = () => ({ items: OFFICE.items, cash: OFFICE.cash, moves: OFFICE.moves, ant: OFFICE.ant, msgs: OFFICE.msgs, cats: OFFICE.cats, staleDays: OFFICE.staleDays, tiNames: OFFICE.tiNames, tiLast: OFFICE.tiLast, typeCodes: OFFICE.typeCodes, prices: OFFICE.prices, cards: OFFICE.cards, copyOk: OFFICE.copyOk, takein: takeinExport() });
 function officeImport(d) {
   const n = normOffice(d);
   Object.assign(OFFICE, { items: n.items, cash: n.cash, moves: n.moves, cats: n.cats, staleDays: n.staleDays });
+  if (n.ant) OFFICE.ant = n.ant;
+  if (d.msgs) OFFICE.msgs = n.msgs;
   if (d.prices) Object.assign(OFFICE, { typeCodes: n.typeCodes, prices: n.prices });
   if (d.cards) OFFICE.cards = n.cards;
   if (d.takein) { Object.assign(OFFICE, { tiNames: n.tiNames, tiLast: n.tiLast }); takeinImport(d.takein); OFFICE.copyOk = n.copyOk || !anyCopy(); }
@@ -479,7 +484,7 @@ function updateGate(force = false) {
   gateShown = sig;
   el.hidden = !st;
   if (!st) { el.innerHTML = ''; return; }
-  el.innerHTML = `<div class="gate-card"><div class="gate-brand"><span class="brand-mark">${st === 'welcome' ? '<img src="icon-512.png" alt="">' : logoImg()}</span><span class="brand-name">Gem <em>Cert</em> Pricer</span></div>${gateHTML(st)}</div>`;
+  el.innerHTML = `<div class="gate-card"><div class="gate-brand"><span class="brand-mark">${st === 'welcome' ? '<img src="icon-512.png" alt="">' : logoImg()}</span><span class="brand-name">Cara<em>tura</em></span></div>${gateHTML(st)}</div>`;
   const f = $('[autofocus]', el); if (f && matchMedia('(hover: hover)').matches) f.focus();
 }
 
@@ -634,7 +639,7 @@ function refreshView() {
    HOME DELL'UFFICIO
    ═══════════════════════════════════════════════════════════════════════════ */
 function homeTodo() {
-  const d = todoData(), l = TD_SECS.filter(k => d[k].length);
+  const d = todoData(), l = TD_SECS.filter(k => k !== 'msg' && d[k].length);   // i messaggi sono già sopra, per intero
   return l.length ? `<a class="td-home" href="#/oggi"><b>${t('nav_today')}</b><span>${l.map(k => `${t('td_' + k)} <b>${intFmt(d[k].length)}</b>`).join(' · ')}</span><i aria-hidden="true">→</i></a>` : '';
 }
 function renderOfficeHome() {
@@ -646,13 +651,14 @@ function renderOfficeHome() {
   const recent = USER?.admin ? logList().slice(0, 6) : [];
   $('#home-office').innerHTML = `<div class="page-head"><div><span class="eyebrow">${t('home_office_eyebrow')}</span>
       <h1>${USER ? esc(t('hi', { name: USER.name })) : t('hi_none')}</h1>
-      <p>${esc(new Date().toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</p></div>${USER?.admin ? `<a class="btn" href="#/utenti">${t('ph_btn')}</a>` : ''}</div>${backupNotice()}
+      <p>${esc(new Date().toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</p></div><div class="tool-row"><a class="btn" href="#/messaggi">${t('ms_new')}</a>${USER?.admin ? `<a class="btn" href="#/utenti">${t('ph_btn')}</a>` : ''}</div></div>
+    ${homeMsgs()}${backupNotice()}
     ${homeTodo()}
     <div class="tiles">
       ${tile('#/inventario/f/crit', crit.length ? 'is-crit' : '', t('tile_crit'), crit.length, names(crit))}
       ${tile('#/inventario/f/next', next.length ? 'is-next' : '', t('tile_next'), next.length, names(next))}
       ${tile('#/inventario/f/stale', '', t('tile_stale'), stale.length, names(stale))}
-      ${tile('#/cash', last ? diffClass(last) : '', t('tile_cash'), last ? eur2(last.real) : '—', last ? `${esc(fmtDay(last.date))} · ${t('diff_s', { v: eurDiff(cashDiff(last)) })}${now ? `<br>${t('mv_home', { v: eur2(now.total) })}` : ''}` : t('tile_no_cash'))}
+      ${tile('#/cash', last ? diffClass(last) : '', t('tile_cash'), last ? eur2(last.real) : '—', last ? `${esc(fmtDay(last.date))} · ${t('diff_s', { v: eurDiff(cashDiff(last)) })}${now.n ? `<br>${t('mv_home', { v: eur2(now.total) })}` : ''}` : now.n ? t('mv_home', { v: eur2(now.total) }) : t('tile_no_cash'))}
     </div>
     ${recent.length ? `<div class="panel recent"><div class="panel-title">${t('recent')}</div>${recent.map(logRow).join('')}<a class="btn btn-sm" href="#/registro">${t('see_all')}</a></div>` : ''}`;
 }
@@ -1001,9 +1007,8 @@ function invAction(act, el) {
 
 /* ═══════════════════════════════════════════════════════════════════════════
    CONTABILITÀ CASH — controlli periodici
-   Differenza = cash reale (cassaforte) − cash che dovrebbe esserci, che dal
-   primo controllo in poi calcola l'app (cassa.js).
-   Il cash ad Anversa è separato e non entra nel conto.
+   Differenza = cash reale (cassaforte) − cash che dovrebbe esserci, che
+   calcola l'app dagli incassi cash meno il cash ad Anversa (cassa.js).
    ═══════════════════════════════════════════════════════════════════════════ */
 let cashPanel = '';   // '' | 'new' | 'paste' | 'move' | id del controllo | 'mv:' + id del movimento in modifica
 const cashDiff = c => round2(c.real - c.exp);
@@ -1022,10 +1027,10 @@ function cashTableHTML() {
 function renderCash() {
   const box = $('#cash-root'), list = cashSorted(), last = list[0];
   if (!['', 'new', 'paste', 'move'].includes(cashPanel) && !OFFICE.cash.some(c => c.id === cashPanel) && !mvEditing()) cashPanel = '';
-  const tools = `<div class="tool-row"><button type="button" class="btn btn-gold" data-ca="new">${t(cashBase() ? 'mv_count' : 'cash_new')}</button>${cashBase() ? `<button type="button" class="btn" data-ca="move">${t('mv_new')}</button>` : ''}<button type="button" class="btn" data-ca="paste">${t('cash_paste')}</button></div>`;
+  const tools = `<div class="tool-row"><button type="button" class="btn btn-gold" data-ca="new">${t('mv_count')}</button><button type="button" class="btn" data-ca="move">${t('mv_new')}</button><button type="button" class="btn" data-ca="paste">${t('cash_paste')}</button></div>`;
   const panel = cashPanel === 'paste' ? cashPasteHTML() : cashPanel === 'move' || mvEditing() ? moveFormHTML() : cashPanel ? cashFormHTML() : '';
   if (!last) {
-    box.innerHTML = panel || `<div class="panel empty-state"><h2>${t('cash_empty_h')}</h2><p>${t('cash_empty')}</p><div class="empty-act">${tools}</div></div>`;
+    box.innerHTML = `${panel || tools}${cashNowHTML()}<div class="panel empty-state"><h2>${t('cash_empty_h')}</h2><p>${t('cash_empty')}</p></div>`;
   } else {
     const prev = list[1];
     box.innerHTML = `${panel || tools}${cashNowHTML()}
@@ -1034,15 +1039,15 @@ function renderCash() {
         <div><span class="tile-l">${t('c_ant')}</span><b class="num big">${eur2(last.ant)}</b></div></div>
       ${list.length > 1 ? ordBar('cash') : ''}<div id="cash-table">${cashTableHTML()}</div>`;
   }
-  syncCashExp(true); syncMoveForm(true); updateCashDiff(); updateCashPaste();
+  syncCashExp(); updateCashDiff(); updateCashPaste();
 }
 function cashFormHTML() {
-  const c = OFFICE.cash.find(x => x.id === cashPanel), last = cashSorted()[0];
+  const c = OFFICE.cash.find(x => x.id === cashPanel), ant = antNow();
   const v = n => (n === null || n === undefined ? '' : n.toLocaleString(locale(), { minimumFractionDigits: 2, useGrouping: 'always' }));
   const money = (name, val, hint) => fieldHTML(t('c_' + name), `<input class="text-in num" name="${name}" inputmode="decimal" autocomplete="off" value="${esc(v(val))}" placeholder="0,00">`, hint);
   return `<form class="panel form" data-f="cash" data-keep data-id="${c ? esc(c.id) : ''}"><h2 class="form-h">${t(c ? 'cash_edit_h' : 'cash_new_h')}</h2><div class="form-grid">
     ${fieldHTML(t('c_date'), `<input class="text-in" type="date" name="date" value="${c ? c.date : localDay()}">`)}
-    ${money('ant', c ? c.ant : last?.ant)}${money('real', c?.real, t('c_real_hint'))}${money('exp', c?.exp, '<span id="exp-hint"></span>')}
+    ${money('ant', c ? c.ant : ant)}${money('real', c?.real, t('c_real_hint'))}${money('exp', c?.exp, '<span id="exp-hint"></span>')}
     ${fieldHTML(t('c_note'), `<input class="text-in" name="note" maxlength="500" value="${esc(c?.note || '')}" autocomplete="off">`, '', 'wide')}</div>
     <p class="cash-live" id="cash-live" aria-live="polite"></p>
     <div class="form-act"><button class="btn btn-gold">${t('save')}</button><button type="button" class="btn" data-ca="close">${t('cancel')}</button>${c ? `<button type="button" class="btn btn-ghost-danger" data-ca="del">${t('del')}</button>` : ''}</div></form>`;
@@ -1056,12 +1061,12 @@ function updateCashDiff() {
 }
 function saveCashForm(f) {
   const old = OFFICE.cash.find(x => x.id === f.dataset.id);
-  // primo controllo senza un valore da confrontare: si parte dal cash contato
-  const base = cashBase(), real = parseMoney(f.real.value), exp = !old && !base && !f.exp.value.trim() ? real : parseMoney(f.exp.value), antRaw = f.ant.value.trim(), ant = antRaw === '' ? null : parseMoney(antRaw);
+  const real = parseMoney(f.real.value), exp = parseMoney(f.exp.value), antRaw = f.ant.value.trim(), ant = antRaw === '' ? null : parseMoney(antRaw);
   if (!isDay(f.date.value) || !Number.isFinite(real) || !Number.isFinite(exp) || Number.isNaN(ant)) { toast(t('err_cash'), true); return; }
-  const rec = normCashRec({ id: old?.id, date: f.date.value, ant, real, exp, note: f.note.value.trim(), by: old?.by || USER?.name || '', upd: nowIso(), at: old ? old.at : base || f.date.value === localDay() ? nowIso() : null });
-  const from = old && `${fmtDay(old.date)} · ${cashText(old)}`;
+  const rec = normCashRec({ id: old?.id, date: f.date.value, ant, real, exp, note: f.note.value.trim(), by: old?.by || USER?.name || '', upd: nowIso(), at: old ? old.at : nowIso() });
+  const from = old && `${fmtDay(old.date)} · ${cashText(old)}`, newAnt = ant !== null && (!old || ant !== old.ant);
   if (old) Object.assign(old, rec); else OFFICE.cash.push(rec);
+  if (newAnt && cashSorted()[0].id === rec.id) setAnt(ant);   // un controllo vecchio non cambia la cifra di adesso
   saveOffice();
   logAct('cash', old ? 'cash_edit' : 'cash_new', { what: fmtDay(rec.date), ...(old ? { from } : {}), to: (old ? fmtDay(rec.date) + ' · ' : '') + cashText(rec) });
   clearDirty(); cashPanel = ''; renderCash(); toast(t('cash_saved'));
@@ -1171,7 +1176,7 @@ async function changePw(f) {
 /* ═══════════════════════════════════════════════════════════════════════════
    EVENTI
    ═══════════════════════════════════════════════════════════════════════════ */
-const OFFICE_VIEWS = { inventario: renderInventory, cash: renderCash, takein: parts => renderTakein(parts), pagamenti: parts => renderPay(parts), statistiche: parts => renderStats(parts), prezzi: () => renderPrices(), cliente: parts => renderCust(parts), oggi: () => renderToday(), registro: renderLog, utenti: renderUsers };
+const OFFICE_VIEWS = { inventario: renderInventory, cash: renderCash, takein: parts => renderTakein(parts), pagamenti: parts => renderPay(parts), statistiche: parts => renderStats(parts), prezzi: () => renderPrices(), cliente: parts => renderCust(parts), oggi: () => renderToday(), messaggi: () => renderMsgs(), registro: renderLog, utenti: renderUsers };
 
 function closeNavMore() { document.body.classList.remove('nav-open'); $('#nav-more').setAttribute('aria-expanded', 'false'); }
 
@@ -1182,6 +1187,7 @@ function bindOffice() {
   bindCusts();
   bindToday();
   bindMoves();
+  bindMsgs();
   bindReport();
   $('#user-chip').addEventListener('click', switchUser);
   $('#nav-more').addEventListener('click', () => { const on = document.body.classList.toggle('nav-open'); $('#nav-more').setAttribute('aria-expanded', String(on)); });
@@ -1273,7 +1279,7 @@ function bindOffice() {
   });
 
   $('#main').addEventListener('submit', e => {
-    const f = e.target, h = { item: saveItemForm, bulk: saveBulk, cash: saveCashForm, move: saveMove, cashpaste: saveCashPaste, takein: confirmTakein, payfill: saveFill, review: () => settle('form'), price: savePrice, card: saveCard, invfile: saveInvFile, phone: makePhone, user: addUser, pw: changePw, order: () => {} }[f.dataset.f];
+    const f = e.target, h = { item: saveItemForm, bulk: saveBulk, cash: saveCashForm, move: saveMove, ant: saveAnt, msg: saveMsg, cashpaste: saveCashPaste, takein: confirmTakein, payfill: saveFill, review: () => settle('form'), price: savePrice, card: saveCard, invfile: saveInvFile, phone: makePhone, user: addUser, pw: changePw, order: () => {} }[f.dataset.f];
     if (h) { e.preventDefault(); h(f); }
   });
 }

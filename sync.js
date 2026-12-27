@@ -44,11 +44,12 @@ const Sync = (() => {
     const r = company(), out = {};
     // un tariffario vuoto non si invia: un telefono appena collegato non deve azzerare quello online
     if (isConfigured(r) || r.shop.name || r.shop.phone || base['app/rates']) out['app/rates'] = { loose: r.loose, mounted: r.mounted, tennis: r.tennis, shop: r.shop };
-    const settings = o => ({ cats: o.cats, staleDays: o.staleDays, tiNames: o.tiNames, tiLast: o.tiLast, typeCodes: o.typeCodes });
+    const settings = o => ({ cats: o.cats, staleDays: o.staleDays, tiNames: o.tiNames, tiLast: o.tiLast, typeCodes: o.typeCodes, ant: o.ant });
     if (base['app/office'] || canon(settings(OFFICE)) !== canon(settings(normOffice(null)))) out['app/office'] = settings(OFFICE);
     if (Object.keys(OFFICE.prices).length) out['app/prices'] = OFFICE.prices;
     if (Object.keys(OFFICE.cards).length) out['app/cards'] = OFFICE.cards;
     if (OFFICE.moves.length || base['app/moves']) out['app/moves'] = Object.fromEntries(OFFICE.moves.map(m => [m.id, m]));
+    if (OFFICE.msgs.length || base['app/msgs']) out['app/msgs'] = Object.fromEntries(OFFICE.msgs.map(m => [m.id, m]));
     Object.assign(out, takeinDocs());
     r.clients.forEach(c => { out['clients/' + docId(c.id)] = c; });
     r.quotes.forEach(q => { out['quotes/' + docId(q.id)] = q; });
@@ -64,10 +65,11 @@ const Sync = (() => {
     const put = (list, rec) => { const k = list.findIndex(x => x.id === id); if (!rec) { if (k >= 0) list.splice(k, 1); } else if (k >= 0) list[k] = rec; else list.push(rec); };
     if (data && col !== 'app') data = { ...data, id };   // fa fede il nome del documento
     if (path === 'app/rates') { if (data) { const n = normRates(data); Object.assign(r, { loose: n.loose, mounted: n.mounted, tennis: n.tennis, shop: n.shop }); } return; }
-    if (path === 'app/office') { if (data) Object.assign(OFFICE, { cats: normCats(data.cats), staleDays: normStale(data.staleDays), tiNames: normTiNames(data.tiNames), tiLast: normTiLast(data.tiLast), typeCodes: normCodes(data.typeCodes) }); return; }
+    if (path === 'app/office') { if (data) Object.assign(OFFICE, { cats: normCats(data.cats), staleDays: normStale(data.staleDays), tiNames: normTiNames(data.tiNames), tiLast: normTiLast(data.tiLast), typeCodes: normCodes(data.typeCodes), ant: normAnt(data.ant) || OFFICE.ant }); return; }
     if (path === 'app/prices') { OFFICE.prices = { ...(firstLink ? OFFICE.prices : {}), ...normPrices(data) }; return; }
     if (path === 'app/cards') { OFFICE.cards = { ...(firstLink ? OFFICE.cards : {}), ...normCards(data) }; return; }
     if (path === 'app/moves') { const l = Object.values(data || {}).map(normMove), ids = new Set(l.map(m => m.id)); OFFICE.moves = [...(firstLink ? OFFICE.moves.filter(m => !ids.has(m.id)) : []), ...l]; return; }
+    if (path === 'app/msgs') { const l = Object.values(data || {}).map(normMsg), ids = new Set(l.map(m => m.id)); OFFICE.msgs = [...(firstLink ? OFFICE.msgs.filter(m => !ids.has(m.id)) : []), ...l]; return; }
     if (path.startsWith('app/ti-')) { applyTakein(did.slice(3), data, firstLink); return; }
     if (col === 'clients') put(r.clients, data && normClients([data])[0]);
     if (col === 'quotes') put(r.quotes, data && normQuotes([data])[0]);
@@ -88,7 +90,7 @@ const Sync = (() => {
       else if (mine === base[path] || firstLink) {
         if (firstLink && path === 'app/rates' && mine && mine !== c && !backupDone) { backupDone = true; exportRates(); setTimeout(() => toast(t('link_backup')), 600); }
         applyDoc(path, data, r); applied.push(path);
-        if (firstLink && (path.startsWith('app/ti-') || path === 'app/prices' || path === 'app/cards' || path === 'app/moves')) merged[path] = c;
+        if (firstLink && (path.startsWith('app/ti-') || path === 'app/prices' || path === 'app/cards' || path === 'app/moves' || path === 'app/msgs')) merged[path] = c;
       }
       raw[path] = c;
     }

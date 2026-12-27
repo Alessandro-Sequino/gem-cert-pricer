@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* Crea la versione in un file solo, da aprire con un doppio clic dal PC:
      node build-file.js [destinazione]   (predefinita: gestionale-prova.html)
+     ANT_START=1000 node build-file.js …   cash ad Anversa di partenza (la cifra vera non va nel repository)
    I dati restano nel browser: per non perderli il file nuovo deve avere lo
    stesso nome e la stessa cartella di quello vecchio. */
 'use strict';
@@ -18,6 +19,12 @@ let html = read('index.html')
     if (/<\/script/i.test(js)) throw new Error(`${f} contiene «</script»: non si può incorporare`);
     return `<script>\n${js}</script>`;
   });
+
+if (process.env.ANT_START) {
+  const v = Number(process.env.ANT_START);
+  if (!(v >= 0)) throw new Error('ANT_START non è una cifra');
+  html = html.replace('</head>', `<script>window.ANT_START = ${v};</script>\n</head>`);
+}
 
 const left = html.match(/<(?:script|link)[^>]+(?:src|href)="(?!https:|data:)[^"]+"/g);
 if (left) throw new Error('Rimangono file esterni: ' + left.join(', '));

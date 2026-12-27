@@ -533,13 +533,21 @@ small.blk { display: block; margin: .15rem 0 0 !important; color: var(--faint) !
 .mv-sum > div { display: flex; justify-content: space-between; gap: var(--s3); padding: .35rem 0; }
 .mv-sum > div + div { border-top: 1px solid var(--line); }
 .mv-sum span { color: var(--muted); }
-.mv-ask { border-color: #E9D09B; background: #FFF9EC; }
-.mv-ask h2, .mv-h { font-size: 1.25rem; }
-.mv-ask .form-act { margin-top: var(--s3); }
+.mv-h { font-size: 1.25rem; }
 .mv-scroll { max-height: 430px; overflow-y: auto; }
 .td-v.neg { color: var(--danger); } .td-v.pos { color: var(--emerald); }
-.mv-off .td-main, .mv-off .td-v { opacity: .5; }
-.mv-off .td-v { text-decoration: line-through; }
+.mv-sum .mv-ant { display: grid; grid-template-columns: minmax(0, 1fr) 9.5rem auto; gap: .4rem var(--s2); align-items: center; padding: .6rem 0 0; border-top: 1px solid var(--line); }
+.mv-ant label { color: var(--muted); }
+.mv-ant .text-in { text-align: right; font-weight: 700; }
+.mv-ant small { grid-column: 1 / -1; color: var(--faint); font-size: var(--text-xs); }
+@media (max-width: 480px) { .mv-sum .mv-ant { grid-template-columns: minmax(0, 1fr) auto; } .mv-ant label { grid-column: 1 / -1; } }
+
+/* ═══ Messaggi interni ═══ */
+.msg-home { margin-bottom: var(--s4); border: 2px solid var(--danger); }
+.msg-home .td-n:not(.ok) { background: var(--danger); color: #fff; }
+.msg-row .td-main b { white-space: pre-line; }
+#messaggi-root .form { margin-bottom: var(--s4); }
+
 @media (max-width: 720px) { .mv-now { grid-template-columns: minmax(0, 1fr); gap: var(--s3); } .mv-scroll { max-height: none; } }
 
 /* ═══ Resoconto del cliente ═══ (stessi colori del foglio Excel) */

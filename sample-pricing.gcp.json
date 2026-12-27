@@ -2,7 +2,7 @@
   "format": "gcp-pricing-v2",
   "version": 2,
   "meta": {
-    "app": "Gem Cert Pricer",
+    "app": "Caratura",
     "description": "Template vuoto — sostituisci gli 0 con le tue tariffe (T1, T2, T3)"
   },
   "data": {
