@@ -738,3 +738,16 @@ small.blk { display: block; margin: .15rem 0 0 !important; color: var(--faint) !
   .mode-btn { min-width: 0; width: 100%; min-height: 42px; padding: .3rem .1rem; white-space: normal; line-height: 1.1; }
   .rt .del-btn { width: 32px; min-height: 42px; padding: 0; }
 }
+
+/* ═══ Foto dei materiali ═══ */
+.inv-row .inv-main { position: relative; min-height: 56px; padding-left: 70px; justify-content: center; }
+.pic { width: 56px; height: 56px; padding: 0; display: grid; place-items: center; overflow: hidden; border: 1px solid var(--line); border-radius: var(--r-sm); background: var(--ink-2); color: var(--faint); }
+.inv-main .pic { position: absolute; left: 0; top: 0; }
+.pic.none { border-style: dashed; border-color: var(--line-strong); }
+.pic:hover { border-color: var(--gold); color: var(--gold-hi); }
+.pic img { width: 100%; height: 100%; object-fit: cover; }
+form .pic { width: 96px; height: 96px; margin: var(--s3) 0 var(--s4); }
+.pic-dlg { width: min(92vw, 620px); max-height: 92dvh; margin: auto; padding: var(--s4); border: 0; border-radius: var(--r-lg); background: var(--ink-1); color: var(--text); }
+.pic-dlg::backdrop { background: rgba(14, 12, 10, .6); }
+.pic-dlg h2 { font-size: 1.25rem; margin-bottom: var(--s3); overflow-wrap: anywhere; }
+.pic-dlg img { display: block; max-width: 100%; max-height: 62dvh; margin: 0 auto; border-radius: var(--r-md); }
