@@ -39,6 +39,9 @@ Object.assign(I18N.it, {
   confirm_import_cloud: 'L\'importazione sostituisce tariffe, clienti e preventivi su TUTTI i dispositivi collegati. Continuare?',
   today_at: 'oggi alle {h}', yesterday_at: 'ieri alle {h}', never: 'mai',
 
+  ord_by: 'Ordina per', ord_date: 'Data', ord_check: 'Ultimo controllo', ord_tier: 'Tier', ord_custom: 'Prezzi su misura', ord_qn: 'Numero', ord_upd: 'Aggiornamento',
+  ord_num_up: 'Crescente', ord_num_down: 'Decrescente', ord_txt_up: 'A → Z', ord_txt_down: 'Z → A', ord_date_up: 'Dal più vecchio', ord_date_down: 'Dal più recente', ord_prio_up: 'Prima i più urgenti', ord_prio_down: 'Prima i meno urgenti',
+  wel_h: 'Il costo dei certificati per i tuoi gioielli', wel_p: 'Per vedere i tuoi prezzi apri il <strong>link personale</strong> che ti abbiamo inviato.', wel_p2: 'Non ce l\'hai? Chiedilo in negozio, oppure inquadra il codice QR esposto al banco.', wel_office: 'Accesso ufficio', wel_back: '← Indietro',
   gate_pick: 'Chi sei?', gate_pick_p: 'Scegli il tuo nome per iniziare.', gate_admin: 'Amministratore',
   gate_pw: 'Password', gate_pw_for: 'Ciao {name}', gate_remember: 'Ricordami su questo dispositivo', gate_enter: 'Entra',
   gate_pw_bad: 'Password non corretta', gate_forgot: 'Password dimenticata?', gate_forgot_sent: 'Ti ho inviato un\'email per reimpostarla',
@@ -121,6 +124,9 @@ Object.assign(I18N.en, {
   confirm_import_cloud: 'Importing replaces rates, clients and quotes on ALL connected devices. Continue?',
   today_at: 'today at {h}', yesterday_at: 'yesterday at {h}', never: 'never',
 
+  ord_by: 'Sort by', ord_date: 'Date', ord_check: 'Last check', ord_tier: 'Tier', ord_custom: 'Custom prices', ord_qn: 'Number', ord_upd: 'Updated',
+  ord_num_up: 'Ascending', ord_num_down: 'Descending', ord_txt_up: 'A → Z', ord_txt_down: 'Z → A', ord_date_up: 'Oldest first', ord_date_down: 'Newest first', ord_prio_up: 'Most urgent first', ord_prio_down: 'Least urgent first',
+  wel_h: 'The cost of certificates for your jewellery', wel_p: 'To see your prices, open the <strong>personal link</strong> we sent you.', wel_p2: 'Don\'t have it? Ask in the shop, or scan the QR code at the counter.', wel_office: 'Office access', wel_back: '← Back',
   gate_pick: 'Who are you?', gate_pick_p: 'Choose your name to start.', gate_admin: 'Administrator',
   gate_pw: 'Password', gate_pw_for: 'Hi {name}', gate_remember: 'Remember me on this device', gate_enter: 'Enter',
   gate_pw_bad: 'Wrong password', gate_forgot: 'Forgot your password?', gate_forgot_sent: 'I sent you an email to reset it',
@@ -379,14 +385,73 @@ const checkPw = async (u, pw) => !!u.pw && (await hashPw(pw, u.pw.salt)).hash ==
 const ses = { get: k => { try { return sessionStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { if (v === null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) { /* noop */ } } };
 const loc = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { if (v === null) localStorage.removeItem(k); else localStorage.setItem(k, v); } catch (e) { /* noop */ } } };
 
+/* ═══ Ordine degli elenchi ═══
+   Ogni elenco dichiara le voci per cui si può ordinare: [testo, valore, verso iniziale].
+   La scelta resta su questo dispositivo. I valori mancanti vanno sempre in fondo. */
+const KEY_ORD = 'gcp3_order';
+const ORD = {};
+let ordState = {}; try { ordState = JSON.parse(loc.get(KEY_ORD) || '{}') || {}; } catch (e) { /* si riparte dall'ordine iniziale */ }
+const regOrder = (id, def, keys, draw, tie = () => 0) => { ORD[id] = { def, keys, draw, tie }; };
+function ordNow(id) {
+  const o = ORD[id], s = ordState[id], k = s && o.keys[s[0]] ? s[0] : o.def;
+  return [k, s && s[0] === k ? (s[1] < 0 ? -1 : 1) : k ? o.keys[k][2] : 1];
+}
+function ordSort(id, list) {
+  const [k, d] = ordNow(id), o = ORD[id], l = list.slice(); if (!k) return l;
+  const f = o.keys[k][1], v = new Map(l.map(x => [x, f(x)])), no = x => x === null || x === undefined || x === '' || Number.isNaN(x);
+  const lang = new Intl.Collator(locale(), { numeric: true, sensitivity: 'base' });
+  return l.sort((a, b) => {
+    const x = v.get(a), y = v.get(b);
+    if (no(x) || no(y)) return no(x) - no(y) || o.tie(a, b);
+    return d * (typeof x === 'number' ? x - y : lang.compare(x, y)) || o.tie(a, b);
+  });
+}
+function ordSet(id, k, d) {
+  const [k0, d0] = ordNow(id);
+  ordState[id] = [k, d || (k === k0 ? -d0 : ORD[id].keys[k][2])];
+  loc.set(KEY_ORD, JSON.stringify(ordState)); ORD[id].draw();
+  $$(`.ord[data-ord="${id}"]`).forEach(b => { b.outerHTML = ordBar(id); });
+}
+const ordDirText = (id, k, d) => t((typeof ORD[id].keys[k][3] === 'string' ? ORD[id].keys[k][3] : 'ord_num') + (d > 0 ? '_up' : '_down'));
+function ordBar(id) {
+  const [k, d] = ordNow(id);
+  return `<div class="ord" data-ord="${id}"><label><span>${t('ord_by')}</span><select class="text-in" data-ord-k>${opts(Object.entries(ORD[id].keys).map(([x, y]) => [x, t(y[0])]), k)}</select></label><button type="button" class="btn btn-sm" data-ord-d>${d > 0 ? '↑' : '↓'} ${ordDirText(id, k, d)}</button></div>`;
+}
+// Intestazione di colonna da toccare per ordinare
+function ordTh(id, k, label, cls = '') {
+  if (!k) return `<th scope="col" class="${cls}">${label}</th>`;
+  const [c, d] = ordNow(id), on = c === k;
+  return `<th scope="col" class="${cls}"${on ? ` aria-sort="${d > 0 ? 'ascending' : 'descending'}"` : ''}><button type="button" class="ord-th" data-ord-th="${id}:${k}">${label}<i aria-hidden="true">${on ? (d > 0 ? '↑' : '↓') : '↕'}</i></button></th>`;
+}
+document.addEventListener('click', e => {
+  const h = e.target.closest('[data-ord-th]');
+  if (h) { const [id, k] = h.dataset.ordTh.split(':'); ordSet(id, k); $(`[data-ord-th="${id}:${k}"]`)?.focus({ preventScroll: true }); return; }
+  const b = e.target.closest('[data-ord-d]');
+  if (b) { const id = b.closest('.ord').dataset.ord; ordSet(id, ordNow(id)[0]); $(`.ord[data-ord="${id}"] [data-ord-d]`)?.focus({ preventScroll: true }); }
+});
+document.addEventListener('change', e => {
+  if (!e.target.matches('[data-ord-k]')) return;
+  const id = e.target.closest('.ord').dataset.ord; ordSet(id, e.target.value, ORD[id].keys[e.target.value][2]);
+  $(`.ord[data-ord="${id}"] [data-ord-k]`)?.focus({ preventScroll: true });
+});
+const byName = (a, b) => a.name.localeCompare(b.name, locale());
+regOrder('inv', 'prio', { prio: ['prio', i => P_ORDER.indexOf(effPrio(i)), 1, 'ord_prio'], name: ['f_name', i => i.name, 1, 'ord_txt'], upd: ['ord_check', i => i.upd || '', -1, 'ord_date'], org: ['f_origin', i => t('org_' + i.origin), 1, 'ord_txt'] }, () => { $('#inv-list').innerHTML = invListHTML(); }, byName);
+regOrder('cash', 'date', { date: ['ord_date', c => c.date, -1, 'ord_date'], ant: ['c_ant', c => c.ant, -1], real: ['c_real', c => c.real, -1], exp: ['c_exp', c => c.exp, -1], diff: ['c_diff', c => cashDiff(c), -1] }, () => { $('#cash-table').innerHTML = cashTableHTML(); });
+regOrder('rates', 'name', { name: ['ti_cust', c => c.name, 1, 'ord_txt'], tier: ['ord_tier', c => c.tier, 1], n: ['ord_custom', c => overrideCount(c), -1] }, () => renderClients(), byName);
+regOrder('quotes', 'n', { n: ['ord_qn', q => q.n, -1], date: ['ord_date', q => q.date, -1, 'ord_date'], cust: ['ti_cust', q => q.client, 1, 'ord_txt'], amt: ['p_tot', q => quoteTotal(q, q.tier), -1] }, () => { $('.q-archive').outerHTML = quoteArchiveHTML(); }, (a, b) => b.n - a.n);
+
+
 let gatePw = null;       // utente di cui si sta chiedendo la password
 let gateShown = '';
+let gateOffice = false;  // chi arriva sul sito senza link ha scelto «Accesso ufficio»
 
 function restoreUser() {
   const u = OFFICE.users.find(x => x.id === (ses.get(KEY_USER) || loc.get(KEY_REMEMBER)));
   if (u && (!u.admin || !Sync.enabled || Sync.adminReady())) USER = u;
 }
 
+// Sul sito, senza link e senza dati: è un visitatore, non l'ufficio. Il file aperto dal PC è sempre dell'ufficio
+const canWelcome = () => !Sync.enabled && location.protocol !== 'file:' && !hasCompany() && officeEmpty();
 function gateState() {
   if (isPublic()) return '';
   if (Sync.enabled) {
@@ -399,7 +464,7 @@ function gateState() {
   if (USER) { USER = OFFICE.users.find(u => u.id === USER.id) || null; }
   if (!USER) restoreUser();
   if (USER) return '';
-  if (!OFFICE.users.length) return !Sync.enabled && ses.get(KEY_SKIP) ? '' : 'setup';
+  if (!OFFICE.users.length) return !Sync.enabled && ses.get(KEY_SKIP) ? '' : canWelcome() && !gateOffice ? 'welcome' : 'setup';
   return gatePw ? 'pw:' + gatePw.id : 'pick';
 }
 
@@ -414,7 +479,7 @@ function updateGate(force = false) {
   gateShown = sig;
   el.hidden = !st;
   if (!st) { el.innerHTML = ''; return; }
-  el.innerHTML = `<div class="gate-card"><div class="gate-brand"><span class="brand-mark">${gemSVG()}</span><span class="brand-name">Gem <em>Cert</em> Pricer</span></div>${gateHTML(st)}</div>`;
+  el.innerHTML = `<div class="gate-card"><div class="gate-brand"><span class="brand-mark">${st === 'welcome' ? '<img src="icon-512.png" alt="">' : logoImg()}</span><span class="brand-name">Gem <em>Cert</em> Pricer</span></div>${gateHTML(st)}</div>`;
   const f = $('[autofocus]', el); if (f && matchMedia('(hover: hover)').matches) f.focus();
 }
 
@@ -429,6 +494,7 @@ function gateHTML(st) {
     <form data-gf="login">${fieldHTML(t('gate_mail'), '<input class="text-in" name="mail" type="email" autocomplete="username" required autofocus>')}
     ${fieldHTML(t('gate_pw'), '<input class="text-in" name="pw" type="password" autocomplete="current-password" required>')}${err}
     <button class="btn btn-gold btn-lg">${t('gate_login_btn')}</button></form>`;
+  if (st === 'welcome') return `<div class="wel"><h1>${t('wel_h')}</h1><p>${t('wel_p')}</p><p>${t('wel_p2')}</p><button type="button" class="linkish" data-g="office">${t('wel_office')}</button></div>`;
   if (st === 'setup') {
     const cloud = Sync.enabled;
     return `<h1>${t('gate_setup')}</h1><p>${t('gate_setup_p')}</p>
@@ -437,7 +503,7 @@ function gateHTML(st) {
     ${fieldHTML(t(cloud ? 'gate_pw' : 'gate_new_pw'), `<input class="text-in" name="pw" type="password" autocomplete="${cloud ? 'current' : 'new'}-password" required>`, cloud ? '' : t('gate_new_pw_hint', { n: MIN_PW }))}
     <div class="fld"><span class="fld-l">${t('gate_others')}</span><div id="gate-others">${otherInput(1)}${otherInput(2)}</div>
     <button type="button" class="btn btn-sm" data-g="add">${t('gate_add_user')}</button></div>${err}
-    <div class="gate-row"><button class="btn btn-gold btn-lg">${t('gate_start')}</button>${cloud ? '' : `<button type="button" class="btn btn-lg" data-g="skip">${t('gate_later')}</button>`}</div></form>`;
+    <div class="gate-row"><button class="btn btn-gold btn-lg">${t('gate_start')}</button>${cloud ? '' : `<button type="button" class="btn btn-lg" data-g="skip">${t('gate_later')}</button>`}</div>${canWelcome() ? `<button type="button" class="linkish" data-g="welcome">${t('wel_back')}</button>` : ''}</form>`;
   }
   if (st.startsWith('pw:')) return `<h1>${t('gate_pw_for', { name: esc(gatePw.name) })}</h1>
     <form data-gf="pw"><input type="text" name="u" autocomplete="username" value="${esc(gatePw.email || gatePw.name)}" hidden>
@@ -482,6 +548,7 @@ function bindGate() {
     if (act === 'reload') location.reload();
     if (act === 'relogin') Sync.unlink();
     if (act === 'back') { gatePw = null; updateGate(); }
+    if (act === 'office' || act === 'welcome') { gateOffice = act === 'office'; updateGate(); }
     if (act === 'skip') { ses.set(KEY_SKIP, '1'); renderAll(); }
     if (act === 'add') { const box = $('#gate-others'); box.insertAdjacentHTML('beforeend', otherInput(box.children.length + 1)); box.lastElementChild.focus(); }
     if (act === 'forgot') { try { await Sync.resetPassword(gatePw.email); toast(t('gate_forgot_sent')); } catch (x) { $('.gate-err', el).textContent = authMsg(x); } }
@@ -655,7 +722,7 @@ function renderInventory(parts = []) {
       <select class="text-in" id="inv-group" aria-label="${esc(t('inv_group'))}">${opts([['cat', t('inv_by_cat')], ['prio', t('inv_by_prio')]], inv.group)}</select>
       <select class="text-in" id="inv-origin" aria-label="${esc(t('f_origin'))}">${opts([['', t('org_all')], ...ORIGINS.map(o => [o, t('org_' + o)])], inv.origin)}</select>
     </div>
-    <div id="inv-list">${invListHTML()}</div>`;
+    ${ordBar('inv')}<div id="inv-list">${invListHTML()}</div>`;
 }
 
 function invSummaryHTML() {
@@ -669,9 +736,8 @@ function invSummaryHTML() {
 const P_ORDER = ['crit', 'next', 'wait', 'count', 'ordered', 'ok'];
 function invListHTML() {
   const q = inv.q.trim().toLowerCase();
-  const list = OFFICE.items.filter(i => (!q || (i.name + ' ' + i.note).toLowerCase().includes(q)) && (!inv.origin || i.origin === inv.origin)
-    && (!inv.filter || (inv.filter === 'stale' ? isStale(i) : effPrio(i) === inv.filter)))
-    .sort((a, b) => P_ORDER.indexOf(effPrio(a)) - P_ORDER.indexOf(effPrio(b)) || a.name.localeCompare(b.name, locale()));
+  const list = ordSort('inv', OFFICE.items.filter(i => (!q || (i.name + ' ' + i.note).toLowerCase().includes(q)) && (!inv.origin || i.origin === inv.origin)
+    && (!inv.filter || (inv.filter === 'stale' ? isStale(i) : effPrio(i) === inv.filter))));
   if (!list.length) return `<div class="clients-empty"><p>${t('inv_nomatch')}</p><button type="button" class="btn btn-sm" data-ia="all">${t('show_all')}</button></div>`;
   const groups = inv.group === 'prio' ? P_ORDER.map(p => [p, t('prio_' + p), list.filter(i => effPrio(i) === p)])
     : [...OFFICE.cats.map(c => [c.id, catName(c.id), list.filter(i => i.cat === c.id)]), ['', '—', list.filter(i => !OFFICE.cats.some(c => c.id === i.cat))]];
@@ -945,10 +1011,17 @@ const cashSorted = () => OFFICE.cash.slice().sort((a, b) => (a.date === b.date ?
 const diffClass = c => { const d = cashDiff(c); return Math.abs(d) < 0.005 ? 'd-zero' : d > 0 ? 'd-pos' : 'd-neg'; };
 const cashText = c => `${t('c_real')} ${eur2(c.real)} · ${t('c_exp')} ${eur2(c.exp)} · ${t('c_ant')} ${eur2(c.ant)}`;
 
+function cashTableHTML() {
+  const max = Math.max(...OFFICE.cash.map(c => Math.abs(cashDiff(c))), 0.01);
+  return `<div class="cash-wrap"><table class="cash"><thead><tr>${[['c_date', 'date'], ['c_ant', 'ant'], ['c_real', 'real'], ['c_exp', 'exp'], ['c_diff', 'diff']].map(([l, k]) => ordTh('cash', k, t(l))).join('')}<th><span class="sr-only">${t('edit_s')}</span></th></tr></thead><tbody>
+      ${ordSort('cash', cashSorted()).map(c => `<tr data-id="${esc(c.id)}"><th scope="row">${esc(fmtDay(c.date))}${c.note ? `<small>${esc(c.note)}</small>` : ''}${c.by ? `<small>${esc(c.by)}</small>` : ''}</th>
+        <td data-l="${esc(t('c_ant'))}">${eur2(c.ant)}</td><td data-l="${esc(t('c_real'))}">${eur2(c.real)}</td><td data-l="${esc(t('c_exp'))}">${eur2(c.exp)}</td>
+        <td class="dcell ${diffClass(c)}" data-l="${esc(t('c_diff'))}" style="--k:${Math.round(12 + 38 * Math.abs(cashDiff(c)) / max)}%">${eurDiff(cashDiff(c))}</td>
+        <td class="acts"><button type="button" class="btn btn-sm" data-ca="edit">${t('edit_s')}</button></td></tr>`).join('')}</tbody></table></div>`;
+}
 function renderCash() {
   const box = $('#cash-root'), list = cashSorted(), last = list[0];
   if (!['', 'new', 'paste', 'move'].includes(cashPanel) && !OFFICE.cash.some(c => c.id === cashPanel) && !mvEditing()) cashPanel = '';
-  const max = Math.max(...list.map(c => Math.abs(cashDiff(c))), 0.01);
   const tools = `<div class="tool-row"><button type="button" class="btn btn-gold" data-ca="new">${t(cashBase() ? 'mv_count' : 'cash_new')}</button>${cashBase() ? `<button type="button" class="btn" data-ca="move">${t('mv_new')}</button>` : ''}<button type="button" class="btn" data-ca="paste">${t('cash_paste')}</button></div>`;
   const panel = cashPanel === 'paste' ? cashPasteHTML() : cashPanel === 'move' || mvEditing() ? moveFormHTML() : cashPanel ? cashFormHTML() : '';
   if (!last) {
@@ -959,11 +1032,7 @@ function renderCash() {
       <div class="panel cash-last ${diffClass(last)}"><div><span class="tile-l">${t('cash_last')} · ${esc(fmtDay(last.date))}</span><b class="num big">${eur2(last.real)}</b>${prev ? `<small>${t('cash_since', { v: eurDiff(round2(last.real - prev.real)) })}</small>` : ''}</div>
         <div><span class="tile-l">${t('c_diff')}</span><b class="num big diff">${eurDiff(cashDiff(last))}</b><small>${t(diffClass(last) === 'd-zero' ? 'd_ok' : diffClass(last) === 'd-pos' ? 'd_more' : 'd_less')}</small></div>
         <div><span class="tile-l">${t('c_ant')}</span><b class="num big">${eur2(last.ant)}</b></div></div>
-      <div class="cash-wrap"><table class="cash"><thead><tr>${['c_date', 'c_ant', 'c_real', 'c_exp', 'c_diff'].map(k => `<th scope="col">${t(k)}</th>`).join('')}<th><span class="sr-only">${t('edit_s')}</span></th></tr></thead><tbody>
-      ${list.map(c => `<tr data-id="${esc(c.id)}"><th scope="row">${esc(fmtDay(c.date))}${c.note ? `<small>${esc(c.note)}</small>` : ''}${c.by ? `<small>${esc(c.by)}</small>` : ''}</th>
-        <td data-l="${esc(t('c_ant'))}">${eur2(c.ant)}</td><td data-l="${esc(t('c_real'))}">${eur2(c.real)}</td><td data-l="${esc(t('c_exp'))}">${eur2(c.exp)}</td>
-        <td class="dcell ${diffClass(c)}" data-l="${esc(t('c_diff'))}" style="--k:${Math.round(12 + 38 * Math.abs(cashDiff(c)) / max)}%">${eurDiff(cashDiff(c))}</td>
-        <td class="acts"><button type="button" class="btn btn-sm" data-ca="edit">${t('edit_s')}</button></td></tr>`).join('')}</tbody></table></div>`;
+      ${list.length > 1 ? ordBar('cash') : ''}<div id="cash-table">${cashTableHTML()}</div>`;
   }
   syncCashExp(true); syncMoveForm(true); updateCashDiff(); updateCashPaste();
 }

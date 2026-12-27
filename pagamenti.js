@@ -16,7 +16,7 @@ Object.assign(I18N.it, {
   title_pagamenti: 'Pagamenti · Gem Cert Pricer', title_statistiche: 'Statistiche · Gem Cert Pricer', title_prezzi: 'Note prezzi · Gem Cert Pricer',
   pay_eyebrow: 'Fatture', pay_h1: 'Pagamenti', pay_intro: 'Fattura, importo e incasso di ogni entrata tenuta nel Take-in.',
   pay_none: 'Prima carica le entrate dalla sezione Take-in.', pay_to_ti: 'Vai al Take-in', pay_extract: 'Estrai per Excel', pay_fill: 'Confronta con Excel',
-  p_all: 'Tutte', p_noamt: 'Senza importo', p_open: 'Da incassare', p_late: 'Da incassare da oltre {n} giorni', p_paid: 'Incassate', p_state: 'Situazione', p_any_m: 'Tutti i metodi', p_method: 'Metodo', p_nom: 'Metodo non indicato', p_mix: 'Misto', p_add: '+ Fattura', p_add_t: 'Aggiungi un\'altra fattura a questa entrata', p_del_inv: 'Togli questa fattura', p_del_ask: 'Togliere la fattura {n} da questa entrata?', p_invs: '{n} fatture', p_tot: 'Totale', p_wire: 'Bonifico', p_cash: 'Cash', p_any_k: 'Reception, Re-Entry e altro',
+  p_all: 'Tutte', p_noamt: 'Senza importo', p_open: 'Da incassare', p_late: 'Da incassare da oltre {n} giorni', p_paid: 'Incassate', p_state: 'Situazione', p_any_m: 'Tutti i metodi', p_method: 'Metodo', p_nom: 'Metodo non indicato', p_mix: 'Misto', p_type: 'Tipo', p_add: '+ Fattura', p_add_t: 'Aggiungi un\'altra fattura a questa entrata', p_del_inv: 'Togli questa fattura', p_del_ask: 'Togliere la fattura {n} da questa entrata?', p_invs: '{n} fatture', p_tot: 'Totale', p_wire: 'Bonifico', p_cash: 'Cash', p_any_k: 'Reception, Re-Entry e altro',
   p_billed: 'Fatturato', p_got: 'Incassato', p_due: 'Da incassare', p_inv: 'Fattura', p_inv_ph: 'n. fattura', p_amt: 'Importo', p_full: '✓ Tutto', p_full_t: 'Segna incassato l\'intero importo', p_qty: '{n} report', p_note: 'Nota prezzi', p_late_chip: 'in ritardo', p_nocopy: 'Manca la mia copia',
   act_pay: 'ha aggiornato il pagamento di', act_pay_fill: 'ha compilato i pagamenti da Excel', act_pay_exp: 'ha segnato come riportate nell\'Excel condiviso',
   x_h: 'Estrai per Excel', x_p: 'Stesse colonne del file condiviso: {c}.', x_new: 'Righe nuove', x_chg: 'Righe modificate', x_all: 'Tutto il periodo', x_what: 'Cosa estrarre', x_from: 'Dal', x_to: 'Al', x_inv: 'Solo le entrate con numero di fattura',
@@ -34,7 +34,7 @@ Object.assign(I18N.en, {
   title_pagamenti: 'Payments · Gem Cert Pricer', title_statistiche: 'Statistics · Gem Cert Pricer', title_prezzi: 'Price notes · Gem Cert Pricer',
   pay_eyebrow: 'Invoices', pay_h1: 'Payments', pay_intro: 'Invoice, amount and payment of each reception kept in Take-in.',
   pay_none: 'First load the receptions from the Take-in section.', pay_to_ti: 'Go to Take-in', pay_extract: 'Extract for Excel', pay_fill: 'Compare with Excel',
-  p_all: 'All', p_noamt: 'Without amount', p_open: 'To be received', p_late: 'To be received for over {n} days', p_paid: 'Received', p_state: 'Situation', p_any_m: 'All methods', p_method: 'Method', p_nom: 'Method not set', p_mix: 'Mixed', p_add: '+ Invoice', p_add_t: 'Add another invoice to this reception', p_del_inv: 'Remove this invoice', p_del_ask: 'Remove invoice {n} from this reception?', p_invs: '{n} invoices', p_tot: 'Total', p_wire: 'Wire', p_cash: 'Cash', p_any_k: 'Reception, Re-Entry and other',
+  p_all: 'All', p_noamt: 'Without amount', p_open: 'To be received', p_late: 'To be received for over {n} days', p_paid: 'Received', p_state: 'Situation', p_any_m: 'All methods', p_method: 'Method', p_nom: 'Method not set', p_mix: 'Mixed', p_type: 'Type', p_add: '+ Invoice', p_add_t: 'Add another invoice to this reception', p_del_inv: 'Remove this invoice', p_del_ask: 'Remove invoice {n} from this reception?', p_invs: '{n} invoices', p_tot: 'Total', p_wire: 'Wire', p_cash: 'Cash', p_any_k: 'Reception, Re-Entry and other',
   p_billed: 'Invoiced', p_got: 'Received', p_due: 'To be received', p_inv: 'Invoice', p_inv_ph: 'invoice no.', p_amt: 'Amount', p_full: '✓ In full', p_full_t: 'Mark the whole amount as received', p_qty: '{n} reports', p_note: 'Price note', p_late_chip: 'late', p_nocopy: 'My copy missing',
   act_pay: 'updated the payment of', act_pay_fill: 'filled in payments from Excel', act_pay_exp: 'marked as copied to the shared Excel',
   x_h: 'Extract for Excel', x_p: 'Same columns as the shared file: {c}.', x_new: 'New rows', x_chg: 'Changed rows', x_all: 'Whole period', x_what: 'What to extract', x_from: 'From', x_to: 'To', x_inv: 'Only receptions with an invoice number',
@@ -124,8 +124,11 @@ function renderPay(parts = []) {
     <div class="inv-filters"><input type="search" class="text-in" id="pay-q" value="${esc(pay.q)}" placeholder="${esc(t('ti_search'))}" aria-label="${esc(t('ti_search'))}" autocomplete="off">
       ${sel('state', Object.keys(P_STATES).map(k => [k, t('p_' + k, { n: LATE_DAYS })]))}${sel('month', [['', t('ti_all_months')], ...months.map(m => [m, monthName(m)])])}
       ${sel('pay', [['', t('p_any_m')], ['wire', t('p_wire')], ['cash', t('p_cash')], ['none', t('p_nom')]])}${sel('kind', [['', t('p_any_k')], ...['reception', 'reentry', 'other'].map(k => [k, t('ti_' + k)])])}</div>
-    <div id="pay-list">${payListHTML()}</div>`;
+    ${ordBar('pay')}<div id="pay-list">${payListHTML()}</div>`;
 }
+const PAY_ORD = { date: ['ord_date', e => e.ts, -1, 'ord_date'], doc: ['ti_doc', e => e.doc || null, -1], cust: ['ti_cust', e => e.cust.trim(), 1, 'ord_txt'], type: ['p_type', e => typeCode(e), 1, 'ord_txt'], no: ['p_inv', e => e.no, 1, 'ord_txt'], amt: ['p_amt', e => e.amt, -1], pay: ['p_method', e => e.pay && t('p_' + e.pay), 1, 'ord_txt'], rcv: ['p_got', e => e.rcv, -1], due: ['p_due', e => (e.amt === null ? null : dueOf(e)), -1] };
+const newest = (a, b) => byDate(b, a);
+regOrder('pay', 'date', PAY_ORD, () => { pay.max = TI_PAGE; $('#pay-list').innerHTML = payListHTML(); }, newest);
 function payTiles(list) {
   const tile = (k, v, c = '') => `<div class="tile sm ${c}"><span class="tile-l">${t(k)}</span><b class="num">${v}</b></div>`;
   // con il filtro per metodo contano solo le fatture pagate in quel modo
@@ -134,11 +137,11 @@ function payTiles(list) {
   return tile('ti_n', intFmt(n)) + tile('p_billed', eur2(sumOf(list, e => e.amt))) + tile('p_got', eur2(sumOf(list, e => e.rcv))) + tile('p_due', eur2(due), due ? 'is-next' : '');
 }
 function payListHTML() {
-  const list = payFiltered();
+  const list = ordSort('pay', payFiltered());
   if (!list.length) return `<p class="clients-empty">${t('ti_none')}</p>`;
   const rest = list.length - pay.max;
   return `<div class="tiles four" id="pay-tiles">${payTiles(list)}</div>
-    <div class="ti-wrap"><table class="ti pay"><thead><tr>${['ti_doc', 'ti_cust', 'p_inv', 'p_amt', 'p_method', 'p_got'].map(k => `<th scope="col">${t(k)}</th>`).join('')}</tr></thead><tbody>${list.slice(0, pay.max).map(e => payRow(e)).join('')}</tbody></table></div>
+    <div class="ti-wrap"><table class="ti pay"><thead><tr>${['doc', 'cust', 'no', 'amt', 'pay', 'rcv'].map(k => ordTh('pay', k, t(PAY_ORD[k][0]))).join('')}</tr></thead><tbody>${list.slice(0, pay.max).map(e => payRow(e)).join('')}</tbody></table></div>
     ${rest > 0 ? `<div class="empty-act"><button type="button" class="btn" data-pa="more">${t('ti_more', { n: Math.min(rest, TI_PAGE) })}</button></div>` : ''}`;
 }
 const fatSumText = e => `${t('p_tot')}: ${e.amt === null ? '—' : eur2(e.amt)} · ${t('p_got').toLowerCase()} ${eur2(e.rcv || 0)}`;
@@ -477,11 +480,12 @@ function renderPrices() {
       <datalist id="pr-custs">${[...new Map([...ourEntries().map(e => e.cust), ...RATES.clients.map(c => c.name)].filter(Boolean).map(n => [custKey(n), n])).values()].sort().map(n => `<option value="${esc(n)}">`).join('')}</datalist>
       ${fieldHTML(t('pr_note'), `<textarea class="text-in" name="note" rows="4" maxlength="2000" placeholder="${esc(t('pr_note_ph'))}">${esc(cur?.note || '')}</textarea>`)}
       <div class="form-act"><button class="btn btn-gold">${t('save')}</button><button type="button" class="btn" data-pra="close">${t('cancel')}</button>${cur ? `<button type="button" class="btn btn-ghost-danger" data-pra="del">${t('del')}</button>` : ''}</div></form>` : adm ? `<div class="tool-row"><button type="button" class="btn btn-gold" data-pra="new">${t('pr_add')}</button></div>` : `<p class="hint">${t('pr_ro')}</p>`;
-  box.innerHTML = `${form}${all.length > 4 ? `<div class="inv-filters"><input type="search" class="text-in" id="pr-q" value="${esc(prc.q)}" placeholder="${esc(t('pr_search'))}" aria-label="${esc(t('pr_search'))}" autocomplete="off"></div>` : ''}<div id="pr-list">${all.length ? priceListHTML(all) : `<p class="clients-empty">${t('pr_empty')}</p>`}</div>`;
+  box.innerHTML = `${form}${all.length > 4 ? `<div class="inv-filters"><input type="search" class="text-in" id="pr-q" value="${esc(prc.q)}" placeholder="${esc(t('pr_search'))}" aria-label="${esc(t('pr_search'))}" autocomplete="off"></div>` : ''}${all.length > 1 ? ordBar('prices') : ''}<div id="pr-list">${all.length ? priceListHTML(all) : `<p class="clients-empty">${t('pr_empty')}</p>`}</div>`;
 }
+regOrder('prices', 'name', { name: ['pr_cust', p => p.cust, 1, 'ord_txt'], upd: ['ord_upd', p => p.upd, -1, 'ord_date'] }, () => { $('#pr-list').innerHTML = priceListHTML(); });
 function priceListHTML(all = Object.values(OFFICE.prices).sort((a, b) => a.cust.localeCompare(b.cust, locale()))) {
   const q = prc.q.trim().toLowerCase(), l = all.filter(p => !q || `${p.cust} ${p.note}`.toLowerCase().includes(q));
-  return l.map(p => `<article class="panel pr-card" data-id="${esc(p.id)}"><div><h2>${custLink(p.cust)}</h2><p>${esc(p.note)}</p><small>${esc(p.by ? t('pr_upd_by', { when: ago(p.upd), who: p.by }) : t('pr_upd', { when: ago(p.upd) }))}</small></div>${isAdmin() ? `<button type="button" class="btn btn-sm" data-pra="edit">${t('edit_s')}</button>` : ''}</article>`).join('') || `<p class="clients-empty">${t('pr_none')}</p>`;
+  return ordSort('prices', l).map(p => `<article class="panel pr-card" data-id="${esc(p.id)}"><div><h2>${custLink(p.cust)}</h2><p>${esc(p.note)}</p><small>${esc(p.by ? t('pr_upd_by', { when: ago(p.upd), who: p.by }) : t('pr_upd', { when: ago(p.upd) }))}</small></div>${isAdmin() ? `<button type="button" class="btn btn-sm" data-pra="edit">${t('edit_s')}</button>` : ''}</article>`).join('') || `<p class="clients-empty">${t('pr_none')}</p>`;
 }
 function savePrice(f) {
   if (!needAdmin()) return;
@@ -495,7 +499,7 @@ function savePrice(f) {
 }
 
 /* ═══ Statistiche ═══ */
-const sta = { kind: 'month', at: '', from: '', to: '', by: 'amt', tab: 'sum', q: '', sort: 'due' };
+const sta = { kind: 'month', at: '', from: '', to: '', by: 'amt', tab: 'sum', q: '' };
 const lastDay = (y, m) => localDay(new Date(y, m, 0, 12));   // m: 1–12
 function statRange(shift = 0) {
   const [y, m] = sta.at.split('-').map(Number), p2 = n => String(n).padStart(2, '0');
@@ -541,10 +545,14 @@ function renderStats(parts = []) {
     <div class="st-grid">${statTable('st_method', group(e => e.pay, k => t(k ? 'p_' + k : 'p_nom'), splitAll(list)), true)}${statTable('st_trend', trend, false, 'st_mth')}${statTable('st_type', group(typeCode))}${statTable('st_who', group(e => cap(e.who)))}${statTable('st_cust', custs, true, 'ti_cust', true)}</div>`;
 }
 // Tabella con barra: i numeri sono scritti accanto, la barra serve solo a confrontarli
+const stRow = k => [ST_MEASURE[k][2], r => ST_MEASURE[k][0](r[1]), -1];
+for (const x of ['st_method', 'st_trend', 'st_type', 'st_who', 'st_cust']) regOrder(x, '', { name: ['st_name', r => (x === 'st_trend' ? r.at : r[0]), 1, 'ord_txt'], n: stRow('n'), rep: stRow('rep'), amt: stRow('amt'), rcv: stRow('rcv') }, () => route());
 function statTable(title, rows, total = false, first = 'st_name', link = false) {
+  rows.forEach((r, i) => { r.at = i; });
+  rows = [...ordSort(title, rows.filter(r => !r[2])), ...rows.filter(r => r[2])];
   const [f, fm, lab] = ST_MEASURE[sta.by], max = Math.max(...rows.filter(r => !r[2]).map(r => f(r[1])), 0), cols = ['n', 'rep', 'amt', 'rcv'];
   const cells = l => cols.map(k => `<td class="r${k === sta.by ? ' on' : ''}">${ST_MEASURE[k][1](ST_MEASURE[k][0](l))}</td>`).join('');
-  return `<section class="panel st-card"><h2>${t(title)}</h2><div class="st-scroll"><table><thead><tr><th scope="col">${t(first)}</th>${cols.map(k => `<th scope="col" class="r">${t(ST_MEASURE[k][2])}</th>`).join('')}</tr></thead><tbody>
+  return `<section class="panel st-card"><h2>${t(title)}</h2><div class="st-scroll"><table><thead><tr>${ordTh(title, 'name', t(first))}${cols.map(k => ordTh(title, k, t(ST_MEASURE[k][2]), 'r')).join('')}</tr></thead><tbody>
     ${rows.map(([n, l, rest]) => `<tr title="${esc(`${n} · ${t(lab)}: ${fm(f(l))}`)}"><th scope="row">${link && !rest ? custLink(n) : esc(n)}${rest ? '' : `<span class="bar"><i style="width:${max > 0 ? Math.max(f(l) > 0 ? 1.5 : 0, f(l) / max * 100).toFixed(1) : 0}%"></i></span>`}</th>${cells(l)}</tr>`).join('')}</tbody>${total ? `<tfoot><tr><th scope="row">${t('st_total')}</th>${cells(rows.flatMap(r => r[1]))}</tr></tfoot>` : ''}</table></div></section>`;
 }
 
@@ -554,16 +562,15 @@ const custNames = list => new Map(list.map(e => [custKey(e.cust), e.cust]));
 function custRows(list) {
   const g = new Map(), names = custNames(list), q = custKey(sta.q);
   list.forEach(e => { const k = custKey(e.cust); if (!g.has(k)) g.set(k, []); g.get(k).push(e); });
-  const v = { due: l => sumOf(l, dueOf), amt: l => sumOf(l, e => e.amt), n: l => l.length }[sta.sort];
-  return [...g].filter(([k]) => !q || k.includes(q)).map(([k, l]) => [k, names.get(k) || '—', l]).sort((a, b) => (v ? v(b[2]) - v(a[2]) : 0) || a[1].localeCompare(b[1], locale()));
+  return ordSort('stc', [...g].filter(([k]) => !q || k.includes(q)).map(([k, l]) => [k, names.get(k) || '—', l]));
 }
-const custTableHTML = list => `<div class="inv-filters"><input type="search" class="text-in" id="st-q" value="${esc(sta.q)}" placeholder="${esc(t('st_find'))}" aria-label="${esc(t('st_find'))}" autocomplete="off">
-    <select class="text-in" data-so aria-label="${esc(t('st_sort'))}">${opts([['due', t('st_miss_c')], ['amt', t('p_billed')], ['n', t('ti_n')], ['name', t('ti_cust')]].map(([k, l]) => [k, `${t('st_sort')}: ${l.toLowerCase()}`]), sta.sort)}</select></div><div id="st-custs">${custListHTML(list)}</div>`;
+regOrder('stc', 'due', { name: ['ti_cust', r => r[1].trim(), 1, 'ord_txt'], n: ['ti_n', r => r[2].length, -1], rep: ['ti_rep', r => sumOf(r[2], e => e.rep), -1], amt: ['p_billed', r => sumOf(r[2], e => e.amt), -1], rcv: ['st_paid', r => sumOf(r[2], e => e.rcv), -1], due: ['st_miss_c', r => sumOf(r[2], dueOf), -1] }, () => { $('#st-custs').innerHTML = custListHTML(inRange(statRange())); }, (a, b) => a[1].localeCompare(b[1], locale()));
+const custTableHTML = list => `<div class="inv-filters"><input type="search" class="text-in" id="st-q" value="${esc(sta.q)}" placeholder="${esc(t('st_find'))}" aria-label="${esc(t('st_find'))}" autocomplete="off"></div>${ordBar('stc')}<div id="st-custs">${custListHTML(list)}</div>`;
 function custListHTML(list) {
   const rows = custRows(list), all = rows.flatMap(r => r[2]);
   if (!rows.length) return `<p class="clients-empty">${t('ti_none')}</p>`;
   const cells = l => { const d = sumOf(l, dueOf), no = l.filter(e => e.amt === null).length; return `<td class="r">${intFmt(l.length)}</td><td class="r">${intFmt(sumOf(l, e => e.rep))}</td><td class="r">${eur2(sumOf(l, e => e.amt))}${no ? `<small>${no} ${t('st_noamt')}</small>` : ''}</td><td class="r">${eur2(sumOf(l, e => e.rcv))}</td><td class="r ${d ? 'st-due' : ''}">${eur2(d)}</td>`; };
-  return `<section class="panel st-card st-full"><div class="st-scroll"><table><thead><tr><th scope="col">${t('ti_cust')}</th>${['ti_n', 'ti_rep', 'p_billed', 'st_paid', 'st_miss_c'].map(k => `<th scope="col" class="r">${t(k)}</th>`).join('')}</tr></thead><tbody>${rows.map(([k, n, l]) => `<tr><th scope="row">${custLink(n)}</th>${cells(l)}</tr>`).join('')}</tbody><tfoot><tr><th scope="row">${t('st_total')} · ${intFmt(rows.length)}</th>${cells(all)}</tr></tfoot></table></div></section>`;
+  return `<section class="panel st-card st-full"><div class="st-scroll"><table><thead><tr>${['name', 'n', 'rep', 'amt', 'rcv', 'due'].map(k => ordTh('stc', k, t(ORD.stc.keys[k][0]), k === 'name' ? '' : 'r')).join('')}</tr></thead><tbody>${rows.map(([k, n, l]) => `<tr><th scope="row">${custLink(n)}</th>${cells(l)}</tr>`).join('')}</tbody><tfoot><tr><th scope="row">${t('st_total')} · ${intFmt(rows.length)}</th>${cells(all)}</tr></tfoot></table></div></section>`;
 }
 function clientDueText(key) {
   const l = splitAll(ourEntries().filter(e => custKey(e.cust) === key).sort(byDate)).filter(e => dueOf(e) > 0);
@@ -646,5 +653,5 @@ function bindPayments() {
   });
   const custs = () => { $('#st-custs').innerHTML = custListHTML(inRange(statRange())); };
   st.addEventListener('input', e => { if (e.target.id === 'st-q') { sta.q = e.target.value; custs(); } });
-  st.addEventListener('change', e => { if (e.target.matches('[data-so]')) { sta.sort = e.target.value; custs(); } if (e.target.matches('[data-sb]')) { sta.by = e.target.value; route(); } if (e.target.dataset.sd && isDay(e.target.value)) { sta[e.target.dataset.sd] = e.target.value; if (sta.from > sta.to) sta[e.target.dataset.sd === 'from' ? 'to' : 'from'] = e.target.value; route(); } });
+  st.addEventListener('change', e => { if (e.target.matches('[data-sb]')) { sta.by = e.target.value; for (const x of ['st_method', 'st_type', 'st_who', 'st_cust']) delete ordState[x]; loc.set(KEY_ORD, JSON.stringify(ordState)); route(); } if (e.target.dataset.sd && isDay(e.target.value)) { sta[e.target.dataset.sd] = e.target.value; if (sta.from > sta.to) sta[e.target.dataset.sd === 'from' ? 'to' : 'from'] = e.target.value; route(); } });
 }

@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Gem Pricer">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Gem Cert Pricer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -737,7 +737,7 @@ table.rt.ov input::placeholder, .fee-row input::placeholder { color: var(--faint
 <header class="topbar">
   <div class="wrap">
     <a class="brand" href="#/" aria-label="Gem Cert Pricer — home">
-      <span class="brand-mark" data-gem></span>
+      <span class="brand-mark" data-logo></span>
       <span class="brand-name">Gem <em>Cert</em> Pricer</span>
     </a>
     <nav class="nav" aria-label="Navigazione principale" data-i18n-attr="aria-label:nav_aria">
@@ -2299,7 +2299,10 @@ function gemSVG(animated = false) {
   </svg>`;
 }
 
+// Il simbolo dell'app è la stessa immagine dell'icona (nel file unico è già dentro la pagina)
+const logoImg = () => `<img src="${esc($('link[rel="icon"]').href)}" alt="">`;
 function mountGems() {
+  $$('[data-logo]').forEach(el => { el.innerHTML = logoImg(); });
   $$('[data-gem]').forEach(el => {
     el.innerHTML = gemSVG(el.dataset.gem === 'hero');
     if (el.dataset.h) el.style.setProperty('--gem-h', el.dataset.h);
@@ -3057,9 +3060,7 @@ function renderClients(id) {
 }
 
 function clientListHTML() {
-  const list = RATES.clients
-    .filter(c => !clientQuery || c.name.toLowerCase().includes(clientQuery.toLowerCase()))
-    .sort((a, b) => a.name.localeCompare(b.name, locale()));
+  const list = ordSort('rates', RATES.clients.filter(c => !clientQuery || c.name.toLowerCase().includes(clientQuery.toLowerCase())));
   const rows = list.map(c => {
     const n = overrideCount(c);
     return `<div class="client-row" data-id="${esc(c.id)}">
@@ -3080,7 +3081,7 @@ function clientListHTML() {
   const panel = clientsPanel === 'shop' ? shopPanelHTML() : clientsPanel === 'paste' ? pastePanelHTML() : '';
   return `${panel}<div class="clients-bar">
       ${RATES.clients.length > 4 ? `<input type="search" id="client-search" placeholder="${esc(t('search_client'))}" aria-label="${esc(t('search_client'))}" autocomplete="off">` : ''}
-      <span class="clients-count">${t('n_clients', { n: RATES.clients.length })}</span>
+      <span class="clients-count">${t('n_clients', { n: RATES.clients.length })}</span>${list.length > 1 ? ordBar('rates') : ''}
     </div>
     <div class="client-list">${rows || empty}</div>`;
 }
@@ -3626,7 +3627,7 @@ function renderQuote() {
 }
 
 function quoteArchiveHTML() {
-  const list = RATES.quotes.slice().sort((a, b) => b.n - a.n);
+  const list = ordSort('quotes', RATES.quotes);
   const rows = list.map(q => `<div class="client-row${q.id === QUOTE.id ? ' current' : ''}" data-qid="${esc(q.id)}">
       <div class="cr-main">
         <span class="cr-name">${esc(q.client || t('q_no_client'))}</span>
@@ -3638,7 +3639,7 @@ function quoteArchiveHTML() {
       </div>
     </div>`).join('');
   return `<section class="q-archive" aria-labelledby="q-archive-title">
-      <h2 id="q-archive-title">${t('quote_archive')}</h2>
+      <h2 id="q-archive-title">${t('quote_archive')}</h2>${list.length > 1 ? ordBar('quotes') : ''}
       ${rows ? `<div class="client-list">${rows}</div>` : `<p class="clients-empty">${t('quote_archive_empty')}</p>`}
     </section>`;
 }

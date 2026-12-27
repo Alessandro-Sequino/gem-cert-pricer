@@ -44,9 +44,12 @@ function updateTodoCount() {
 
 /* ─── Pagina ───────────────────────────────────────────────────────────── */
 const td = { open: new Set(), data: null };
+const tdFirst = x => (x.list ? x.list[0] : x);
+regOrder('oggi', 'date', { date: ['ord_date', x => tdFirst(x).ts, 1, 'ord_date'], cust: ['ti_cust', x => tdFirst(x).cust.trim(), 1, 'ord_txt'], amt: ['p_amt', x => (x.list ? sumOf(x.list, dueOf) : x.amt), -1] }, () => renderToday());
 function renderToday() {
   td.data = todoData();
-  $('#oggi-root').innerHTML = todoCount(td.data) || td.data.reminded ? TD_SECS.map(k => `<section class="panel td-sec" data-sec="${k}">${todoSecHTML(k)}</section>`).join('')
+  for (const k of ['late', 'reg', 'copy']) td.data[k] = ordSort('oggi', td.data[k]);
+  $('#oggi-root').innerHTML = todoCount(td.data) || td.data.reminded ? ordBar('oggi') + TD_SECS.map(k => `<section class="panel td-sec" data-sec="${k}">${todoSecHTML(k)}</section>`).join('')
     : `<div class="panel empty-state"><h2>${t('td_all_h')}</h2><p>${t('td_all')}</p></div>`;
 }
 const TD_ROW = { reg: e => todoEntry(e, 'reg'), copy: e => todoEntry(e, 'inv'), late: c => todoLate(c), stock: i => todoItem(i) };

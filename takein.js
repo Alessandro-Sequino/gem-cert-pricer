@@ -217,6 +217,7 @@ function tiFiltered(skip = '') {
     && (!q || `${e.doc} ${e.cust} ${e.memo} ${e.com}`.toLowerCase().includes(q)))
     .sort((a, b) => (a.ts < b.ts ? 1 : a.ts > b.ts ? -1 : b.doc - a.doc));
 }
+regOrder('ti', 'date', { date: ['ti_date', e => e.ts, -1, 'ord_date'], doc: ['ti_doc', e => e.doc || null, -1], cust: ['ti_cust', e => e.cust.trim(), 1, 'ord_txt'], prog: ['ti_prog', e => e.prog, 1, 'ord_txt'], rep: ['ti_rep', e => e.rep, -1], st: ['ti_st', e => e.st, -1], wt: ['ti_wt', e => e.wt, -1] }, () => { ti.max = TI_PAGE; $('#ti-list').innerHTML = tiListHTML(); });
 
 function renderTakein(parts = []) {
   const box = $('#takein-root');
@@ -245,7 +246,7 @@ function tiBodyHTML() {
       <div class="seg ti-state" role="group" aria-label="${esc(t('ti_state'))}">${['todo', 'keep', 'drop'].map(s => `<button type="button" data-ts="${s}" aria-pressed="${ti.state === s}">${t('ti_st_' + s)} · ${tiFiltered('state').filter(e => tiState(e) === s).length}</button>`).join('')}</div>` : ''}
     <div class="inv-filters"><input type="search" class="text-in" id="ti-q" value="${esc(ti.q)}" placeholder="${esc(t('ti_search'))}" aria-label="${esc(t('ti_search'))}" autocomplete="off">
       ${sel('month', 'ti_all_months', mName)}${review && reviewers.length < 2 ? '' : sel('who', 'ti_all_who', cap)}${review || ti.tab === 'other' ? sel('kind', 'ti_all_kind') : ''}${sel('prog', 'ti_all_prog')}${review ? '' : `<select class="text-in" data-tf="flag" aria-label="${esc(t('ti_state'))}">${opts([['', t('ti_fl_all')], ...Object.keys(tiFlagOk).map(k => [k, t('ti_fl_' + k)])], ti.flag)}</select>`}</div>
-    <div id="ti-list">${tiListHTML()}</div>`;
+    ${ordBar('ti')}<div id="ti-list">${tiListHTML()}</div>`;
 }
 
 // Stato di un'entrata: dove si trova e cosa resta da fare
@@ -293,7 +294,7 @@ function tiRow(e) {
     <td class="ti-w">${act}</td></tr>`;
 }
 function tiListHTML() {
-  const list = tiFiltered(), sum = k => list.reduce((s, e) => s + e[k], 0), review = ti.tab === 'review';
+  const list = ordSort('ti', tiFiltered()), sum = k => list.reduce((s, e) => s + e[k], 0), review = ti.tab === 'review';
   if (!list.length) return `${tiUndoHTML()}<p class="clients-empty">${t('ti_none')}</p>`;
   const tile = (k, v) => `<div class="tile sm"><span class="tile-l">${t(k)}</span><b class="num">${v}</b></div>`;
   const rest = list.length - ti.max, n = list.length;
@@ -301,7 +302,7 @@ function tiListHTML() {
     : `<details class="ti-bulk"><summary>${t('ti_bulk', { n: intFmt(n) })}</summary><div class="tool-row">${[['out', 'ti_out'], ['reg', 'ti_reg_on'], ['inv', 'ti_inv_on'], ['all', 'ti_b_all']].map(([f, k]) => `<button type="button" class="btn btn-sm" data-bulk="${f}">${t(k)}</button>`).join('')}</div></details>`;
   return `<div class="tiles four">${tile('ti_n', intFmt(n))}${tile('ti_rep', intFmt(sum('rep')))}${tile('ti_st', intFmt(sum('st')))}${tile('ti_wt', ctFmt(sum('wt')))}</div>
     ${bulk}${tiUndoHTML()}
-    <div class="ti-wrap"><table class="ti"><thead><tr>${['ti_doc', 'ti_date', 'ti_cust', 'ti_prog', 'ti_rep', 'ti_st', 'ti_wt', 'ti_state'].map((k, i) => `<th scope="col"${i > 3 && i < 7 ? ' class="r"' : ''}>${t(k)}</th>`).join('')}</tr></thead><tbody>
+    <div class="ti-wrap"><table class="ti"><thead><tr>${['doc', 'date', 'cust', 'prog', 'rep', 'st', 'wt', ''].map((k, i) => ordTh('ti', k, t('ti_' + (k || 'state')), i > 3 && i < 7 ? 'r' : '')).join('')}</tr></thead><tbody>
     ${list.slice(0, ti.max).map(tiRow).join('')}
     </tbody></table></div>${rest > 0 ? `<div class="empty-act"><button type="button" class="btn" data-ta="more">${t('ti_more', { n: Math.min(rest, TI_PAGE) })}</button></div>` : ''}`;
 }
