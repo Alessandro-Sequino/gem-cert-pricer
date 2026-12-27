@@ -244,7 +244,7 @@ function tiBodyHTML() {
   const mName = m => cap(new Date(m + '-15T12:00:00').toLocaleDateString(locale(), { month: 'long', year: 'numeric' }));
   return `${review ? `<p class="hint">${esc(t('ti_review_p', { who: reviewers.map(cap).join(', ') }))}${isAdmin() ? '' : ' ' + t('ti_review_ro')}</p>
       <div class="seg ti-state" role="group" aria-label="${esc(t('ti_state'))}">${['todo', 'keep', 'drop'].map(s => `<button type="button" data-ts="${s}" aria-pressed="${ti.state === s}">${t('ti_st_' + s)} · ${tiFiltered('state').filter(e => tiState(e) === s).length}</button>`).join('')}</div>` : ''}
-    <div class="inv-filters"><input type="search" class="text-in" id="ti-q" value="${esc(ti.q)}" placeholder="${esc(t('ti_search'))}" aria-label="${esc(t('ti_search'))}" autocomplete="off">
+    <div class="inv-filters"><input type="search" class="text-in" id="ti-q" value="${esc(ti.q)}" placeholder="${esc(t('ti_search'))}" aria-label="${esc(t('ti_search'))}" autocomplete="off">${fltBtn()}
       ${sel('month', 'ti_all_months', mName)}${review && reviewers.length < 2 ? '' : sel('who', 'ti_all_who', cap)}${review || ti.tab === 'other' ? sel('kind', 'ti_all_kind') : ''}${sel('prog', 'ti_all_prog')}${review ? '' : `<select class="text-in" data-tf="flag" aria-label="${esc(t('ti_state'))}">${opts([['', t('ti_fl_all')], ...Object.keys(tiFlagOk).map(k => [k, t('ti_fl_' + k)])], ti.flag)}</select>`}</div>
     ${ordBar('ti')}<div id="ti-list">${tiListHTML()}</div>`;
 }

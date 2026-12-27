@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-title" content="Italy Office">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon-192.png">
-<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=3">
 <title>Italy Office</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -743,10 +743,10 @@ table.rt.ov input::placeholder, .fee-row input::placeholder { color: var(--faint
     </a>
     <nav class="nav" aria-label="Navigazione principale" data-i18n-attr="aria-label:nav_aria">
       <a href="#/" data-route="home"><svg class="ni" aria-hidden="true"><use href="#i-home"/></svg><span data-i18n="nav_home">Home</span></a>
-      <a href="#/oggi" data-route="oggi" class="company-only sec"><svg class="ni" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n="nav_today">Da fare oggi</span><span class="nav-count" id="nav-todo-count" hidden></span></a>
+      <a href="#/oggi" data-route="oggi" class="company-only"><svg class="ni" aria-hidden="true"><use href="#i-check"/></svg><span data-i18n-html="nav_today_h">Da fare<span class="long"> oggi</span></span><span class="nav-count" id="nav-todo-count" hidden></span></a>
       <a href="#/messaggi" data-route="messaggi" class="company-only sec"><svg class="ni" aria-hidden="true"><use href="#i-msg"/></svg><span data-i18n="nav_msg">Messaggi</span><span class="nav-count" id="nav-msg-count" hidden></span></a>
       <a href="#/stima" data-route="stima"><svg class="ni" aria-hidden="true"><use href="#i-gem"/></svg><span data-i18n-html="nav_stima">Stima<span class="long"> certificato</span></span></a>
-      <a href="#/inventario" data-route="inventario" class="company-only"><svg class="ni" aria-hidden="true"><use href="#i-box"/></svg><span data-i18n="nav_inv">Inventario</span><span class="nav-count" id="nav-inv-count" hidden></span></a>
+      <a href="#/inventario" data-route="inventario" class="company-only sec"><svg class="ni" aria-hidden="true"><use href="#i-box"/></svg><span data-i18n="nav_inv">Inventario</span><span class="nav-count" id="nav-inv-count" hidden></span></a>
       <a href="#/cash" data-route="cash" class="company-only"><svg class="ni" aria-hidden="true"><use href="#i-cash"/></svg><span data-i18n="nav_cash">Cash</span></a>
       <a href="#/takein" data-route="takein" class="company-only sec"><svg class="ni" aria-hidden="true"><use href="#i-inbox"/></svg><span data-i18n="nav_ti">Take-in</span></a>
       <a href="#/pagamenti" data-route="pagamenti" class="company-only sec"><svg class="ni" aria-hidden="true"><use href="#i-card"/></svg><span data-i18n="nav_pay">Pagamenti</span></a>
@@ -757,6 +757,7 @@ table.rt.ov input::placeholder, .fee-row input::placeholder { color: var(--faint
       <a href="#/tariffe" data-route="tariffe" class="company-only sec"><svg class="ni" aria-hidden="true"><use href="#i-tag"/></svg><span data-i18n="nav_rates">Tariffe</span></a>
       <a href="#/registro" data-route="registro" class="company-only admin-only sec"><svg class="ni" aria-hidden="true"><use href="#i-log"/></svg><span data-i18n="nav_log">Registro</span></a>
       <a href="#/utenti" data-route="utenti" class="company-only sec"><svg class="ni" aria-hidden="true"><use href="#i-gear"/></svg><span data-i18n="nav_users">Utenti e dati</span></a>
+      <div class="nav-lang" role="group" aria-label="Lingua" data-i18n-attr="aria-label:lang_aria"><button type="button" data-lang="it" lang="it">Italiano</button><button type="button" data-lang="en" lang="en">English</button></div>
       <button type="button" class="nav-more company-only" id="nav-more" aria-expanded="false"><svg class="ni" aria-hidden="true"><use href="#i-more"/></svg><span data-i18n="nav_more">Altro</span></button>
     </nav>
     <span class="status-pill ok client-pill" id="client-pill" hidden data-i18n-attr="title:client_pill_title"><span class="dot"></span><span class="txt"></span></span>
@@ -3894,7 +3895,18 @@ function init() {
   window.addEventListener('hashchange', route);
   renderAll();
   Backup.init();
-  if (/^https?:$/.test(location.protocol) && 'serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => { /* resta solo online */ });
+  if (/^https?:$/.test(location.protocol) && 'serviceWorker' in navigator) {
+    const sw = navigator.serviceWorker;
+    let old = !!sw.controller, reg = null, late = false;
+    // versione nuova: la pagina si ricarica da sola, mai mentre qualcuno sta scrivendo
+    const writing = () => formDirty() || !!document.activeElement?.matches('input, textarea, select') || !!$('.view.active form[data-keep]');
+    const renew = () => { if (late && !writing()) location.reload(); };
+    sw.addEventListener('controllerchange', () => { late = old; old = true; renew(); });
+    // sul telefono l'app resta aperta in sottofondo per giorni: si controlla a ogni ritorno
+    document.addEventListener('visibilitychange', () => { if (!document.hidden) reg?.update().catch(() => { /* senza rete */ }); });
+    window.addEventListener('hashchange', () => setTimeout(renew));
+    sw.register('sw.js').then(r => { reg = r; }).catch(() => { /* resta solo online */ });
+  }
 }
 </script>
 <script src="firebase-config.js"></script>
