@@ -594,3 +594,28 @@ small.blk { display: block; margin: .15rem 0 0 !important; color: var(--faint) !
   .fe-l { grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 1px solid var(--line); padding: .6rem 0; }
   .fe-l [data-fe="no"] { grid-column: 1 / 3; } .fe-l .pf-x { grid-column: 3; grid-row: 1; justify-self: end; height: 42px; }
 }
+
+/* ─── Ordine degli elenchi ─────────────────────────────────────────────── */
+.ord { display: flex; flex-wrap: wrap; gap: var(--s2); align-items: center; margin-bottom: var(--s4); }
+.ord label { display: flex; align-items: center; gap: var(--s2); font-size: var(--text-sm); color: var(--muted); }
+.ord .text-in { width: auto; padding-block: .45rem; }
+.clients-bar .ord { margin: 0 0 0 auto; }
+.ord-th { border: 0; background: none; color: inherit; font: inherit; padding: .2rem 0; margin: -.2rem 0; text-align: inherit; }
+.ord-th i { font-style: normal; margin-left: .3rem; opacity: .4; }
+[aria-sort] .ord-th i { opacity: 1; }
+.ord-th:hover i { opacity: 1; }
+@media (max-width: 860px) {
+  .ti thead .ord-th { visibility: hidden; }
+  .ord, .clients-bar .ord { flex-wrap: nowrap; width: 100%; margin-left: 0; } .ord label { flex: 1; min-width: 0; } .ord label > span { flex: none; } .ord .text-in { flex: 1; width: 0; min-width: 0; min-height: 44px; } .ord .btn { min-height: 44px; white-space: nowrap; }
+}
+@media (max-width: 720px) { .cash thead .ord-th { visibility: hidden; } }
+
+/* ─── Simbolo e pagina per chi arriva senza link ───────────────────────── */
+.brand-mark img { width: 100%; height: 100%; display: block; object-fit: contain; }
+.gate-brand .brand-mark { width: 44px; height: 44px; }
+.gate-card:has(.wel) { text-align: center; }
+.gate-card:has(.wel) .gate-brand { flex-direction: column; gap: .3rem; margin-bottom: var(--s5); }
+.gate-card:has(.wel) .brand-mark { width: 148px; height: 148px; }
+.wel { display: grid; gap: var(--s3); justify-items: center; } .wel h1 { font-size: 1.7rem; text-wrap: balance; } .wel p { text-wrap: pretty; }
+.gate-card:has(.wel) .brand-name { display: block; font-size: 1.2rem; }
+.wel .linkish { justify-self: center; margin-top: var(--s4); font-size: var(--text-sm); min-height: 44px; }

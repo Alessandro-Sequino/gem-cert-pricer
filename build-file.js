@@ -10,6 +10,7 @@ const icon = 'data:image/png;base64,' + fs.readFileSync(path.join(__dirname, 'ic
 
 let html = read('index.html')
   .replace(/<link rel="manifest"[^>]*>\s*/, '')
+  .replace(/<link rel="apple-touch-icon"[^>]*>\s*/, '')
   .replace(/href="icon-192\.png"/g, () => `href="${icon}"`)
   .replace(/<link rel="stylesheet" href="([\w-]+\.css)">/g, (m, f) => `<style>\n${read(f)}</style>`)
   .replace(/<script src="([\w-]+\.js)"><\/script>/g, (m, f) => {

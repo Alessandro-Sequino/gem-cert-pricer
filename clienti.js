@@ -21,7 +21,7 @@ Object.assign(I18N.en, {
   cs_entries: 'Receptions and payments', cs_no_entries: 'No receptions in Take-in for this client.', cs_by_m: 'Month by month', cs_by_t: 'By type', cs_log: 'Recent activity', cs_wa_due: 'Send list to pay', cs_since: 'Client since {a} · last reception {b}', cs_card: 'Open client card',
 });
 
-const cs = { q: '', sort: 'last', f: 'all', key: '', show: 'all', max: TI_PAGE, edit: false };
+const cs = { q: '', f: 'all', key: '', show: 'all', max: TI_PAGE, edit: false };
 const custHref = key => '#/cliente/' + encodeURIComponent(key);
 const custLink = name => { const k = custKey(name || ''); return k ? `<a class="cust-link" href="${custHref(k)}">${esc(name)}</a>` : esc(name || '—'); };
 
@@ -56,17 +56,17 @@ function renderCust(parts = []) {
   cs.key = '';
   const sel = (id, list, cur, label) => `<select class="text-in" data-cs="${id}" aria-label="${esc(label)}">${opts(list, cur)}</select>`;
   box.innerHTML = `${csTabs('cards')}<div class="inv-filters"><input type="search" class="text-in" id="cs-q" value="${esc(cs.q)}" placeholder="${esc(t('search_client'))}" aria-label="${esc(t('search_client'))}" autocomplete="off">
-      ${sel('f', ['all', 'due', 'in', 'nocopy', 'noamt'].map(k => [k, t('cs_' + k)]), cs.f, t('cs_show'))}${sel('sort', [['last', t('cs_last')], ['name', t('ti_cust')], ['due', t('p_due')], ['n', t('ti_n')]].map(([k, l]) => [k, `${t('st_sort')}: ${l.toLowerCase()}`]), cs.sort, t('st_sort'))}</div>
-    <div id="cs-list">${custCards()}</div>`;
+      ${sel('f', ['all', 'due', 'in', 'nocopy', 'noamt'].map(k => [k, t('cs_' + k)]), cs.f, t('cs_show'))}</div>
+    ${ordBar('cust')}<div id="cs-list">${custCards()}</div>`;
 }
+const csCount = k => c => c.list.filter(CS_SHOW[k]).length;
+regOrder('cust', 'last', { last: ['cs_last', c => c.list[c.list.length - 1]?.ts || '', -1, 'ord_date'], name: ['ti_cust', c => c.name.trim(), 1, 'ord_txt'], n: ['ti_n', c => c.list.length, -1], in: ['cs_in', csCount('in'), -1], due: ['p_due', c => sumOf(c.list, dueOf), -1], nocopy: ['cs_copies', csCount('nocopy'), -1] }, () => { $('#cs-list').innerHTML = custCards(); }, (a, b) => a.name.localeCompare(b.name, locale()));
 function custCards() {
-  const q = custKey(cs.q), all = allCusts(), last = c => c.list[c.list.length - 1]?.ts || '';
-  const l = all.filter(c => (!q || c.key.includes(q) || custKey(c.rate?.name || '').includes(q)) && (cs.f === 'all' || c.list.some(CS_SHOW[cs.f])));
-  const by = { last: (a, b) => (last(a) < last(b) ? 1 : last(a) > last(b) ? -1 : 0), due: (a, b) => sumOf(b.list, dueOf) - sumOf(a.list, dueOf), n: (a, b) => b.list.length - a.list.length, name: () => 0 }[cs.sort];
-  l.sort((a, b) => by(a, b) || a.name.localeCompare(b.name, locale()));
+  const q = custKey(cs.q), all = allCusts();
+  const l = ordSort('cust', all.filter(c => (!q || c.key.includes(q) || custKey(c.rate?.name || '').includes(q)) && (cs.f === 'all' || c.list.some(CS_SHOW[cs.f]))));
   if (!l.length) return `<p class="clients-empty">${t(all.length ? 'no_match' : 'cs_empty')}</p>`;
   const n = (c, k) => { const x = c.list.filter(CS_SHOW[k]).length; return x ? intFmt(x) : '—'; };
-  return `<section class="panel st-card st-full"><div class="st-scroll"><table class="cs-t"><thead><tr><th scope="col">${t('ti_cust')} · ${intFmt(l.length)}</th>${['ti_n', 'cs_in', 'p_due', 'cs_copies', 'cs_last'].map(k => `<th scope="col" class="r">${t(k)}</th>`).join('')}</tr></thead><tbody>${l.map(c => { const d = sumOf(c.list, dueOf); return `<tr><th scope="row"><a href="${custHref(c.key)}">${esc(c.name.trim() || '—')}</a></th><td class="r">${intFmt(c.list.length)}</td><td class="r">${n(c, 'in')}</td><td class="r ${d ? 'st-due' : ''}">${d ? eur2(d) : '—'}</td><td class="r">${n(c, 'nocopy')}</td><td class="r">${c.list.length ? esc(tiWhen(c.list[c.list.length - 1])) : '—'}</td></tr>`; }).join('')}</tbody></table></div></section>`;
+  return `<section class="panel st-card st-full"><div class="st-scroll"><table class="cs-t"><thead><tr>${ordTh('cust', 'name', `${t('ti_cust')} · ${intFmt(l.length)}`)}${['n', 'in', 'due', 'nocopy', 'last'].map(k => ordTh('cust', k, t(ORD.cust.keys[k][0]), 'r')).join('')}</tr></thead><tbody>${l.map(c => { const d = sumOf(c.list, dueOf); return `<tr><th scope="row"><a href="${custHref(c.key)}">${esc(c.name.trim() || '—')}</a></th><td class="r">${intFmt(c.list.length)}</td><td class="r">${n(c, 'in')}</td><td class="r ${d ? 'st-due' : ''}">${d ? eur2(d) : '—'}</td><td class="r">${n(c, 'nocopy')}</td><td class="r">${c.list.length ? esc(tiWhen(c.list[c.list.length - 1])) : '—'}</td></tr>`; }).join('')}</tbody></table></div></section>`;
 }
 
 /* ─── Scheda ───────────────────────────────────────────────────────────── */
@@ -82,10 +82,12 @@ function custTiles(l) {
   return tile('ti_n', intFmt(l.length)) + tile('ti_rep', intFmt(sumOf(l, e => e.rep))) + tile('p_billed', eur2(sumOf(l, e => e.amt))) + tile('st_paid', eur2(sumOf(l, e => e.rcv))) + tile('st_miss_c', eur2(due), due ? 'is-crit' : '');
 }
 const custSeg = l => Object.entries(CS_SHOW).map(([k, f]) => [k, l.filter(f).length]).filter(([k, n]) => k === 'all' || n || k === cs.show).map(([k, n]) => `<button type="button" data-cs-show="${k}" aria-pressed="${cs.show === k}">${t(k === 'all' ? 'cs_f_all' : 'cs_' + k)} · ${intFmt(n)}</button>`).join('');
+const { cust: _c, ...CSPAY_ORD } = PAY_ORD;
+regOrder('cspay', 'date', CSPAY_ORD, () => { $('#cs-rows').innerHTML = custRowsHTML(custEntries(cs.key)); }, newest);
 function custRowsHTML(all) {
-  const l = all.filter(CS_SHOW[cs.show]), rest = l.length - cs.max;
+  const l = ordSort('cspay', all.filter(CS_SHOW[cs.show])), rest = l.length - cs.max;
   if (!l.length) return `<p class="clients-empty">${t(all.length ? 'ti_none' : 'cs_no_entries')}</p>`;
-  return `<div class="ti-wrap"><table class="ti pay cs-pay"><thead><tr>${['ti_doc', 'st_type', 'p_inv', 'p_amt', 'p_method', 'p_got', 'ti_state'].map(k => `<th scope="col">${k === 'st_type' ? 'Type' : t(k)}</th>`).join('')}</tr></thead><tbody>${l.slice(0, cs.max).map(e => payRow(e, true)).join('')}</tbody></table></div>
+  return `<div class="ti-wrap"><table class="ti pay cs-pay"><thead><tr>${['doc', 'type', 'no', 'amt', 'pay', 'rcv', ''].map(k => ordTh('cspay', k, t(k ? PAY_ORD[k][0] : 'ti_state'))).join('')}</tr></thead><tbody>${l.slice(0, cs.max).map(e => payRow(e, true)).join('')}</tbody></table></div>
     ${rest > 0 ? `<div class="empty-act"><button type="button" class="btn" data-csa="more">${t('ti_more', { n: Math.min(rest, TI_PAGE) })}</button></div>` : ''}`;
 }
 function contactsHTML(d) {
@@ -126,7 +128,7 @@ function custSheet(key) {
       <div class="actions" id="cs-actions">${custActions(d)}</div></div>
     ${l.length ? `<div class="tiles cs-tiles" id="cs-tiles">${custTiles(l)}</div>` : ''}
     <div class="cs-two">${contactsHTML(d)}${pricesHTML(d)}</div>
-    <h2 class="cs-h2">${t('cs_entries')}</h2>${l.length ? `<div class="st-bar"><div class="seg" id="cs-seg" role="group" aria-label="${esc(t('cs_show'))}">${custSeg(l)}</div></div>` : ''}<div id="cs-rows">${custRowsHTML(l)}</div>
+    <h2 class="cs-h2">${t('cs_entries')}</h2>${l.length ? `<div class="st-bar"><div class="seg" id="cs-seg" role="group" aria-label="${esc(t('cs_show'))}">${custSeg(l)}</div></div>` : ''}${l.length > 1 ? ordBar('cspay') : ''}<div id="cs-rows">${custRowsHTML(l)}</div>
     ${l.length ? `<div class="st-grid cs-sums" id="cs-sums">${custSums(l)}</div>` : ''}
     ${mine.length ? `<div class="panel recent"><div class="panel-title">${t('cs_log')}</div>${mine.map(logRow).join('')}</div>` : ''}`;
 }

@@ -370,7 +370,7 @@ gem-cert-pricer/
 ├── sw.js                   # Copia offline dell'app
 ├── vendor/                 # SDK Firebase 13.5.1 (licenza Apache 2.0)
 ├── manifest.json           # Manifest PWA
-├── icon-192.png / icon-512.png
+├── icon-192.png / icon-512.png / icon-maskable-512.png / apple-touch-icon.png
 ├── sample-pricing.gcp.json # Template vuoto del tariffario
 ├── docs/screenshots/       # Schermate usate nel README (prezzi e clienti dimostrativi)
 └── README.md
