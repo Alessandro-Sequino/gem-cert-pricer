@@ -47,7 +47,7 @@ Object.assign(I18N.it, {
   gate_pw_bad: 'Password non corretta', gate_forgot: 'Password dimenticata?', gate_forgot_sent: 'Ti ho inviato un\'email per reimpostarla',
   gate_setup: 'Prepariamo il gestionale', gate_setup_p: 'Inserisci chi userà l\'app. Potrai cambiare i nomi quando vuoi.',
   gate_admin_name: 'Il tuo nome (amministratore)', gate_admin_mail: 'La tua email amministratore su Firebase', gate_new_pw: 'Scegli una password', gate_new_pw_hint: 'Almeno {n} caratteri. Annotala: su questo dispositivo non si può recuperare.',
-  gate_others: 'Altri utenti', gate_add_user: '+ Aggiungi utente', gate_start: 'Inizia', gate_later: 'Più tardi',
+  gate_others: 'Altri utenti', gate_add_user: '+ Aggiungi utente', gate_start: 'Inizia', gate_later: 'Più tardi', gate_restore: 'Usi già il gestionale altrove? Carica la copia dei dati',
   gate_other_n: 'Nome utente {n}',
   gate_login: 'Collega questo dispositivo', gate_login_p: 'Accedi una sola volta con l\'account dell\'ufficio. Poi basterà scegliere il nome.',
   gate_mail: 'Email dell\'ufficio', gate_login_btn: 'Collega', gate_loading: 'Carico i dati…',
@@ -106,7 +106,7 @@ Object.assign(I18N.it, {
   users_eyebrow: 'Impostazioni', users_h1: 'Utenti <em>e dati</em>', users_intro: 'Chi usa l\'app e dove sono salvati i dati.',
   users_t: 'Utenti', users_add: '+ Aggiungi utente', users_new: 'Nome del nuovo utente', users_none: 'Non hai ancora configurato gli utenti.', users_setup: 'Configura utenti', users_you: 'tu', confirm_del_user: 'Rimuovere {name}? Le sue attività restano nel registro.', users_only_admin: 'Solo l\'amministratore può modificare gli utenti.',
   pw_t: 'Password amministratore', pw_old: 'Password attuale', pw_new: 'Nuova password', pw_save: 'Cambia password', pw_ok: 'Password cambiata',
-  data_t: 'Dove sono i dati', data_local: 'I dati stanno <strong>solo su questo PC</strong>, in questo browser. Non vengono inviati da nessuna parte.', data_cloud: 'I dati sono condivisi tra tutti i dispositivi collegati con l\'account <strong>{mail}</strong>.', data_backup: '⬇ Scarica una copia', data_backup_p: 'Il file contiene tariffe, clienti, preventivi, inventario, cash, take-in, pagamenti e note prezzi.', data_unlink: 'Scollega questo dispositivo', confirm_unlink: 'Scollegare questo dispositivo? I dati verranno tolti da qui ma restano online. Per rientrare servirà la password dell\'ufficio.',
+  data_t: 'Dove sono i dati', data_local: 'I dati stanno <strong>solo su questo PC</strong>, in questo browser. Non vengono inviati da nessuna parte.', data_cloud: 'I dati sono condivisi tra tutti i dispositivi collegati con l\'account <strong>{mail}</strong>.', data_backup: '⬇ Scarica una copia', data_backup_p: 'Il file contiene utenti, tariffe, clienti, preventivi, inventario, cash, take-in, pagamenti e note prezzi.', data_unlink: 'Scollega questo dispositivo', confirm_unlink: 'Scollegare questo dispositivo? I dati verranno tolti da qui ma restano online. Per rientrare servirà la password dell\'ufficio.',
   link_backup: 'Le tariffe di questo dispositivo erano diverse da quelle online: ora usi quelle online. Ho scaricato una copia delle precedenti.', write_err: 'Modifica non salvata online: accesso negato',
 });
 
@@ -132,7 +132,7 @@ Object.assign(I18N.en, {
   gate_pw_bad: 'Wrong password', gate_forgot: 'Forgot your password?', gate_forgot_sent: 'I sent you an email to reset it',
   gate_setup: 'Let\'s set up the office app', gate_setup_p: 'Enter who will use the app. You can change the names at any time.',
   gate_admin_name: 'Your name (administrator)', gate_admin_mail: 'Your administrator email on Firebase', gate_new_pw: 'Choose a password', gate_new_pw_hint: 'At least {n} characters. Write it down: it cannot be recovered on this device.',
-  gate_others: 'Other users', gate_add_user: '+ Add user', gate_start: 'Start', gate_later: 'Later',
+  gate_others: 'Other users', gate_add_user: '+ Add user', gate_start: 'Start', gate_later: 'Later', gate_restore: 'Already using the app elsewhere? Load the data copy',
   gate_other_n: 'User name {n}',
   gate_login: 'Connect this device', gate_login_p: 'Sign in once with the office account. After that, just choose your name.',
   gate_mail: 'Office email', gate_login_btn: 'Connect', gate_loading: 'Loading data…',
@@ -191,7 +191,7 @@ Object.assign(I18N.en, {
   users_eyebrow: 'Settings', users_h1: 'Users <em>and data</em>', users_intro: 'Who uses the app and where the data is stored.',
   users_t: 'Users', users_add: '+ Add user', users_new: 'New user\'s name', users_none: 'You haven\'t set up the users yet.', users_setup: 'Set up users', users_you: 'you', confirm_del_user: 'Remove {name}? Their activity stays in the log.', users_only_admin: 'Only the administrator can change the users.',
   pw_t: 'Administrator password', pw_old: 'Current password', pw_new: 'New password', pw_save: 'Change password', pw_ok: 'Password changed',
-  data_t: 'Where the data is', data_local: 'The data is <strong>only on this PC</strong>, in this browser. It is not sent anywhere.', data_cloud: 'Data is shared between all devices connected with the account <strong>{mail}</strong>.', data_backup: '⬇ Download a copy', data_backup_p: 'The file contains rates, clients, quotes, inventory, cash, take-in, payments and price notes.', data_unlink: 'Disconnect this device', confirm_unlink: 'Disconnect this device? The data is removed from here but stays online. You will need the office password to come back.',
+  data_t: 'Where the data is', data_local: 'The data is <strong>only on this PC</strong>, in this browser. It is not sent anywhere.', data_cloud: 'Data is shared between all devices connected with the account <strong>{mail}</strong>.', data_backup: '⬇ Download a copy', data_backup_p: 'The file contains users, rates, clients, quotes, inventory, cash, take-in, payments and price notes.', data_unlink: 'Disconnect this device', confirm_unlink: 'Disconnect this device? The data is removed from here but stays online. You will need the office password to come back.',
   link_backup: 'The rates on this device were different from the online ones: you now use the online rates. A copy of the previous ones was downloaded.', write_err: 'Change not saved online: access denied',
 });
 
@@ -272,10 +272,15 @@ function saveOffice() {
 }
 const hasCompany = () => isConfigured() || OFFICE.users.length > 0 || OFFICE.items.length > 0 || OFFICE.cash.length > 0 || TAKEIN.size > 0 || Sync.linked();
 
-const officeExport = () => ({ items: OFFICE.items, cash: OFFICE.cash, moves: OFFICE.moves, ant: OFFICE.ant, msgs: OFFICE.msgs, cats: OFFICE.cats, staleDays: OFFICE.staleDays, tiNames: OFFICE.tiNames, tiLast: OFFICE.tiLast, typeCodes: OFFICE.typeCodes, prices: OFFICE.prices, cards: OFFICE.cards, copyOk: OFFICE.copyOk, takein: takeinExport() });
+const officeExport = () => ({ users: OFFICE.users, items: OFFICE.items, cash: OFFICE.cash, moves: OFFICE.moves, ant: OFFICE.ant, msgs: OFFICE.msgs, cats: OFFICE.cats, staleDays: OFFICE.staleDays, tiNames: OFFICE.tiNames, tiLast: OFFICE.tiLast, typeCodes: OFFICE.typeCodes, prices: OFFICE.prices, cards: OFFICE.cards, copyOk: OFFICE.copyOk, takein: takeinExport() });
 function officeImport(d) {
   const n = normOffice(d);
   Object.assign(OFFICE, { items: n.items, cash: n.cash, moves: n.moves, cats: n.cats, staleDays: n.staleDays });
+  // utenti: qui non ce ne sono → quelli della copia, con la password; altrimenti si aggiungono solo i nomi che mancano
+  if (!Sync.enabled && n.users.some(u => u.admin && u.pw)) {
+    if (!OFFICE.users.length) OFFICE.users = n.users;
+    else OFFICE.users.push(...n.users.filter(u => !u.admin && !OFFICE.users.some(x => x.id === u.id || x.name.toLowerCase() === u.name.toLowerCase())));
+  }
   if (n.ant) OFFICE.ant = n.ant;
   if (d.msgs) OFFICE.msgs = n.msgs;
   if (d.prices) Object.assign(OFFICE, { typeCodes: n.typeCodes, prices: n.prices });
@@ -508,7 +513,7 @@ function gateHTML(st) {
     ${fieldHTML(t(cloud ? 'gate_pw' : 'gate_new_pw'), `<input class="text-in" name="pw" type="password" autocomplete="${cloud ? 'current' : 'new'}-password" required>`, cloud ? '' : t('gate_new_pw_hint', { n: MIN_PW }))}
     <div class="fld"><span class="fld-l">${t('gate_others')}</span><div id="gate-others">${otherInput(1)}${otherInput(2)}</div>
     <button type="button" class="btn btn-sm" data-g="add">${t('gate_add_user')}</button></div>${err}
-    <div class="gate-row"><button class="btn btn-gold btn-lg">${t('gate_start')}</button>${cloud ? '' : `<button type="button" class="btn btn-lg" data-g="skip">${t('gate_later')}</button>`}</div>${canWelcome() ? `<button type="button" class="linkish" data-g="welcome">${t('wel_back')}</button>` : ''}</form>`;
+    <div class="gate-row"><button class="btn btn-gold btn-lg">${t('gate_start')}</button>${cloud ? '' : `<button type="button" class="btn btn-lg" data-g="skip">${t('gate_later')}</button>`}</div>${cloud ? '' : `<button type="button" class="linkish" data-g="restore">${t('gate_restore')}</button>`}${canWelcome() ? `<button type="button" class="linkish" data-g="welcome">${t('wel_back')}</button>` : ''}</form>`;
   }
   if (st.startsWith('pw:')) return `<h1>${t('gate_pw_for', { name: esc(gatePw.name) })}</h1>
     <form data-gf="pw"><input type="text" name="u" autocomplete="username" value="${esc(gatePw.email || gatePw.name)}" hidden>
@@ -554,6 +559,7 @@ function bindGate() {
     if (act === 'relogin') Sync.unlink();
     if (act === 'back') { gatePw = null; updateGate(); }
     if (act === 'office' || act === 'welcome') { gateOffice = act === 'office'; updateGate(); }
+    if (act === 'restore') $('#file-input').click();
     if (act === 'skip') { ses.set(KEY_SKIP, '1'); renderAll(); }
     if (act === 'add') { const box = $('#gate-others'); box.insertAdjacentHTML('beforeend', otherInput(box.children.length + 1)); box.lastElementChild.focus(); }
     if (act === 'forgot') { try { await Sync.resetPassword(gatePw.email); toast(t('gate_forgot_sent')); } catch (x) { $('.gate-err', el).textContent = authMsg(x); } }
