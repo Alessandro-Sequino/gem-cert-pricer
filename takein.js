@@ -16,7 +16,7 @@ const TI_PAGE = 100;
 let TAKEIN = new Map();   // chiave → entrata
 
 Object.assign(I18N.it, {
-  nav_ti: 'Take-in', title_takein: 'Take-in · Caratura', area_takein: 'Take-in',
+  nav_ti: 'Take-in', title_takein: 'Take-in · Italy Office', area_takein: 'Take-in',
   ti_eyebrow: 'Entrate', ti_h1: 'Take-in', ti_intro: 'Le entrate della nostra sede, prese dall\'Excel «Take-In Details».',
   ti_load: '⬆ Carica Excel', ti_reception: 'Reception', ti_reentry: 'Re-Entry', ti_other: 'Altro', ti_review: 'Da valutare',
   ti_empty_h: 'Nessuna entrata caricata', ti_empty: 'Scarica l\'Excel «Take-In Details» e caricalo qui: l\'app tiene solo le entrate della nostra sede.',
@@ -40,7 +40,7 @@ Object.assign(I18N.it, {
   act_ti_import: 'ha caricato', act_ti_keep: 'ha tenuto', act_ti_drop: 'ha scartato', act_ti_undo: 'ha rimesso da valutare', ti_n_rows: '{n} entrate',
 });
 Object.assign(I18N.en, {
-  nav_ti: 'Take-in', title_takein: 'Take-in · Caratura', area_takein: 'Take-in',
+  nav_ti: 'Take-in', title_takein: 'Take-in · Italy Office', area_takein: 'Take-in',
   ti_eyebrow: 'Receptions', ti_h1: 'Take-in', ti_intro: 'Our office\'s receptions, taken from the “Take-In Details” Excel file.',
   ti_load: '⬆ Load Excel', ti_reception: 'Reception', ti_reentry: 'Re-Entry', ti_other: 'Other', ti_review: 'To review',
   ti_empty_h: 'No receptions loaded', ti_empty: 'Download the “Take-In Details” Excel file and load it here: the app keeps only our office\'s receptions.',

@@ -27,8 +27,8 @@ let USER = null;
 /* ─── Testi ────────────────────────────────────────────────────────────── */
 Object.assign(I18N.it, {
   nav_inv: 'Inventario', nav_cash: 'Cash', nav_log: 'Registro', nav_users: 'Utenti e dati', nav_more: 'Altro',
-  title_inventario: 'Inventario · Caratura', title_cash: 'Contabilità cash · Caratura',
-  title_registro: 'Registro attività · Caratura', title_utenti: 'Utenti e dati · Caratura',
+  title_inventario: 'Inventario · Italy Office', title_cash: 'Contabilità cash · Italy Office',
+  title_registro: 'Registro attività · Italy Office', title_utenti: 'Utenti e dati · Italy Office',
   switch_user: 'Cambia utente',
   need_admin: 'Questa operazione è riservata all\'amministratore',
   cancel: 'Annulla', save: 'Salva', edit_s: 'Modifica', del: 'Elimina', close: 'Chiudi', back: '← Indietro',
@@ -112,8 +112,8 @@ Object.assign(I18N.it, {
 
 Object.assign(I18N.en, {
   nav_inv: 'Inventory', nav_cash: 'Cash', nav_log: 'Activity', nav_users: 'Users and data', nav_more: 'More',
-  title_inventario: 'Inventory · Caratura', title_cash: 'Cash accounting · Caratura',
-  title_registro: 'Activity log · Caratura', title_utenti: 'Users and data · Caratura',
+  title_inventario: 'Inventory · Italy Office', title_cash: 'Cash accounting · Italy Office',
+  title_registro: 'Activity log · Italy Office', title_utenti: 'Users and data · Italy Office',
   switch_user: 'Switch user',
   need_admin: 'Only the administrator can do this',
   cancel: 'Cancel', save: 'Save', edit_s: 'Edit', del: 'Delete', close: 'Close', back: '← Back',
@@ -484,7 +484,7 @@ function updateGate(force = false) {
   gateShown = sig;
   el.hidden = !st;
   if (!st) { el.innerHTML = ''; return; }
-  el.innerHTML = `<div class="gate-card"><div class="gate-brand"><span class="brand-mark">${st === 'welcome' ? '<img src="icon-512.png" alt="">' : logoImg()}</span><span class="brand-name">Cara<em>tura</em></span></div>${gateHTML(st)}</div>`;
+  el.innerHTML = `<div class="gate-card"><div class="gate-brand"><span class="brand-mark">${st === 'welcome' ? '<img src="icon-512.png" alt="">' : logoImg()}</span><span class="brand-name">Italy <em>Office</em></span></div>${gateHTML(st)}</div>`;
   const f = $('[autofocus]', el); if (f && matchMedia('(hover: hover)').matches) f.focus();
 }
 

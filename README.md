@@ -1,6 +1,6 @@
 <div align="center">
 
-# 💎 Caratura
+# 💎 Italy Office
 
 **Gestionale d'ufficio per la certificazione gemmologica**: stima dei certificati, preventivi, inventario e controllo cash
 
@@ -18,7 +18,7 @@ Inserisci la caratura e confronta subito il prezzo del certificato sui tre tier 
 
 ## Panoramica
 
-Caratura è un'applicazione web statica (HTML, CSS e JavaScript, zero build) pensata per il lavoro al banco e in ufficio, da **PC e da smartphone**.
+Italy Office è un'applicazione web statica (HTML, CSS e JavaScript, zero build) pensata per il lavoro al banco e in ufficio, da **PC e da smartphone**.
 
 L'interfaccia è in **italiano e inglese**: la lingua si sceglie dal selettore IT/EN in alto, parte da quella del browser e viene ricordata.
 

@@ -10,13 +10,13 @@ const MSG_HOME = 5;      // messaggi mostrati in home
 const MSG_OLD = 100;     // messaggi risolti mostrati nella pagina
 
 Object.assign(I18N.it, {
-  nav_msg: 'Messaggi', title_messaggi: 'Messaggi · Caratura', ms_h1: 'Messaggi <em>interni</em>', ms_intro: 'Scrivi qui i problemi da risolvere: chi li riceve li trova in cima alla home finché non li segna come risolti.',
+  nav_msg: 'Messaggi', title_messaggi: 'Messaggi · Italy Office', ms_h1: 'Messaggi <em>interni</em>', ms_intro: 'Scrivi qui i problemi da risolvere: chi li riceve li trova in cima alla home finché non li segna come risolti.',
   ms_new: 'Segnala un problema', ms_text: 'Messaggio', ms_ph: 'es. manca la fattura di un cliente, la stampante non funziona…', ms_to: 'Per', ms_all: 'Tutti', ms_send: 'Invia', ms_sent: 'Messaggio inviato', ms_err: 'Scrivi il messaggio',
   ms_open: 'Da risolvere', ms_open_none: 'Nessun problema segnalato.', ms_done: 'Risolti ({n})', ms_btn: 'Risolto', ms_reopen: 'Riapri', ms_del_q: 'Eliminare questo messaggio?', ms_for: 'per {n}', ms_done_by: 'risolto da {n}, {w}', ms_done_at: 'risolto {w}', ms_home: 'Problemi segnalati', ms_see: 'Vedi tutti ({n})',
   td_msg: 'Problemi segnalati', td_msg_p: 'Messaggi per te non ancora risolti.', area_messages: 'Messaggi', act_msg_new: 'ha segnalato', act_msg_done: 'ha segnato come risolto', act_msg_undo: 'ha riaperto', act_msg_del: 'ha eliminato il messaggio',
 });
 Object.assign(I18N.en, {
-  nav_msg: 'Messages', title_messaggi: 'Messages · Caratura', ms_h1: 'Internal <em>messages</em>', ms_intro: 'Write here the problems to solve: whoever receives them finds them at the top of the home page until they are marked as solved.',
+  nav_msg: 'Messages', title_messaggi: 'Messages · Italy Office', ms_h1: 'Internal <em>messages</em>', ms_intro: 'Write here the problems to solve: whoever receives them finds them at the top of the home page until they are marked as solved.',
   ms_new: 'Report a problem', ms_text: 'Message', ms_ph: 'e.g. a client\'s invoice is missing, the printer is not working…', ms_to: 'To', ms_all: 'Everyone', ms_send: 'Send', ms_sent: 'Message sent', ms_err: 'Write the message',
   ms_open: 'To solve', ms_open_none: 'No problems reported.', ms_done: 'Solved ({n})', ms_btn: 'Solved', ms_reopen: 'Reopen', ms_del_q: 'Delete this message?', ms_for: 'to {n}', ms_done_by: 'solved by {n}, {w}', ms_done_at: 'solved {w}', ms_home: 'Reported problems', ms_see: 'See all ({n})',
   td_msg: 'Reported problems', td_msg_p: 'Messages for you not solved yet.', area_messages: 'Messages', act_msg_new: 'reported', act_msg_done: 'marked as solved', act_msg_undo: 'reopened', act_msg_del: 'deleted the message',
