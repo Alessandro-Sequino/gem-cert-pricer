@@ -13,7 +13,7 @@ const XL_HEAD = ['DATE', 'DOC', 'CUST', 'TYPE', 'QTY', 'inv', 'amnt', 'paid', 'r
 
 Object.assign(I18N.it, {
   nav_pay: 'Pagamenti', nav_stats: 'Statistiche', nav_prices: 'Note prezzi', area_payments: 'Pagamenti', area_prices: 'Note prezzi',
-  title_pagamenti: 'Pagamenti · Gem Cert Pricer', title_statistiche: 'Statistiche · Gem Cert Pricer', title_prezzi: 'Note prezzi · Gem Cert Pricer',
+  title_pagamenti: 'Pagamenti · Italy Office', title_statistiche: 'Statistiche · Italy Office', title_prezzi: 'Note prezzi · Italy Office',
   pay_eyebrow: 'Fatture', pay_h1: 'Pagamenti', pay_intro: 'Fattura, importo e incasso di ogni entrata tenuta nel Take-in.',
   pay_none: 'Prima carica le entrate dalla sezione Take-in.', pay_to_ti: 'Vai al Take-in', pay_extract: 'Estrai per Excel', pay_fill: 'Confronta con Excel',
   p_all: 'Tutte', p_noamt: 'Senza importo', p_open: 'Da incassare', p_late: 'Da incassare da oltre {n} giorni', p_paid: 'Incassate', p_state: 'Situazione', p_any_m: 'Tutti i metodi', p_method: 'Metodo', p_nom: 'Metodo non indicato', p_mix: 'Misto', p_type: 'Tipo', p_add: '+ Fattura', p_add_t: 'Aggiungi un\'altra fattura a questa entrata', p_del_inv: 'Togli questa fattura', p_del_ask: 'Togliere la fattura {n} da questa entrata?', p_invs: '{n} fatture', p_tot: 'Totale', p_wire: 'Bonifico', p_cash: 'Cash', p_any_k: 'Reception, Re-Entry e altro',
@@ -31,7 +31,7 @@ Object.assign(I18N.it, {
 });
 Object.assign(I18N.en, {
   nav_pay: 'Payments', nav_stats: 'Statistics', nav_prices: 'Price notes', area_payments: 'Payments', area_prices: 'Price notes',
-  title_pagamenti: 'Payments · Gem Cert Pricer', title_statistiche: 'Statistics · Gem Cert Pricer', title_prezzi: 'Price notes · Gem Cert Pricer',
+  title_pagamenti: 'Payments · Italy Office', title_statistiche: 'Statistics · Italy Office', title_prezzi: 'Price notes · Italy Office',
   pay_eyebrow: 'Invoices', pay_h1: 'Payments', pay_intro: 'Invoice, amount and payment of each reception kept in Take-in.',
   pay_none: 'First load the receptions from the Take-in section.', pay_to_ti: 'Go to Take-in', pay_extract: 'Extract for Excel', pay_fill: 'Compare with Excel',
   p_all: 'All', p_noamt: 'Without amount', p_open: 'To be received', p_late: 'To be received for over {n} days', p_paid: 'Received', p_state: 'Situation', p_any_m: 'All methods', p_method: 'Method', p_nom: 'Method not set', p_mix: 'Mixed', p_type: 'Type', p_add: '+ Invoice', p_add_t: 'Add another invoice to this reception', p_del_inv: 'Remove this invoice', p_del_ask: 'Remove invoice {n} from this reception?', p_invs: '{n} invoices', p_tot: 'Total', p_wire: 'Wire', p_cash: 'Cash', p_any_k: 'Reception, Re-Entry and other',

@@ -18,7 +18,7 @@ const MIN_PW = 6;
 const PRIOS = ['crit', 'next', 'wait', 'ok'];
 const MODES = ['exact', 'approx', 'level'];
 const ORIGINS = ['antwerp', 'local'];
-const AREAS = ['inventory', 'cash', 'takein', 'payments', 'prices', 'rates', 'clients', 'quotes', 'users'];
+const AREAS = ['inventory', 'cash', 'takein', 'payments', 'prices', 'rates', 'clients', 'quotes', 'users', 'messages'];
 
 let OFFICE = null;
 let LOG = [];
@@ -27,8 +27,8 @@ let USER = null;
 /* ─── Testi ────────────────────────────────────────────────────────────── */
 Object.assign(I18N.it, {
   nav_inv: 'Inventario', nav_cash: 'Cash', nav_log: 'Registro', nav_users: 'Utenti e dati', nav_more: 'Altro',
-  title_inventario: 'Inventario · Gem Cert Pricer', title_cash: 'Contabilità cash · Gem Cert Pricer',
-  title_registro: 'Registro attività · Gem Cert Pricer', title_utenti: 'Utenti e dati · Gem Cert Pricer',
+  title_inventario: 'Inventario · Italy Office', title_cash: 'Contabilità cash · Italy Office',
+  title_registro: 'Registro attività · Italy Office', title_utenti: 'Utenti e dati · Italy Office',
   switch_user: 'Cambia utente',
   need_admin: 'Questa operazione è riservata all\'amministratore',
   cancel: 'Annulla', save: 'Salva', edit_s: 'Modifica', del: 'Elimina', close: 'Chiudi', back: '← Indietro',
@@ -47,7 +47,7 @@ Object.assign(I18N.it, {
   gate_pw_bad: 'Password non corretta', gate_forgot: 'Password dimenticata?', gate_forgot_sent: 'Ti ho inviato un\'email per reimpostarla',
   gate_setup: 'Prepariamo il gestionale', gate_setup_p: 'Inserisci chi userà l\'app. Potrai cambiare i nomi quando vuoi.',
   gate_admin_name: 'Il tuo nome (amministratore)', gate_admin_mail: 'La tua email amministratore su Firebase', gate_new_pw: 'Scegli una password', gate_new_pw_hint: 'Almeno {n} caratteri. Annotala: su questo dispositivo non si può recuperare.',
-  gate_others: 'Altri utenti', gate_add_user: '+ Aggiungi utente', gate_start: 'Inizia', gate_later: 'Più tardi',
+  gate_others: 'Altri utenti', gate_add_user: '+ Aggiungi utente', gate_start: 'Inizia', gate_later: 'Più tardi', gate_restore: 'Usi già il gestionale altrove? Carica la copia dei dati',
   gate_other_n: 'Nome utente {n}',
   gate_login: 'Collega questo dispositivo', gate_login_p: 'Accedi una sola volta con l\'account dell\'ufficio. Poi basterà scegliere il nome.',
   gate_mail: 'Email dell\'ufficio', gate_login_btn: 'Collega', gate_loading: 'Carico i dati…',
@@ -88,7 +88,7 @@ Object.assign(I18N.it, {
   ord_h: 'Lista ordini', ord_p: 'I materiali da ordinare, dal più urgente. Togli la spunta a ciò che non serve.', ord_empty: 'Niente da ordinare con questi filtri.', ord_copy: 'Copia elenco', ord_wa: 'WhatsApp', ord_mail: 'Email', ord_mark: 'Segna come ordinati', ord_marked: '{n} materiali segnati come ordinati', ord_title: 'Materiali da ordinare', ord_left: 'rimasti: {q}', ord_none_sel: 'Seleziona almeno un materiale', ord_copied: 'Elenco copiato', ord_qty_aria: 'Quantità da ordinare: {name}',
   ordered_on: 'Ordinato il {d}', arrived: 'È arrivato', arrived_q: '{name}: quanti ne hai adesso in ufficio?', ord_undo: 'Annulla ordine', bad_num: 'Scrivi un numero valido', copy_fail: 'Copia non riuscita',
 
-  cash_eyebrow: 'Contabilità', cash_h1: 'Controllo <em>cash</em>', cash_intro: 'Confronta il contante in cassaforte con quello che dovrebbe esserci.',
+  cash_eyebrow: 'Contabilità', cash_h1: 'Controllo <em>cash</em>', cash_intro: 'Quanto cash dovrebbe esserci: gli incassi cash dei Pagamenti meno il cash ad Anversa. Contalo e confronta.',
   cash_new: '+ Nuovo controllo', cash_paste: 'Incolla da Excel', c_date: 'Situazione al', c_ant: 'Cash ad Anversa', c_real: 'Cash reale', c_exp: 'Cash che dovrebbe esserci', c_diff: 'Differenza', c_note: 'Note', c_by: 'Registrato da',
   c_real_hint: 'Contante in cassaforte. Non comprende Anversa.', cash_last: 'Ultimo controllo', cash_empty_h: 'Nessun controllo registrato', cash_empty: 'Registra il primo controllo, oppure copia le righe dal tuo Excel e incollale qui.',
   cash_edit_h: 'Modifica controllo', cash_new_h: 'Nuovo controllo', cash_saved: 'Controllo salvato', cash_deleted: 'Controllo eliminato', confirm_del_cash: 'Eliminare il controllo del {d}?', err_cash: 'Compila data, cash reale e cash che dovrebbe esserci', cash_since: 'dal controllo precedente {v}',
@@ -106,14 +106,14 @@ Object.assign(I18N.it, {
   users_eyebrow: 'Impostazioni', users_h1: 'Utenti <em>e dati</em>', users_intro: 'Chi usa l\'app e dove sono salvati i dati.',
   users_t: 'Utenti', users_add: '+ Aggiungi utente', users_new: 'Nome del nuovo utente', users_none: 'Non hai ancora configurato gli utenti.', users_setup: 'Configura utenti', users_you: 'tu', confirm_del_user: 'Rimuovere {name}? Le sue attività restano nel registro.', users_only_admin: 'Solo l\'amministratore può modificare gli utenti.',
   pw_t: 'Password amministratore', pw_old: 'Password attuale', pw_new: 'Nuova password', pw_save: 'Cambia password', pw_ok: 'Password cambiata',
-  data_t: 'Dove sono i dati', data_local: 'I dati stanno <strong>solo su questo PC</strong>, in questo browser. Non vengono inviati da nessuna parte.', data_cloud: 'I dati sono condivisi tra tutti i dispositivi collegati con l\'account <strong>{mail}</strong>.', data_backup: '⬇ Scarica una copia', data_backup_p: 'Il file contiene tariffe, clienti, preventivi, inventario, cash, take-in, pagamenti e note prezzi.', data_unlink: 'Scollega questo dispositivo', confirm_unlink: 'Scollegare questo dispositivo? I dati verranno tolti da qui ma restano online. Per rientrare servirà la password dell\'ufficio.',
+  data_t: 'Dove sono i dati', data_local: 'I dati stanno <strong>solo su questo PC</strong>, in questo browser. Non vengono inviati da nessuna parte.', data_cloud: 'I dati sono condivisi tra tutti i dispositivi collegati con l\'account <strong>{mail}</strong>.', data_backup: '⬇ Scarica una copia', data_backup_p: 'Il file contiene utenti, tariffe, clienti, preventivi, inventario, cash, take-in, pagamenti e note prezzi.', data_unlink: 'Scollega questo dispositivo', confirm_unlink: 'Scollegare questo dispositivo? I dati verranno tolti da qui ma restano online. Per rientrare servirà la password dell\'ufficio.',
   link_backup: 'Le tariffe di questo dispositivo erano diverse da quelle online: ora usi quelle online. Ho scaricato una copia delle precedenti.', write_err: 'Modifica non salvata online: accesso negato',
 });
 
 Object.assign(I18N.en, {
   nav_inv: 'Inventory', nav_cash: 'Cash', nav_log: 'Activity', nav_users: 'Users and data', nav_more: 'More',
-  title_inventario: 'Inventory · Gem Cert Pricer', title_cash: 'Cash accounting · Gem Cert Pricer',
-  title_registro: 'Activity log · Gem Cert Pricer', title_utenti: 'Users and data · Gem Cert Pricer',
+  title_inventario: 'Inventory · Italy Office', title_cash: 'Cash accounting · Italy Office',
+  title_registro: 'Activity log · Italy Office', title_utenti: 'Users and data · Italy Office',
   switch_user: 'Switch user',
   need_admin: 'Only the administrator can do this',
   cancel: 'Cancel', save: 'Save', edit_s: 'Edit', del: 'Delete', close: 'Close', back: '← Back',
@@ -132,7 +132,7 @@ Object.assign(I18N.en, {
   gate_pw_bad: 'Wrong password', gate_forgot: 'Forgot your password?', gate_forgot_sent: 'I sent you an email to reset it',
   gate_setup: 'Let\'s set up the office app', gate_setup_p: 'Enter who will use the app. You can change the names at any time.',
   gate_admin_name: 'Your name (administrator)', gate_admin_mail: 'Your administrator email on Firebase', gate_new_pw: 'Choose a password', gate_new_pw_hint: 'At least {n} characters. Write it down: it cannot be recovered on this device.',
-  gate_others: 'Other users', gate_add_user: '+ Add user', gate_start: 'Start', gate_later: 'Later',
+  gate_others: 'Other users', gate_add_user: '+ Add user', gate_start: 'Start', gate_later: 'Later', gate_restore: 'Already using the app elsewhere? Load the data copy',
   gate_other_n: 'User name {n}',
   gate_login: 'Connect this device', gate_login_p: 'Sign in once with the office account. After that, just choose your name.',
   gate_mail: 'Office email', gate_login_btn: 'Connect', gate_loading: 'Loading data…',
@@ -173,7 +173,7 @@ Object.assign(I18N.en, {
   ord_h: 'Order list', ord_p: 'Items to order, most urgent first. Untick what you don\'t need.', ord_empty: 'Nothing to order with these filters.', ord_copy: 'Copy list', ord_wa: 'WhatsApp', ord_mail: 'Email', ord_mark: 'Mark as ordered', ord_marked: '{n} items marked as ordered', ord_title: 'Supplies to order', ord_left: 'left: {q}', ord_none_sel: 'Select at least one item', ord_copied: 'List copied', ord_qty_aria: 'Quantity to order: {name}',
   ordered_on: 'Ordered on {d}', arrived: 'It arrived', arrived_q: '{name}: how many do you have in the office now?', ord_undo: 'Undo order', bad_num: 'Enter a valid number', copy_fail: 'Copy failed',
 
-  cash_eyebrow: 'Accounting', cash_h1: '<em>Cash</em> check', cash_intro: 'Compare the cash in the safe with what should be there.',
+  cash_eyebrow: 'Accounting', cash_h1: '<em>Cash</em> check', cash_intro: 'How much cash there should be: the cash received in Payments minus the cash in Antwerp. Count it and compare.',
   cash_new: '+ New check', cash_paste: 'Paste from Excel', c_date: 'As of', c_ant: 'Cash in Antwerp', c_real: 'Actual cash', c_exp: 'Expected cash', c_diff: 'Difference', c_note: 'Notes', c_by: 'Recorded by',
   c_real_hint: 'Cash in the safe. Antwerp is not included.', cash_last: 'Last check', cash_empty_h: 'No checks recorded', cash_empty: 'Record the first check, or copy the rows from your Excel file and paste them here.',
   cash_edit_h: 'Edit check', cash_new_h: 'New check', cash_saved: 'Check saved', cash_deleted: 'Check deleted', confirm_del_cash: 'Delete the check of {d}?', err_cash: 'Fill in date, actual cash and expected cash', cash_since: '{v} since the previous check',
@@ -191,7 +191,7 @@ Object.assign(I18N.en, {
   users_eyebrow: 'Settings', users_h1: 'Users <em>and data</em>', users_intro: 'Who uses the app and where the data is stored.',
   users_t: 'Users', users_add: '+ Add user', users_new: 'New user\'s name', users_none: 'You haven\'t set up the users yet.', users_setup: 'Set up users', users_you: 'you', confirm_del_user: 'Remove {name}? Their activity stays in the log.', users_only_admin: 'Only the administrator can change the users.',
   pw_t: 'Administrator password', pw_old: 'Current password', pw_new: 'New password', pw_save: 'Change password', pw_ok: 'Password changed',
-  data_t: 'Where the data is', data_local: 'The data is <strong>only on this PC</strong>, in this browser. It is not sent anywhere.', data_cloud: 'Data is shared between all devices connected with the account <strong>{mail}</strong>.', data_backup: '⬇ Download a copy', data_backup_p: 'The file contains rates, clients, quotes, inventory, cash, take-in, payments and price notes.', data_unlink: 'Disconnect this device', confirm_unlink: 'Disconnect this device? The data is removed from here but stays online. You will need the office password to come back.',
+  data_t: 'Where the data is', data_local: 'The data is <strong>only on this PC</strong>, in this browser. It is not sent anywhere.', data_cloud: 'Data is shared between all devices connected with the account <strong>{mail}</strong>.', data_backup: '⬇ Download a copy', data_backup_p: 'The file contains users, rates, clients, quotes, inventory, cash, take-in, payments and price notes.', data_unlink: 'Disconnect this device', confirm_unlink: 'Disconnect this device? The data is removed from here but stays online. You will need the office password to come back.',
   link_backup: 'The rates on this device were different from the online ones: you now use the online rates. A copy of the previous ones was downloaded.', write_err: 'Change not saved online: access denied',
 });
 
@@ -224,6 +224,7 @@ const normMove = d => ({
   id: str(d.id, 60) || newId(), date: isDay(d.date) ? d.date : localDay(), ts: isoOrNull(d.ts) || nowIso(), amt: round2(Number(d.amt) || 0), kind: pick(d.kind, ['pay', 'exp', 'ant', 'bank', 'out', 'in'], 'out'),
   note: str(d.note, 200), k: str(d.k, 60), st: pick(d.st, ['', 'q', 'x'], ''), by: str(d.by, 60),
 });
+const normAnt = d => (d && numOrNull(d.v) !== null ? { v: round2(Number(d.v)), upd: isoOrNull(d.upd), by: str(d.by, 60) } : null);   // cash ad Anversa
 const normUserRec = d => ({
   id: str(d.id, 60) || newId(), name: str(d.name, 60), admin: d.admin === true, email: str(d.email, 120),
   ...(d.pw?.salt && d.pw?.hash ? { pw: { salt: String(d.pw.salt), hash: String(d.pw.hash) } } : {}),
@@ -242,7 +243,7 @@ const arr = a => (Array.isArray(a) ? a : []);
 
 function normOffice(d) {
   return {
-    users: arr(d?.users).map(normUserRec), items: arr(d?.items).map(normItemRec), cash: arr(d?.cash).map(normCashRec), moves: arr(d?.moves).map(normMove).filter(m => m.amt),
+    users: arr(d?.users).map(normUserRec), items: arr(d?.items).map(normItemRec), cash: arr(d?.cash).map(normCashRec), moves: arr(d?.moves).map(normMove).filter(m => m.amt), ant: normAnt(d?.ant), msgs: arr(d?.msgs).map(normMsg).filter(m => m.text),
     cats: normCats(d?.cats), staleDays: normStale(d?.staleDays), tiNames: normTiNames(d?.tiNames), tiLast: normTiLast(d?.tiLast),
     typeCodes: normCodes(d?.typeCodes), prices: normPrices(d?.prices), cards: normCards(d?.cards), copyOk: d?.copyOk === true,
   };
@@ -252,6 +253,8 @@ function loadOffice() {
   let d = null;
   try { d = JSON.parse(localStorage.getItem(STORE_OFFICE) || 'null'); } catch (e) { /* dati non leggibili */ }
   OFFICE = normOffice(d);
+  // cifra di partenza messa da build-file.js: vale solo finché non se ne inserisce una
+  if (!OFFICE.ant && window.ANT_START !== undefined) { OFFICE.ant = normAnt({ v: window.ANT_START }); storeOffice(); }
   loadTakein();
   if (!anyCopy()) OFFICE.copyOk = true;   // niente da chiarire sulle copie
   try { LOG = arr(JSON.parse(localStorage.getItem(STORE_LOG) || '[]')); } catch (e) { LOG = []; }
@@ -269,10 +272,17 @@ function saveOffice() {
 }
 const hasCompany = () => isConfigured() || OFFICE.users.length > 0 || OFFICE.items.length > 0 || OFFICE.cash.length > 0 || TAKEIN.size > 0 || Sync.linked();
 
-const officeExport = () => ({ items: OFFICE.items, cash: OFFICE.cash, moves: OFFICE.moves, cats: OFFICE.cats, staleDays: OFFICE.staleDays, tiNames: OFFICE.tiNames, tiLast: OFFICE.tiLast, typeCodes: OFFICE.typeCodes, prices: OFFICE.prices, cards: OFFICE.cards, copyOk: OFFICE.copyOk, takein: takeinExport() });
+const officeExport = () => ({ users: OFFICE.users, items: OFFICE.items, cash: OFFICE.cash, moves: OFFICE.moves, ant: OFFICE.ant, msgs: OFFICE.msgs, cats: OFFICE.cats, staleDays: OFFICE.staleDays, tiNames: OFFICE.tiNames, tiLast: OFFICE.tiLast, typeCodes: OFFICE.typeCodes, prices: OFFICE.prices, cards: OFFICE.cards, copyOk: OFFICE.copyOk, takein: takeinExport() });
 function officeImport(d) {
   const n = normOffice(d);
   Object.assign(OFFICE, { items: n.items, cash: n.cash, moves: n.moves, cats: n.cats, staleDays: n.staleDays });
+  // utenti: qui non ce ne sono → quelli della copia, con la password; altrimenti si aggiungono solo i nomi che mancano
+  if (!Sync.enabled && n.users.some(u => u.admin && u.pw)) {
+    if (!OFFICE.users.length) OFFICE.users = n.users;
+    else OFFICE.users.push(...n.users.filter(u => !u.admin && !OFFICE.users.some(x => x.id === u.id || x.name.toLowerCase() === u.name.toLowerCase())));
+  }
+  if (n.ant) OFFICE.ant = n.ant;
+  if (d.msgs) OFFICE.msgs = n.msgs;
   if (d.prices) Object.assign(OFFICE, { typeCodes: n.typeCodes, prices: n.prices });
   if (d.cards) OFFICE.cards = n.cards;
   if (d.takein) { Object.assign(OFFICE, { tiNames: n.tiNames, tiLast: n.tiLast }); takeinImport(d.takein); OFFICE.copyOk = n.copyOk || !anyCopy(); }
@@ -479,7 +489,7 @@ function updateGate(force = false) {
   gateShown = sig;
   el.hidden = !st;
   if (!st) { el.innerHTML = ''; return; }
-  el.innerHTML = `<div class="gate-card"><div class="gate-brand"><span class="brand-mark">${st === 'welcome' ? '<img src="icon-512.png" alt="">' : logoImg()}</span><span class="brand-name">Gem <em>Cert</em> Pricer</span></div>${gateHTML(st)}</div>`;
+  el.innerHTML = `<div class="gate-card"><div class="gate-brand"><span class="brand-mark">${st === 'welcome' ? '<img src="icon-512.png" alt="">' : logoImg()}</span><span class="brand-name">Italy <em>Office</em></span></div>${gateHTML(st)}</div>`;
   const f = $('[autofocus]', el); if (f && matchMedia('(hover: hover)').matches) f.focus();
 }
 
@@ -503,7 +513,7 @@ function gateHTML(st) {
     ${fieldHTML(t(cloud ? 'gate_pw' : 'gate_new_pw'), `<input class="text-in" name="pw" type="password" autocomplete="${cloud ? 'current' : 'new'}-password" required>`, cloud ? '' : t('gate_new_pw_hint', { n: MIN_PW }))}
     <div class="fld"><span class="fld-l">${t('gate_others')}</span><div id="gate-others">${otherInput(1)}${otherInput(2)}</div>
     <button type="button" class="btn btn-sm" data-g="add">${t('gate_add_user')}</button></div>${err}
-    <div class="gate-row"><button class="btn btn-gold btn-lg">${t('gate_start')}</button>${cloud ? '' : `<button type="button" class="btn btn-lg" data-g="skip">${t('gate_later')}</button>`}</div>${canWelcome() ? `<button type="button" class="linkish" data-g="welcome">${t('wel_back')}</button>` : ''}</form>`;
+    <div class="gate-row"><button class="btn btn-gold btn-lg">${t('gate_start')}</button>${cloud ? '' : `<button type="button" class="btn btn-lg" data-g="skip">${t('gate_later')}</button>`}</div>${cloud ? '' : `<button type="button" class="linkish" data-g="restore">${t('gate_restore')}</button>`}${canWelcome() ? `<button type="button" class="linkish" data-g="welcome">${t('wel_back')}</button>` : ''}</form>`;
   }
   if (st.startsWith('pw:')) return `<h1>${t('gate_pw_for', { name: esc(gatePw.name) })}</h1>
     <form data-gf="pw"><input type="text" name="u" autocomplete="username" value="${esc(gatePw.email || gatePw.name)}" hidden>
@@ -549,6 +559,7 @@ function bindGate() {
     if (act === 'relogin') Sync.unlink();
     if (act === 'back') { gatePw = null; updateGate(); }
     if (act === 'office' || act === 'welcome') { gateOffice = act === 'office'; updateGate(); }
+    if (act === 'restore') $('#file-input').click();
     if (act === 'skip') { ses.set(KEY_SKIP, '1'); renderAll(); }
     if (act === 'add') { const box = $('#gate-others'); box.insertAdjacentHTML('beforeend', otherInput(box.children.length + 1)); box.lastElementChild.focus(); }
     if (act === 'forgot') { try { await Sync.resetPassword(gatePw.email); toast(t('gate_forgot_sent')); } catch (x) { $('.gate-err', el).textContent = authMsg(x); } }
@@ -634,7 +645,7 @@ function refreshView() {
    HOME DELL'UFFICIO
    ═══════════════════════════════════════════════════════════════════════════ */
 function homeTodo() {
-  const d = todoData(), l = TD_SECS.filter(k => d[k].length);
+  const d = todoData(), l = TD_SECS.filter(k => k !== 'msg' && d[k].length);   // i messaggi sono già sopra, per intero
   return l.length ? `<a class="td-home" href="#/oggi"><b>${t('nav_today')}</b><span>${l.map(k => `${t('td_' + k)} <b>${intFmt(d[k].length)}</b>`).join(' · ')}</span><i aria-hidden="true">→</i></a>` : '';
 }
 function renderOfficeHome() {
@@ -646,13 +657,14 @@ function renderOfficeHome() {
   const recent = USER?.admin ? logList().slice(0, 6) : [];
   $('#home-office').innerHTML = `<div class="page-head"><div><span class="eyebrow">${t('home_office_eyebrow')}</span>
       <h1>${USER ? esc(t('hi', { name: USER.name })) : t('hi_none')}</h1>
-      <p>${esc(new Date().toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</p></div>${USER?.admin ? `<a class="btn" href="#/utenti">${t('ph_btn')}</a>` : ''}</div>${backupNotice()}
+      <p>${esc(new Date().toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</p></div><div class="tool-row"><a class="btn" href="#/messaggi">${t('ms_new')}</a>${USER?.admin ? `<a class="btn" href="#/utenti">${t('ph_btn')}</a>` : ''}</div></div>
+    ${homeMsgs()}${backupNotice()}
     ${homeTodo()}
     <div class="tiles">
       ${tile('#/inventario/f/crit', crit.length ? 'is-crit' : '', t('tile_crit'), crit.length, names(crit))}
       ${tile('#/inventario/f/next', next.length ? 'is-next' : '', t('tile_next'), next.length, names(next))}
       ${tile('#/inventario/f/stale', '', t('tile_stale'), stale.length, names(stale))}
-      ${tile('#/cash', last ? diffClass(last) : '', t('tile_cash'), last ? eur2(last.real) : '—', last ? `${esc(fmtDay(last.date))} · ${t('diff_s', { v: eurDiff(cashDiff(last)) })}${now ? `<br>${t('mv_home', { v: eur2(now.total) })}` : ''}` : t('tile_no_cash'))}
+      ${tile('#/cash', last ? diffClass(last) : '', t('tile_cash'), last ? eur2(last.real) : '—', last ? `${esc(fmtDay(last.date))} · ${t('diff_s', { v: eurDiff(cashDiff(last)) })}${now.n ? `<br>${t('mv_home', { v: eur2(now.total) })}` : ''}` : now.n ? t('mv_home', { v: eur2(now.total) }) : t('tile_no_cash'))}
     </div>
     ${recent.length ? `<div class="panel recent"><div class="panel-title">${t('recent')}</div>${recent.map(logRow).join('')}<a class="btn btn-sm" href="#/registro">${t('see_all')}</a></div>` : ''}`;
 }
@@ -1001,9 +1013,8 @@ function invAction(act, el) {
 
 /* ═══════════════════════════════════════════════════════════════════════════
    CONTABILITÀ CASH — controlli periodici
-   Differenza = cash reale (cassaforte) − cash che dovrebbe esserci, che dal
-   primo controllo in poi calcola l'app (cassa.js).
-   Il cash ad Anversa è separato e non entra nel conto.
+   Differenza = cash reale (cassaforte) − cash che dovrebbe esserci, che
+   calcola l'app dagli incassi cash meno il cash ad Anversa (cassa.js).
    ═══════════════════════════════════════════════════════════════════════════ */
 let cashPanel = '';   // '' | 'new' | 'paste' | 'move' | id del controllo | 'mv:' + id del movimento in modifica
 const cashDiff = c => round2(c.real - c.exp);
@@ -1022,10 +1033,10 @@ function cashTableHTML() {
 function renderCash() {
   const box = $('#cash-root'), list = cashSorted(), last = list[0];
   if (!['', 'new', 'paste', 'move'].includes(cashPanel) && !OFFICE.cash.some(c => c.id === cashPanel) && !mvEditing()) cashPanel = '';
-  const tools = `<div class="tool-row"><button type="button" class="btn btn-gold" data-ca="new">${t(cashBase() ? 'mv_count' : 'cash_new')}</button>${cashBase() ? `<button type="button" class="btn" data-ca="move">${t('mv_new')}</button>` : ''}<button type="button" class="btn" data-ca="paste">${t('cash_paste')}</button></div>`;
+  const tools = `<div class="tool-row"><button type="button" class="btn btn-gold" data-ca="new">${t('mv_count')}</button><button type="button" class="btn" data-ca="move">${t('mv_new')}</button><button type="button" class="btn" data-ca="paste">${t('cash_paste')}</button></div>`;
   const panel = cashPanel === 'paste' ? cashPasteHTML() : cashPanel === 'move' || mvEditing() ? moveFormHTML() : cashPanel ? cashFormHTML() : '';
   if (!last) {
-    box.innerHTML = panel || `<div class="panel empty-state"><h2>${t('cash_empty_h')}</h2><p>${t('cash_empty')}</p><div class="empty-act">${tools}</div></div>`;
+    box.innerHTML = `${panel || tools}${cashNowHTML()}<div class="panel empty-state"><h2>${t('cash_empty_h')}</h2><p>${t('cash_empty')}</p></div>`;
   } else {
     const prev = list[1];
     box.innerHTML = `${panel || tools}${cashNowHTML()}
@@ -1034,15 +1045,15 @@ function renderCash() {
         <div><span class="tile-l">${t('c_ant')}</span><b class="num big">${eur2(last.ant)}</b></div></div>
       ${list.length > 1 ? ordBar('cash') : ''}<div id="cash-table">${cashTableHTML()}</div>`;
   }
-  syncCashExp(true); syncMoveForm(true); updateCashDiff(); updateCashPaste();
+  syncCashExp(); updateCashDiff(); updateCashPaste();
 }
 function cashFormHTML() {
-  const c = OFFICE.cash.find(x => x.id === cashPanel), last = cashSorted()[0];
+  const c = OFFICE.cash.find(x => x.id === cashPanel), ant = antNow();
   const v = n => (n === null || n === undefined ? '' : n.toLocaleString(locale(), { minimumFractionDigits: 2, useGrouping: 'always' }));
   const money = (name, val, hint) => fieldHTML(t('c_' + name), `<input class="text-in num" name="${name}" inputmode="decimal" autocomplete="off" value="${esc(v(val))}" placeholder="0,00">`, hint);
   return `<form class="panel form" data-f="cash" data-keep data-id="${c ? esc(c.id) : ''}"><h2 class="form-h">${t(c ? 'cash_edit_h' : 'cash_new_h')}</h2><div class="form-grid">
     ${fieldHTML(t('c_date'), `<input class="text-in" type="date" name="date" value="${c ? c.date : localDay()}">`)}
-    ${money('ant', c ? c.ant : last?.ant)}${money('real', c?.real, t('c_real_hint'))}${money('exp', c?.exp, '<span id="exp-hint"></span>')}
+    ${money('ant', c ? c.ant : ant)}${money('real', c?.real, t('c_real_hint'))}${money('exp', c?.exp, '<span id="exp-hint"></span>')}
     ${fieldHTML(t('c_note'), `<input class="text-in" name="note" maxlength="500" value="${esc(c?.note || '')}" autocomplete="off">`, '', 'wide')}</div>
     <p class="cash-live" id="cash-live" aria-live="polite"></p>
     <div class="form-act"><button class="btn btn-gold">${t('save')}</button><button type="button" class="btn" data-ca="close">${t('cancel')}</button>${c ? `<button type="button" class="btn btn-ghost-danger" data-ca="del">${t('del')}</button>` : ''}</div></form>`;
@@ -1056,12 +1067,12 @@ function updateCashDiff() {
 }
 function saveCashForm(f) {
   const old = OFFICE.cash.find(x => x.id === f.dataset.id);
-  // primo controllo senza un valore da confrontare: si parte dal cash contato
-  const base = cashBase(), real = parseMoney(f.real.value), exp = !old && !base && !f.exp.value.trim() ? real : parseMoney(f.exp.value), antRaw = f.ant.value.trim(), ant = antRaw === '' ? null : parseMoney(antRaw);
+  const real = parseMoney(f.real.value), exp = parseMoney(f.exp.value), antRaw = f.ant.value.trim(), ant = antRaw === '' ? null : parseMoney(antRaw);
   if (!isDay(f.date.value) || !Number.isFinite(real) || !Number.isFinite(exp) || Number.isNaN(ant)) { toast(t('err_cash'), true); return; }
-  const rec = normCashRec({ id: old?.id, date: f.date.value, ant, real, exp, note: f.note.value.trim(), by: old?.by || USER?.name || '', upd: nowIso(), at: old ? old.at : base || f.date.value === localDay() ? nowIso() : null });
-  const from = old && `${fmtDay(old.date)} · ${cashText(old)}`;
+  const rec = normCashRec({ id: old?.id, date: f.date.value, ant, real, exp, note: f.note.value.trim(), by: old?.by || USER?.name || '', upd: nowIso(), at: old ? old.at : nowIso() });
+  const from = old && `${fmtDay(old.date)} · ${cashText(old)}`, newAnt = ant !== null && (!old || ant !== old.ant);
   if (old) Object.assign(old, rec); else OFFICE.cash.push(rec);
+  if (newAnt && cashSorted()[0].id === rec.id) setAnt(ant);   // un controllo vecchio non cambia la cifra di adesso
   saveOffice();
   logAct('cash', old ? 'cash_edit' : 'cash_new', { what: fmtDay(rec.date), ...(old ? { from } : {}), to: (old ? fmtDay(rec.date) + ' · ' : '') + cashText(rec) });
   clearDirty(); cashPanel = ''; renderCash(); toast(t('cash_saved'));
@@ -1171,7 +1182,7 @@ async function changePw(f) {
 /* ═══════════════════════════════════════════════════════════════════════════
    EVENTI
    ═══════════════════════════════════════════════════════════════════════════ */
-const OFFICE_VIEWS = { inventario: renderInventory, cash: renderCash, takein: parts => renderTakein(parts), pagamenti: parts => renderPay(parts), statistiche: parts => renderStats(parts), prezzi: () => renderPrices(), cliente: parts => renderCust(parts), oggi: () => renderToday(), registro: renderLog, utenti: renderUsers };
+const OFFICE_VIEWS = { inventario: renderInventory, cash: renderCash, takein: parts => renderTakein(parts), pagamenti: parts => renderPay(parts), statistiche: parts => renderStats(parts), prezzi: () => renderPrices(), cliente: parts => renderCust(parts), oggi: () => renderToday(), messaggi: () => renderMsgs(), registro: renderLog, utenti: renderUsers };
 
 function closeNavMore() { document.body.classList.remove('nav-open'); $('#nav-more').setAttribute('aria-expanded', 'false'); }
 
@@ -1182,6 +1193,7 @@ function bindOffice() {
   bindCusts();
   bindToday();
   bindMoves();
+  bindMsgs();
   bindReport();
   $('#user-chip').addEventListener('click', switchUser);
   $('#nav-more').addEventListener('click', () => { const on = document.body.classList.toggle('nav-open'); $('#nav-more').setAttribute('aria-expanded', String(on)); });
@@ -1273,7 +1285,7 @@ function bindOffice() {
   });
 
   $('#main').addEventListener('submit', e => {
-    const f = e.target, h = { item: saveItemForm, bulk: saveBulk, cash: saveCashForm, move: saveMove, cashpaste: saveCashPaste, takein: confirmTakein, payfill: saveFill, review: () => settle('form'), price: savePrice, card: saveCard, invfile: saveInvFile, phone: makePhone, user: addUser, pw: changePw, order: () => {} }[f.dataset.f];
+    const f = e.target, h = { item: saveItemForm, bulk: saveBulk, cash: saveCashForm, move: saveMove, ant: saveAnt, msg: saveMsg, cashpaste: saveCashPaste, takein: confirmTakein, payfill: saveFill, review: () => settle('form'), price: savePrice, card: saveCard, invfile: saveInvFile, phone: makePhone, user: addUser, pw: changePw, order: () => {} }[f.dataset.f];
     if (h) { e.preventDefault(); h(f); }
   });
 }

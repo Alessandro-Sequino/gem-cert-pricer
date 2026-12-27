@@ -1,6 +1,6 @@
 <div align="center">
 
-# 💎 Gem Cert Pricer
+# 💎 Italy Office
 
 **Gestionale d'ufficio per la certificazione gemmologica**: stima dei certificati, preventivi, inventario e controllo cash
 
@@ -18,7 +18,7 @@ Inserisci la caratura e confronta subito il prezzo del certificato sui tre tier 
 
 ## Panoramica
 
-Gem Cert Pricer è un'applicazione web statica (HTML, CSS e JavaScript, zero build) pensata per il lavoro al banco e in ufficio, da **PC e da smartphone**.
+Italy Office è un'applicazione web statica (HTML, CSS e JavaScript, zero build) pensata per il lavoro al banco e in ufficio, da **PC e da smartphone**.
 
 L'interfaccia è in **italiano e inglese**: la lingua si sceglie dal selettore IT/EN in alto, parte da quella del browser e viene ricordata.
 
@@ -29,9 +29,10 @@ La sincronizzazione tra dispositivi con Firebase è già nel codice ma **spenta*
 | Schermata | Descrizione |
 |---|---|
 | **Home** | Riepilogo dell'ufficio (scorte critiche, ultimo controllo cash) e i tre percorsi di stima |
-| **Da fare oggi** | Fatture in ritardo, out da registrare, copie da stampare e scorte da ordinare, da segnare sul posto |
+| **Da fare oggi** | Messaggi da risolvere, fatture in ritardo, out da registrare, copie da stampare e scorte da ordinare, da segnare sul posto |
+| **Messaggi** | Problemi segnalati tra colleghi: restano in cima alla home di chi li riceve finché non sono risolti |
 | **Inventario** | Materiali per funzione o priorità d'ordine, scorte esatte, stimate o a livello, data dell'ultimo controllo, lista ordini |
-| **Cash** | Quanto cash dovrebbe esserci adesso, calcolato da incassi e uscite; controlli periodici con la differenza; righe incollabili da Excel |
+| **Cash** | Quanto cash dovrebbe esserci adesso, calcolato dagli incassi cash meno il cash ad Anversa; controlli periodici con la differenza; righe incollabili da Excel |
 | **Take-in** | Entrate della propria sede, filtrate dall'Excel «Take-In Details»: Reception, Re-Entry, Altro e Da valutare |
 | **Pagamenti** | Fattura, importo, bonifico o cash, incassato e copia per l'ufficio di ogni entrata; anche più fatture per entrata, ognuna con il suo metodo; estrazione per l'Excel condiviso e confronto riga per riga |
 | **Statistiche** | Riepilogo per mese, trimestre, anno o date a scelta (solo amministratore) |
@@ -56,8 +57,9 @@ La sincronizzazione tra dispositivi con Firebase è già nel codice ma **spenta*
 - **✓ Confermo** aggiorna la data del controllo senza cambiare la quantità; dopo 30 giorni (modificabili) il materiale risulta *da ricontrollare*.
 - **Incolla elenco** crea i materiali da una lista di appunti: uno per riga, `Nome: quantità unità`; una riga che finisce con `:` è il titolo della funzione.
 - **Carica file** aggiunge i materiali da un file `gcp-inventory-v1` (`{ format, date, items: [{ name, cat, qty, unit, … }] }`), con anteprima; quelli già presenti cambiano solo se richiesto.
-- **Cash che dovrebbe esserci** = cash contato nell'ultimo controllo + incassi cash + altre entrate − uscite (spese, invii ad Anversa, banca). Gli incassi cash segnati nei Pagamenti si aggiungono da soli; quelli arrivati dall'Excel o di entrate di oltre 30 giorni fa si confermano nella pagina Cash. Il calcolo parte dal primo controllo registrato con la data di oggi.
-- **Cash**: differenza = cash reale − cash che dovrebbe esserci. Il cash ad Anversa è annotato a parte e non entra nel conto.
+- **Cash che dovrebbe esserci** = tutti gli incassi cash segnati nei Pagamenti − cash ad Anversa. La cifra di Anversa si scrive a mano quando cambia e resta l'ultima inserita. Eventuali altri movimenti (spese, banca, altre entrate) si aggiungono o si tolgono.
+- **Controllo cash**: differenza = cash reale − cash che dovrebbe esserci. Un controllo salvato non cambia più da solo.
+- **Messaggi**: un utente segnala un problema a tutti o a una persona; compare in cima alla home e in *Da fare oggi* finché non viene segnato come risolto.
 
 ### Take-in
 
@@ -243,8 +245,8 @@ L'app è pubblicata **senza prezzi**: ogni operatore importa il proprio tariffar
 
 ```
 1. Compila   →  pagina "Tariffe", oppure parti da sample-pricing.gcp.json
-2. Esporta   →  "Esporta" scarica tariffario-AAAA-MM-GG.gcp.json
-3. Importa   →  su qualsiasi dispositivo: "Importa .gcp.json"
+2. Esporta   →  "Scarica una copia" → italy-office-copia-AAAA-MM-GG-ORA.gcp.json
+3. Importa   →  su qualsiasi dispositivo: "Ripristina da una copia"
 ```
 
 ### Formato `.gcp.json`
@@ -299,7 +301,7 @@ I file del formato precedente (`gcp-pricing-v1`) non sono più compatibili.
 
 In **Utenti e dati** (solo amministratore):
 
-- **Copia automatica** (Chrome ed Edge): si sceglie una cartella e l'app aggiorna `gestionale-dati.gcp.json` a ogni modifica, più una copia al giorno. Se il browser perde i dati, basta scegliere di nuovo la stessa cartella: l'app propone il ripristino. Una copia già presente non viene mai sovrascritta senza conservarla.
+- **Copia automatica** (Chrome ed Edge): si sceglie una cartella e l'app tiene un file al giorno, `italy-office-copia-AAAA-MM-GG.gcp.json`, e aggiorna quello di oggi a ogni modifica. È lo stesso tipo di file che si scarica a mano. Se il browser perde i dati, basta scegliere di nuovo la stessa cartella: l'app propone il ripristino. Una copia già presente non viene mai sovrascritta senza conservarla.
 - **Scarica / Ripristina**: la stessa copia, a mano. Contiene tutto tranne utenti e password.
 - **File per il telefono**: una pagina `.html` con incassi, clienti, entrate in ufficio, cash, inventario e note prezzi. È di sola lettura, si apre senza rete e senza JavaScript. Non è protetta: chi la riceve può leggerla.
 
@@ -360,6 +362,7 @@ gem-cert-pricer/
 ├── revisione.js           # Incongruenze con l'Excel, una per una
 ├── clienti.js             # Schede clienti
 ├── oggi.js                # Da fare oggi
+├── messaggi.js            # Messaggi interni
 ├── cassa.js               # Movimenti e cash che dovrebbe esserci
 ├── resoconto.js           # Resoconto del cliente (Excel e stampa)
 ├── copie.js               # Copie di sicurezza e file per il telefono

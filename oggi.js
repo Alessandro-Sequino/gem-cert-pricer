@@ -10,13 +10,13 @@ const REMIND_DAYS = 7;   // dopo un sollecito il cliente torna in elenco dopo qu
 const TD_FIRST = 5;      // righe mostrate per sezione prima di «Mostra tutte»
 
 Object.assign(I18N.it, {
-  nav_today: 'Da fare oggi', title_oggi: 'Da fare oggi · Gem Cert Pricer', td_h1: 'Da fare oggi', td_intro: 'Tutto ciò che è rimasto in sospeso, dal più vecchio. Segna qui quello che fai: si aggiorna anche nelle altre pagine.',
+  nav_today: 'Da fare oggi', title_oggi: 'Da fare oggi · Italy Office', td_h1: 'Da fare oggi', td_intro: 'Tutto ciò che è rimasto in sospeso, dal più vecchio. Segna qui quello che fai: si aggiorna anche nelle altre pagine.',
   td_reg: 'Out da registrare', td_reg_p: 'Sono uscite, ma l\'out non è ancora a sistema.', td_late: 'Fatture in ritardo', td_late_p: 'Clienti con fatture non incassate da oltre {n} giorni.', td_copy: 'Mie copie da stampare', td_copy_p: 'La fattura c\'è, la tua copia non ancora.', td_stock: 'Scorte da ordinare', td_stock_p: 'Materiali critici o da mettere nella prossima spedizione.',
   td_none: 'Niente in sospeso', td_all_h: 'Tutto fatto', td_all: 'Non c\'è nulla in sospeso.', td_more: 'Mostra tutte ({n})', td_less: 'Mostra meno',
   td_b_reg: 'Registrato', td_b_copy: 'Stampata', td_b_order: 'Ordinato', td_b_rem: 'Sollecitato', td_undo: 'Annulla', td_send: 'Invia su WhatsApp', td_copyl: 'Copia elenco', td_days: 'da {n} giorni', td_inv_n: '{n} fatture', td_inv_1: '1 fattura', td_rem: '{n} clienti già sollecitati negli ultimi {d} giorni: tornano qui se non pagano.', td_rem_1: '1 cliente già sollecitato negli ultimi {d} giorni: torna qui se non paga.', cs_rem: 'Ultimo sollecito', act_remind: 'ha sollecitato', act_remind_x: 'ha annullato il sollecito a',
 });
 Object.assign(I18N.en, {
-  nav_today: 'To do today', title_oggi: 'To do today · Gem Cert Pricer', td_h1: 'To do today', td_intro: 'Everything still pending, oldest first. Mark here what you do: the other pages are updated too.',
+  nav_today: 'To do today', title_oggi: 'To do today · Italy Office', td_h1: 'To do today', td_intro: 'Everything still pending, oldest first. Mark here what you do: the other pages are updated too.',
   td_reg: 'Out to register', td_reg_p: 'They have left, but the out is not in the system yet.', td_late: 'Late invoices', td_late_p: 'Clients with invoices unpaid for over {n} days.', td_copy: 'My copies to print', td_copy_p: 'The invoice is there, your copy is not yet.', td_stock: 'Supplies to order', td_stock_p: 'Critical items or items for the next shipment.',
   td_none: 'Nothing pending', td_all_h: 'All done', td_all: 'Nothing is pending.', td_more: 'Show all ({n})', td_less: 'Show less',
   td_b_reg: 'Registered', td_b_copy: 'Printed', td_b_order: 'Ordered', td_b_rem: 'Reminded', td_undo: 'Undo', td_send: 'Send on WhatsApp', td_copyl: 'Copy list', td_days: 'for {n} days', td_inv_n: '{n} invoices', td_inv_1: '1 invoice', td_rem: '{n} clients already reminded in the last {d} days: they come back here if they do not pay.', td_rem_1: '1 client already reminded in the last {d} days: they come back here if they do not pay.', cs_rem: 'Last reminder', act_remind: 'reminded', act_remind_x: 'cancelled the reminder to',
@@ -30,16 +30,17 @@ function todoData() {
   ours.filter(isLate).forEach(e => { const k = custKey(e.cust); if (!late.has(k)) late.set(k, []); late.get(k).push(e); });
   const all = [...late].map(([key, list]) => ({ key, list }));
   return {
-    reg: ours.filter(CS_SHOW.noreg), late: all.filter(c => !remindedLately(c.key)), copy: ours.filter(P_STATES.nocopy),
+    msg: msgTodo(), reg: ours.filter(CS_SHOW.noreg), late: all.filter(c => !remindedLately(c.key)), copy: ours.filter(P_STATES.nocopy),
     stock: OFFICE.items.filter(i => ['crit', 'next'].includes(effPrio(i))).sort((a, b) => P_ORDER.indexOf(effPrio(a)) - P_ORDER.indexOf(effPrio(b)) || a.name.localeCompare(b.name, locale())),
     reminded: all.filter(c => remindedLately(c.key)).length,
   };
 }
-const TD_SECS = ['late', 'reg', 'copy', 'stock'];
+const TD_SECS = ['msg', 'late', 'reg', 'copy', 'stock'];
 const todoCount = (d = todoData()) => TD_SECS.reduce((n, k) => n + d[k].length, 0);
 function updateTodoCount() {
   const el = $('#nav-todo-count'); if (!el || isPublic()) return;
-  const n = todoCount(); el.hidden = !n; el.textContent = n > 99 ? '99+' : n;
+  const show = (x, n) => { x.hidden = !n; x.textContent = n > 99 ? '99+' : n; };
+  show(el, todoCount()); show($('#nav-msg-count'), msgTodo().length);
 }
 
 /* ─── Pagina ───────────────────────────────────────────────────────────── */
@@ -52,8 +53,8 @@ function renderToday() {
   $('#oggi-root').innerHTML = todoCount(td.data) || td.data.reminded ? ordBar('oggi') + TD_SECS.map(k => `<section class="panel td-sec" data-sec="${k}">${todoSecHTML(k)}</section>`).join('')
     : `<div class="panel empty-state"><h2>${t('td_all_h')}</h2><p>${t('td_all')}</p></div>`;
 }
-const TD_ROW = { reg: e => todoEntry(e, 'reg'), copy: e => todoEntry(e, 'inv'), late: c => todoLate(c), stock: i => todoItem(i) };
-const TD_DONE = { reg: e => !!e.reg, copy: e => !!e.inv, late: c => remindedLately(c.key), stock: i => !!i.ordered };
+const TD_ROW = { msg: m => msgRow(m, msgBtn(m, 'data-td="msg"')), reg: e => todoEntry(e, 'reg'), copy: e => todoEntry(e, 'inv'), late: c => todoLate(c), stock: i => todoItem(i) };
+const TD_DONE = { msg: m => !!m.done, reg: e => !!e.reg, copy: e => !!e.inv, late: c => remindedLately(c.key), stock: i => !!i.ordered };
 function todoSecHTML(k) {
   const l = td.data[k], on = td.open.has(k), left = l.filter(x => !TD_DONE[k](x)).length, rem = td.data.reminded;
   return `<div class="td-head"><h2>${t('td_' + k)} <span class="td-n${left ? '' : ' ok'}">${left ? intFmt(left) : '✓'}</span></h2>${k === 'stock' && l.length ? `<a class="btn btn-sm" href="#/inventario/ordine" data-td="order">${t('inv_order')}</a>` : ''}</div>
@@ -98,6 +99,7 @@ function bindToday() {
         patchCard(x.key, { rem: done ? was.get(x.key) || '' : localDay() });
         logAct('clients', done ? 'remind_x' : 'remind', { what: x.list[0].cust }); paint(); break;
       }
+      case 'msg': toggleMsg(x); paint(); break;
       case 'ordered': x.ordered = x.ordered ? null : localDay(); saveOffice(); logAct('inventory', x.ordered ? 'ordered' : 'order_undo', { what: x.name }); paint(); break;
     }
     const left = td.data[k].filter(y => !TD_DONE[k](y)).length, n = $('.td-n', sec);
