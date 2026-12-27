@@ -39,6 +39,7 @@ Object.assign(I18N.it, {
   confirm_import_cloud: 'L\'importazione sostituisce tariffe, clienti e preventivi su TUTTI i dispositivi collegati. Continuare?',
   today_at: 'oggi alle {h}', yesterday_at: 'ieri alle {h}', never: 'mai',
 
+  flt: 'Filtri e ordine',
   ord_by: 'Ordina per', ord_date: 'Data', ord_check: 'Ultimo controllo', ord_tier: 'Tier', ord_custom: 'Prezzi su misura', ord_qn: 'Numero', ord_upd: 'Aggiornamento',
   ord_num_up: 'Crescente', ord_num_down: 'Decrescente', ord_txt_up: 'A → Z', ord_txt_down: 'Z → A', ord_date_up: 'Dal più vecchio', ord_date_down: 'Dal più recente', ord_prio_up: 'Prima i più urgenti', ord_prio_down: 'Prima i meno urgenti',
   wel_h: 'Il costo dei certificati per i tuoi gioielli', wel_p: 'Per vedere i tuoi prezzi apri il <strong>link personale</strong> che ti abbiamo inviato.', wel_p2: 'Non ce l\'hai? Chiedilo in negozio, oppure inquadra il codice QR esposto al banco.', wel_office: 'Accesso ufficio', wel_back: '← Indietro',
@@ -106,7 +107,7 @@ Object.assign(I18N.it, {
   users_eyebrow: 'Impostazioni', users_h1: 'Utenti <em>e dati</em>', users_intro: 'Chi usa l\'app e dove sono salvati i dati.',
   users_t: 'Utenti', users_add: '+ Aggiungi utente', users_new: 'Nome del nuovo utente', users_none: 'Non hai ancora configurato gli utenti.', users_setup: 'Configura utenti', users_you: 'tu', confirm_del_user: 'Rimuovere {name}? Le sue attività restano nel registro.', users_only_admin: 'Solo l\'amministratore può modificare gli utenti.',
   pw_t: 'Password amministratore', pw_old: 'Password attuale', pw_new: 'Nuova password', pw_save: 'Cambia password', pw_ok: 'Password cambiata',
-  data_t: 'Dove sono i dati', data_local: 'I dati stanno <strong>solo su questo PC</strong>, in questo browser. Non vengono inviati da nessuna parte.', data_cloud: 'I dati sono condivisi tra tutti i dispositivi collegati con l\'account <strong>{mail}</strong>.', data_backup: '⬇ Scarica una copia', data_backup_p: 'Il file contiene utenti, tariffe, clienti, preventivi, inventario, cash, take-in, pagamenti e note prezzi.', data_unlink: 'Scollega questo dispositivo', confirm_unlink: 'Scollegare questo dispositivo? I dati verranno tolti da qui ma restano online. Per rientrare servirà la password dell\'ufficio.',
+  data_t: 'Dove sono i dati', data_local: 'I dati stanno <strong>solo su questo dispositivo</strong>, in questo browser. Non vengono inviati da nessuna parte.', data_cloud: 'I dati sono condivisi tra tutti i dispositivi collegati con l\'account <strong>{mail}</strong>.', data_backup: '⬇ Scarica una copia', data_backup_p: 'Il file contiene utenti, tariffe, clienti, preventivi, inventario, cash, take-in, pagamenti e note prezzi.', data_unlink: 'Scollega questo dispositivo', confirm_unlink: 'Scollegare questo dispositivo? I dati verranno tolti da qui ma restano online. Per rientrare servirà la password dell\'ufficio.',
   link_backup: 'Le tariffe di questo dispositivo erano diverse da quelle online: ora usi quelle online. Ho scaricato una copia delle precedenti.', write_err: 'Modifica non salvata online: accesso negato',
 });
 
@@ -124,6 +125,7 @@ Object.assign(I18N.en, {
   confirm_import_cloud: 'Importing replaces rates, clients and quotes on ALL connected devices. Continue?',
   today_at: 'today at {h}', yesterday_at: 'yesterday at {h}', never: 'never',
 
+  flt: 'Filters and order',
   ord_by: 'Sort by', ord_date: 'Date', ord_check: 'Last check', ord_tier: 'Tier', ord_custom: 'Custom prices', ord_qn: 'Number', ord_upd: 'Updated',
   ord_num_up: 'Ascending', ord_num_down: 'Descending', ord_txt_up: 'A → Z', ord_txt_down: 'Z → A', ord_date_up: 'Oldest first', ord_date_down: 'Newest first', ord_prio_up: 'Most urgent first', ord_prio_down: 'Least urgent first',
   wel_h: 'The cost of certificates for your jewellery', wel_p: 'To see your prices, open the <strong>personal link</strong> we sent you.', wel_p2: 'Don\'t have it? Ask in the shop, or scan the QR code at the counter.', wel_office: 'Office access', wel_back: '← Back',
@@ -191,7 +193,7 @@ Object.assign(I18N.en, {
   users_eyebrow: 'Settings', users_h1: 'Users <em>and data</em>', users_intro: 'Who uses the app and where the data is stored.',
   users_t: 'Users', users_add: '+ Add user', users_new: 'New user\'s name', users_none: 'You haven\'t set up the users yet.', users_setup: 'Set up users', users_you: 'you', confirm_del_user: 'Remove {name}? Their activity stays in the log.', users_only_admin: 'Only the administrator can change the users.',
   pw_t: 'Administrator password', pw_old: 'Current password', pw_new: 'New password', pw_save: 'Change password', pw_ok: 'Password changed',
-  data_t: 'Where the data is', data_local: 'The data is <strong>only on this PC</strong>, in this browser. It is not sent anywhere.', data_cloud: 'Data is shared between all devices connected with the account <strong>{mail}</strong>.', data_backup: '⬇ Download a copy', data_backup_p: 'The file contains users, rates, clients, quotes, inventory, cash, take-in, payments and price notes.', data_unlink: 'Disconnect this device', confirm_unlink: 'Disconnect this device? The data is removed from here but stays online. You will need the office password to come back.',
+  data_t: 'Where the data is', data_local: 'The data is <strong>only on this device</strong>, in this browser. It is not sent anywhere.', data_cloud: 'Data is shared between all devices connected with the account <strong>{mail}</strong>.', data_backup: '⬇ Download a copy', data_backup_p: 'The file contains users, rates, clients, quotes, inventory, cash, take-in, payments and price notes.', data_unlink: 'Disconnect this device', confirm_unlink: 'Disconnect this device? The data is removed from here but stays online. You will need the office password to come back.',
   link_backup: 'The rates on this device were different from the online ones: you now use the online rates. A copy of the previous ones was downloaded.', write_err: 'Change not saved online: access denied',
 });
 
@@ -427,6 +429,21 @@ function ordBar(id) {
   const [k, d] = ordNow(id);
   return `<div class="ord" data-ord="${id}"><label><span>${t('ord_by')}</span><select class="text-in" data-ord-k>${opts(Object.entries(ORD[id].keys).map(([x, y]) => [x, t(y[0])]), k)}</select></label><button type="button" class="btn btn-sm" data-ord-d>${d > 0 ? '↑' : '↓'} ${ordDirText(id, k, d)}</button></div>`;
 }
+// Sul telefono filtri e ordine stanno dietro un pulsante, così l'elenco si vede subito; il numero dice quanti sono attivi
+function fltBtn() {
+  setTimeout(updateFlt);
+  return `<button type="button" class="btn flt-btn" data-flt aria-expanded="${document.body.classList.contains('flt-open')}">${t('flt')} <b hidden></b></button>`;
+}
+function updateFlt() {
+  const b = $('.view.active [data-flt]'); if (!b) return;
+  const n = $$('select:not(#inv-group)', b.parentElement).filter(x => x.selectedIndex > 0).length, el = $('b', b);
+  el.hidden = !n; el.textContent = n;
+}
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-flt]');
+  if (b) b.setAttribute('aria-expanded', String(document.body.classList.toggle('flt-open')));
+});
+document.addEventListener('change', e => { if (e.target.closest('.inv-filters')) setTimeout(updateFlt); });
 // Intestazione di colonna da toccare per ordinare
 function ordTh(id, k, label, cls = '') {
   if (!k) return `<th scope="col" class="${cls}">${label}</th>`;
@@ -657,7 +674,7 @@ function renderOfficeHome() {
   const recent = USER?.admin ? logList().slice(0, 6) : [];
   $('#home-office').innerHTML = `<div class="page-head"><div><span class="eyebrow">${t('home_office_eyebrow')}</span>
       <h1>${USER ? esc(t('hi', { name: USER.name })) : t('hi_none')}</h1>
-      <p>${esc(new Date().toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</p></div><div class="tool-row"><a class="btn" href="#/messaggi">${t('ms_new')}</a>${USER?.admin ? `<a class="btn" href="#/utenti">${t('ph_btn')}</a>` : ''}</div></div>
+      <p>${esc(new Date().toLocaleDateString(locale(), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }))}</p></div><div class="tool-row"><a class="btn" href="#/messaggi">${t('ms_new')}</a>${USER?.admin ? `<a class="btn pc-only" href="#/utenti">${t('ph_btn')}</a>` : ''}</div></div>
     ${homeMsgs()}${backupNotice()}
     ${homeTodo()}
     <div class="tiles">
@@ -730,7 +747,7 @@ function renderInventory(parts = []) {
     ${inv.panel === 'cats' ? catsHTML() : ''}
     <div id="inv-sum">${invSummaryHTML()}</div>
     <div class="inv-filters">
-      <input type="search" class="text-in" id="inv-q" value="${esc(inv.q)}" placeholder="${esc(t('inv_search'))}" aria-label="${esc(t('inv_search'))}" autocomplete="off">
+      <input type="search" class="text-in" id="inv-q" value="${esc(inv.q)}" placeholder="${esc(t('inv_search'))}" aria-label="${esc(t('inv_search'))}" autocomplete="off">${fltBtn()}
       <select class="text-in" id="inv-group" aria-label="${esc(t('inv_group'))}">${opts([['cat', t('inv_by_cat')], ['prio', t('inv_by_prio')]], inv.group)}</select>
       <select class="text-in" id="inv-origin" aria-label="${esc(t('f_origin'))}">${opts([['', t('org_all')], ...ORIGINS.map(o => [o, t('org_' + o)])], inv.origin)}</select>
     </div>
@@ -1197,7 +1214,8 @@ function bindOffice() {
   bindReport();
   $('#user-chip').addEventListener('click', switchUser);
   $('#nav-more').addEventListener('click', () => { const on = document.body.classList.toggle('nav-open'); $('#nav-more').setAttribute('aria-expanded', String(on)); });
-  document.addEventListener('click', e => { if (!e.target.closest('.nav')) closeNavMore(); });
+  // con il menu aperto un tocco fuori lo chiude e basta, senza premere ciò che c'è sotto
+  document.addEventListener('click', e => { if (document.body.classList.contains('nav-open') && !e.target.closest('.nav')) { e.preventDefault(); e.stopPropagation(); closeNavMore(); } }, true);
 
   // Moduli non salvati: avvisa prima di cambiare pagina o chiudere
   document.addEventListener('input', e => { const f = e.target.closest('main form[data-keep]'); if (f && e.target.id !== 'ord-origin') f.setAttribute('data-dirty', ''); });

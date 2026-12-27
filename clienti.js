@@ -55,7 +55,7 @@ function renderCust(parts = []) {
   if (key) { if (key !== cs.key) Object.assign(cs, { key, show: 'all', max: TI_PAGE, edit: false }); box.innerHTML = custSheet(key); return; }
   cs.key = '';
   const sel = (id, list, cur, label) => `<select class="text-in" data-cs="${id}" aria-label="${esc(label)}">${opts(list, cur)}</select>`;
-  box.innerHTML = `${csTabs('cards')}<div class="inv-filters"><input type="search" class="text-in" id="cs-q" value="${esc(cs.q)}" placeholder="${esc(t('search_client'))}" aria-label="${esc(t('search_client'))}" autocomplete="off">
+  box.innerHTML = `${csTabs('cards')}<div class="inv-filters"><input type="search" class="text-in" id="cs-q" value="${esc(cs.q)}" placeholder="${esc(t('search_client'))}" aria-label="${esc(t('search_client'))}" autocomplete="off">${fltBtn()}
       ${sel('f', ['all', 'due', 'in', 'nocopy', 'noamt'].map(k => [k, t('cs_' + k)]), cs.f, t('cs_show'))}</div>
     ${ordBar('cust')}<div id="cs-list">${custCards()}</div>`;
 }

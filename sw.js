@@ -1,6 +1,6 @@
 /* Copia offline dell'app: prima la rete (così gli aggiornamenti arrivano subito),
    poi la copia salvata se manca la connessione. I dati li gestisce Firestore. */
-const CACHE = 'gestionale-v13';
+const CACHE = 'gestionale-v14';
 const FONTS = ['fonts.googleapis.com', 'fonts.gstatic.com'];
 const FILES = ['./', 'index.html', 'gestionale.css', 'gestionale.js', 'takein.js', 'pagamenti.js', 'revisione.js', 'clienti.js', 'oggi.js', 'messaggi.js', 'cassa.js', 'resoconto.js', 'copie.js', 'sync.js', 'firebase-config.js', 'manifest.json', 'icon-192.png', 'apple-touch-icon.png'];
 

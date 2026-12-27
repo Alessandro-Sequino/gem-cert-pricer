@@ -121,7 +121,7 @@ function renderPay(parts = []) {
   const months = uniq(ourEntries(), tiMonth).reverse();
   const sel = (k, list) => `<select class="text-in" data-pf="${k}" aria-label="${esc(t({ month: 'ti_month', state: 'p_state', pay: 'p_method', kind: 'ti_kind' }[k]))}">${opts(list, pay[k])}</select>`;
   box.innerHTML = `${copyNoticeHTML()}${isAdmin() ? `<div class="tool-row"><a class="btn btn-gold" href="#/pagamenti/estrai">${t('pay_extract')}</a><a class="btn" href="#/pagamenti/compila">${t('pay_fill')}</a></div>` : ''}
-    <div class="inv-filters"><input type="search" class="text-in" id="pay-q" value="${esc(pay.q)}" placeholder="${esc(t('ti_search'))}" aria-label="${esc(t('ti_search'))}" autocomplete="off">
+    <div class="inv-filters"><input type="search" class="text-in" id="pay-q" value="${esc(pay.q)}" placeholder="${esc(t('ti_search'))}" aria-label="${esc(t('ti_search'))}" autocomplete="off">${fltBtn()}
       ${sel('state', Object.keys(P_STATES).map(k => [k, t('p_' + k, { n: LATE_DAYS })]))}${sel('month', [['', t('ti_all_months')], ...months.map(m => [m, monthName(m)])])}
       ${sel('pay', [['', t('p_any_m')], ['wire', t('p_wire')], ['cash', t('p_cash')], ['none', t('p_nom')]])}${sel('kind', [['', t('p_any_k')], ...['reception', 'reentry', 'other'].map(k => [k, t('ti_' + k)])])}</div>
     ${ordBar('pay')}<div id="pay-list">${payListHTML()}</div>`;
