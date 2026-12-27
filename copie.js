@@ -79,6 +79,7 @@ const Backup = (() => {
     clearTimeout(timer); timer = 0;
     busy = busy.then(async () => {
       if (!B.dir) return;
+      await Photos.ready; if (Photos.broken) throw new Error(t('pic_load'));   // mai una copia senza le foto
       const text = JSON.stringify(exportPayload());
       await write(copyName(), text);
       loc.set(KEY_BKLAST, nowIso());

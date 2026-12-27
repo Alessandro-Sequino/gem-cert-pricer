@@ -107,7 +107,7 @@ Object.assign(I18N.it, {
   users_eyebrow: 'Impostazioni', users_h1: 'Utenti <em>e dati</em>', users_intro: 'Chi usa l\'app e dove sono salvati i dati.',
   users_t: 'Utenti', users_add: '+ Aggiungi utente', users_new: 'Nome del nuovo utente', users_none: 'Non hai ancora configurato gli utenti.', users_setup: 'Configura utenti', users_you: 'tu', confirm_del_user: 'Rimuovere {name}? Le sue attività restano nel registro.', users_only_admin: 'Solo l\'amministratore può modificare gli utenti.',
   pw_t: 'Password amministratore', pw_old: 'Password attuale', pw_new: 'Nuova password', pw_save: 'Cambia password', pw_ok: 'Password cambiata',
-  data_t: 'Dove sono i dati', data_local: 'I dati stanno <strong>solo su questo dispositivo</strong>, in questo browser. Non vengono inviati da nessuna parte.', data_cloud: 'I dati sono condivisi tra tutti i dispositivi collegati con l\'account <strong>{mail}</strong>.', data_backup: '⬇ Scarica una copia', data_backup_p: 'Il file contiene utenti, tariffe, clienti, preventivi, inventario, cash, take-in, pagamenti e note prezzi.', data_unlink: 'Scollega questo dispositivo', confirm_unlink: 'Scollegare questo dispositivo? I dati verranno tolti da qui ma restano online. Per rientrare servirà la password dell\'ufficio.',
+  data_t: 'Dove sono i dati', data_local: 'I dati stanno <strong>solo su questo dispositivo</strong>, in questo browser. Non vengono inviati da nessuna parte.', data_cloud: 'I dati sono condivisi tra tutti i dispositivi collegati con l\'account <strong>{mail}</strong>.', data_backup: '⬇ Scarica una copia', data_backup_p: 'Il file contiene utenti, tariffe, clienti, preventivi, inventario con le foto, cash, take-in, pagamenti e note prezzi.', data_unlink: 'Scollega questo dispositivo', confirm_unlink: 'Scollegare questo dispositivo? I dati verranno tolti da qui ma restano online. Per rientrare servirà la password dell\'ufficio.',
   link_backup: 'Le tariffe di questo dispositivo erano diverse da quelle online: ora usi quelle online. Ho scaricato una copia delle precedenti.', write_err: 'Modifica non salvata online: accesso negato',
 });
 
@@ -193,7 +193,7 @@ Object.assign(I18N.en, {
   users_eyebrow: 'Settings', users_h1: 'Users <em>and data</em>', users_intro: 'Who uses the app and where the data is stored.',
   users_t: 'Users', users_add: '+ Add user', users_new: 'New user\'s name', users_none: 'You haven\'t set up the users yet.', users_setup: 'Set up users', users_you: 'you', confirm_del_user: 'Remove {name}? Their activity stays in the log.', users_only_admin: 'Only the administrator can change the users.',
   pw_t: 'Administrator password', pw_old: 'Current password', pw_new: 'New password', pw_save: 'Change password', pw_ok: 'Password changed',
-  data_t: 'Where the data is', data_local: 'The data is <strong>only on this device</strong>, in this browser. It is not sent anywhere.', data_cloud: 'Data is shared between all devices connected with the account <strong>{mail}</strong>.', data_backup: '⬇ Download a copy', data_backup_p: 'The file contains users, rates, clients, quotes, inventory, cash, take-in, payments and price notes.', data_unlink: 'Disconnect this device', confirm_unlink: 'Disconnect this device? The data is removed from here but stays online. You will need the office password to come back.',
+  data_t: 'Where the data is', data_local: 'The data is <strong>only on this device</strong>, in this browser. It is not sent anywhere.', data_cloud: 'Data is shared between all devices connected with the account <strong>{mail}</strong>.', data_backup: '⬇ Download a copy', data_backup_p: 'The file contains users, rates, clients, quotes, inventory with photos, cash, take-in, payments and price notes.', data_unlink: 'Disconnect this device', confirm_unlink: 'Disconnect this device? The data is removed from here but stays online. You will need the office password to come back.',
   link_backup: 'The rates on this device were different from the online ones: you now use the online rates. A copy of the previous ones was downloaded.', write_err: 'Change not saved online: access denied',
 });
 
@@ -274,7 +274,7 @@ function saveOffice() {
 }
 const hasCompany = () => isConfigured() || OFFICE.users.length > 0 || OFFICE.items.length > 0 || OFFICE.cash.length > 0 || TAKEIN.size > 0 || Sync.linked();
 
-const officeExport = () => ({ users: OFFICE.users, items: OFFICE.items, cash: OFFICE.cash, moves: OFFICE.moves, ant: OFFICE.ant, msgs: OFFICE.msgs, cats: OFFICE.cats, staleDays: OFFICE.staleDays, tiNames: OFFICE.tiNames, tiLast: OFFICE.tiLast, typeCodes: OFFICE.typeCodes, prices: OFFICE.prices, cards: OFFICE.cards, copyOk: OFFICE.copyOk, takein: takeinExport() });
+const officeExport = () => ({ users: OFFICE.users, items: OFFICE.items, cash: OFFICE.cash, moves: OFFICE.moves, ant: OFFICE.ant, msgs: OFFICE.msgs, cats: OFFICE.cats, staleDays: OFFICE.staleDays, tiNames: OFFICE.tiNames, tiLast: OFFICE.tiLast, typeCodes: OFFICE.typeCodes, prices: OFFICE.prices, cards: OFFICE.cards, copyOk: OFFICE.copyOk, takein: takeinExport(), photos: Photos.all() });
 function officeImport(d) {
   const n = normOffice(d);
   Object.assign(OFFICE, { items: n.items, cash: n.cash, moves: n.moves, cats: n.cats, staleDays: n.staleDays });
@@ -283,6 +283,7 @@ function officeImport(d) {
     if (!OFFICE.users.length) OFFICE.users = n.users;
     else OFFICE.users.push(...n.users.filter(u => !u.admin && !OFFICE.users.some(x => x.id === u.id || x.name.toLowerCase() === u.name.toLowerCase())));
   }
+  if (d.photos) Photos.replace(d.photos);
   if (n.ant) OFFICE.ant = n.ant;
   if (d.msgs) OFFICE.msgs = n.msgs;
   if (d.prices) Object.assign(OFFICE, { typeCodes: n.typeCodes, prices: n.prices });
@@ -783,7 +784,7 @@ function stockControl(i) {
 function itemRow(i) {
   const p = effPrio(i), auto = autoPrio(i);
   return `<div class="inv-row p-${p}" data-id="${esc(i.id)}">
-    <div class="inv-main"><a class="inv-name" href="#/inventario/m/${encodeURIComponent(i.id)}">${esc(i.name)}</a>
+    <div class="inv-main">${picBtn(i)}<a class="inv-name" href="#/inventario/m/${encodeURIComponent(i.id)}">${esc(i.name)}</a>
       <span class="cr-meta"><span class="cat-chip">${t('org_' + i.origin + '_s')}</span>${inv.group === 'prio' ? `<span>${esc(catName(i.cat))}</span>` : ''}<span class="${isStale(i) ? 'old' : ''}">${esc(checkedText(i))}</span></span>
       ${i.note ? `<span class="cr-meta cr-note">${esc(i.note)}</span>` : ''}</div>
     <div class="inv-stock">${stockControl(i)}</div>
@@ -807,7 +808,7 @@ function itemFormHTML(it) {
   const v = n => (n === null ? '' : fmtIn(n));
   return `<a class="back-link" href="#/inventario">${t('back')}</a>
     <form class="panel form" data-f="item" data-keep data-id="${it ? esc(it.id) : ''}"><h1 class="form-h">${it ? esc(it.name) : t('item_new_h')}</h1>
-    ${it ? `<p class="hint">${esc(checkedText(it))}</p>` : ''}
+    ${it ? `<p class="hint">${esc(checkedText(it))}</p>${picBtn(it)}` : ''}
     <div class="form-grid">
       ${fieldHTML(t('f_name'), `<input class="text-in" name="name" maxlength="120" value="${esc(it ? it.name : '')}" placeholder="${esc(t('f_name_ph'))}" autocomplete="off">`, '', 'wide')}
       ${fieldHTML(t('f_cat'), `<select class="text-in" name="cat">${opts(OFFICE.cats.map(c => [c.id, catName(c.id)]), i.cat)}</select>`)}
@@ -1007,7 +1008,7 @@ function invAction(act, el) {
     case 'del': {
       const f = el.closest('form'), x = OFFICE.items.find(i => i.id === f.dataset.id);
       if (!x || !confirm(t('confirm_del_item', { name: x.name }))) return;
-      OFFICE.items = OFFICE.items.filter(i => i !== x); saveOffice(); logAct('inventory', 'item_del', { what: x.name, from: stockText(x) });
+      OFFICE.items = OFFICE.items.filter(i => i !== x); saveOffice(); if (Photos.get(x.id)) Photos.set(x.id, '').catch(() => { /* resta inutilizzata */ }); logAct('inventory', 'item_del', { what: x.name, from: stockText(x) });
       clearDirty(); toast(t('item_deleted')); location.hash = '#/inventario'; break;
     }
     case 'cat-add': OFFICE.cats.push({ id: newId(), name: t('cats_new') }); saveOffice(); logLater('cats', 'inventory', 'cats', () => ''); renderInventory(); { const i = $$('[data-catname]').pop(); i.focus(); i.select(); } break;
@@ -1211,6 +1212,7 @@ function bindOffice() {
   bindToday();
   bindMoves();
   bindMsgs();
+  bindPhotos();
   bindReport();
   $('#user-chip').addEventListener('click', switchUser);
   $('#nav-more').addEventListener('click', () => { const on = document.body.classList.toggle('nav-open'); $('#nav-more').setAttribute('aria-expanded', String(on)); });

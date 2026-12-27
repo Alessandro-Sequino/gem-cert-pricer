@@ -720,6 +720,7 @@ table.rt.ov input::placeholder, .fee-row input::placeholder { color: var(--faint
   <symbol id="i-gem" viewBox="0 0 24 24"><path d="M7 4h10l4 5-9 11L3 9zM3 9h18M9 9l3 11 3-11-3-5z"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M3.500 6l1.500 1.500L8 4.500M3.500 12.500L5 14l3-3M3.500 19L5 20.500l3-3M11.500 6h9M11.500 12.500h9M11.500 19h9"/></symbol>
   <symbol id="i-msg" viewBox="0 0 24 24"><path d="M4 5h16v11H11l-4.500 4v-4H4zM8 9h8M8 12.500h5"/></symbol>
+  <symbol id="i-cam" viewBox="0 0 24 24"><path d="M3 8h4l2-3h6l2 3h4v11H3zM12 10a3.500 3.500 0 100 7 3.500 3.500 0 000-7"/></symbol>
   <symbol id="i-box" viewBox="0 0 24 24"><path d="M3.5 7.5L12 3l8.5 4.5v9L12 21l-8.5-4.5zM3.5 7.5L12 12l8.5-4.5M12 12v9"/></symbol>
   <symbol id="i-cash" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM12 9.2a2.8 2.8 0 100 5.6 2.8 2.8 0 000-5.6M6 9v0M18 15v0"/></symbol>
   <symbol id="i-inbox" viewBox="0 0 24 24"><path d="M12 3v10M8 9.500l4 4 4-4M4 14v6h16v-6"/></symbol>
@@ -2238,7 +2239,9 @@ function exportPayload() {
     log: LOG,
   };
 }
-function exportRates() {
+async function exportRates() {
+  await Photos.ready;
+  if (Photos.broken) toast(t('pic_load'), true);
   const payload = exportPayload();
   loc.set(KEY_BKLAST, nowIso());
   const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
@@ -2247,7 +2250,7 @@ function exportRates() {
   a.download = copyName(true);
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-  toast(t('toast_exported'));
+  if (!Photos.broken) toast(t('toast_exported'));
 }
 
 function importRates(file) {
@@ -3894,6 +3897,7 @@ function init() {
 
   window.addEventListener('hashchange', route);
   renderAll();
+  Photos.init();
   Backup.init();
   if (/^https?:$/.test(location.protocol) && 'serviceWorker' in navigator) {
     const sw = navigator.serviceWorker;
@@ -3920,6 +3924,7 @@ function init() {
 <script src="cassa.js"></script>
 <script src="resoconto.js"></script>
 <script src="copie.js"></script>
+<script src="foto.js"></script>
 <script src="sync.js"></script>
 <script>init();</script>
 </body>

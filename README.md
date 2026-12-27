@@ -54,6 +54,7 @@ La sincronizzazione tra dispositivi con Firebase è già nel codice ma **spenta*
 
 - **Utenti**: all'apertura si sceglie il proprio nome. L'amministratore ha una password ed è il solo a vedere il registro, cambiare gli utenti, importare o azzerare le tariffe. Per gli altri il nome serve a sapere chi ha fatto cosa, non a proteggere i dati.
 - **Priorità d'ordine**: scelta a mano (*Critico*, *Prossima spedizione*, *Può aspettare*, *A posto*) oppure automatica: a zero è critico, sotto la soglia indicata va nella prossima spedizione.
+- **Foto**: una per materiale, dalla fotocamera o dalla galleria. Si riduce da sola, resta sul dispositivo (IndexedDB) ed è compresa nella copia dei dati.
 - **✓ Confermo** aggiorna la data del controllo senza cambiare la quantità; dopo 30 giorni (modificabili) il materiale risulta *da ricontrollare*.
 - **Incolla elenco** crea i materiali da una lista di appunti: uno per riga, `Nome: quantità unità`; una riga che finisce con `:` è il titolo della funzione.
 - **Carica file** aggiunge i materiali da un file `gcp-inventory-v1` (`{ format, date, items: [{ name, cat, qty, unit, … }] }`), con anteprima; quelli già presenti cambiano solo se richiesto.
@@ -365,6 +366,7 @@ gem-cert-pricer/
 ├── messaggi.js            # Messaggi interni
 ├── cassa.js               # Movimenti e cash che dovrebbe esserci
 ├── resoconto.js           # Resoconto del cliente (Excel e stampa)
+├── foto.js                # Foto dei materiali
 ├── copie.js               # Copie di sicurezza e file per il telefono
 ├── sync.js                 # Sincronizzazione con Firebase (spenta)
 ├── firebase-config.js      # null = dati solo su questo PC
