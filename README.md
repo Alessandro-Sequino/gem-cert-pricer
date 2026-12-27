@@ -245,8 +245,8 @@ L'app è pubblicata **senza prezzi**: ogni operatore importa il proprio tariffar
 
 ```
 1. Compila   →  pagina "Tariffe", oppure parti da sample-pricing.gcp.json
-2. Esporta   →  "Esporta" scarica tariffario-AAAA-MM-GG.gcp.json
-3. Importa   →  su qualsiasi dispositivo: "Importa .gcp.json"
+2. Esporta   →  "Scarica una copia" → italy-office-copia-AAAA-MM-GG-ORA.gcp.json
+3. Importa   →  su qualsiasi dispositivo: "Ripristina da una copia"
 ```
 
 ### Formato `.gcp.json`
@@ -301,7 +301,7 @@ I file del formato precedente (`gcp-pricing-v1`) non sono più compatibili.
 
 In **Utenti e dati** (solo amministratore):
 
-- **Copia automatica** (Chrome ed Edge): si sceglie una cartella e l'app aggiorna `gestionale-dati.gcp.json` a ogni modifica, più una copia al giorno. Se il browser perde i dati, basta scegliere di nuovo la stessa cartella: l'app propone il ripristino. Una copia già presente non viene mai sovrascritta senza conservarla.
+- **Copia automatica** (Chrome ed Edge): si sceglie una cartella e l'app tiene un file al giorno, `italy-office-copia-AAAA-MM-GG.gcp.json`, e aggiorna quello di oggi a ogni modifica. È lo stesso tipo di file che si scarica a mano. Se il browser perde i dati, basta scegliere di nuovo la stessa cartella: l'app propone il ripristino. Una copia già presente non viene mai sovrascritta senza conservarla.
 - **Scarica / Ripristina**: la stessa copia, a mano. Contiene tutto tranne utenti e password.
 - **File per il telefono**: una pagina `.html` con incassi, clienti, entrate in ufficio, cash, inventario e note prezzi. È di sola lettura, si apre senza rete e senza JavaScript. Non è protetta: chi la riceve può leggerla.
 

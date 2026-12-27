@@ -971,8 +971,8 @@ table.rt.ov input::placeholder, .fee-row input::placeholder { color: var(--faint
           <p data-i18n="rates_intro">Ogni tabella è divisa in fasce di caratura («fino a»). L'ultima fascia è aperta: di solito si applica un prezzo per carato. Le modifiche si salvano da sole.</p>
         </div>
         <div class="rates-toolbar">
-          <button class="btn btn-gold" type="button" id="btn-import" data-i18n="btn_import">⬆ Importa .gcp.json</button>
-          <button class="btn" type="button" id="btn-export" data-i18n="btn_export">⬇ Esporta</button>
+          <button class="btn btn-gold" type="button" id="btn-import" data-i18n="btn_import">⬆ Ripristina da una copia</button>
+          <button class="btn" type="button" id="btn-export" data-i18n="btn_export">⬇ Scarica una copia</button>
           <button class="btn btn-ghost-danger" type="button" id="btn-reset" data-i18n="btn_reset">Azzera</button>
           <span class="save-state" id="save-state" hidden><span class="dot"></span><span data-i18n="saved">Salvato</span></span>
           <input type="file" id="file-input" accept=".json,application/json" hidden>
@@ -1369,7 +1369,7 @@ const I18N = {
     tag_halo: 'Gemma di colore + contorno',
     tag_natural: 'Diamanti naturali',
     tag_total: 'Peso totale',
-    notice: '<strong>Tariffe non ancora configurate.</strong> L\'app è pubblicata senza prezzi: importa il tuo file <code>.gcp.json</code> privato oppure compila le tabelle.',
+    notice: '<strong>Tariffe non ancora configurate.</strong> L\'app è pubblicata senza prezzi: carica la tua <strong>copia dei dati</strong> oppure compila le tabelle.',
     notice_fill: 'Compila tariffe',
 
     stima_eyebrow: 'Stima certificato',
@@ -1448,8 +1448,8 @@ const I18N = {
     rates_eyebrow: 'Listino privato',
     rates_h1: 'Le tue <em>tariffe</em>',
     rates_intro: 'Ogni tabella è divisa in fasce di caratura («fino a»). L\'ultima fascia è aperta: di solito si applica un prezzo per carato. Le modifiche si salvano da sole.',
-    btn_import: '⬆ Importa .gcp.json',
-    btn_export: '⬇ Esporta',
+    btn_import: '⬆ Ripristina da una copia',
+    btn_export: '⬇ Scarica una copia',
     btn_reset: 'Azzera',
     saved: 'Salvato',
     grp_loose: 'Pietra sciolta <small>prezzo per fascia di caratura</small>',
@@ -1485,16 +1485,15 @@ const I18N = {
     copy_from: 'Copia da «{src}» sciolte',
     toast_copied: 'Tabella copiata',
     toast_band_min: 'Il limite della fascia deve essere maggiore di zero',
-    confirm_reset: 'Azzerare tutte le tariffe? Clienti e preventivi restano. Conviene prima esportare una copia.',
+    confirm_reset: 'Azzerare tutte le tariffe? Clienti e preventivi restano. Conviene prima scaricare una copia.',
     toast_reset: 'Tariffe azzerate',
-    toast_exported: 'Tariffario esportato',
-    toast_imported: 'Tariffario importato ✓',
+    toast_exported: 'Copia scaricata',
+    toast_imported: 'Copia caricata ✓',
     toast_import_fail: 'Import non riuscito: {msg}',
     err_old: 'è un tariffario della versione precedente: usa il nuovo formato',
     err_format: 'formato non riconosciuto',
     err_table: 'tabella non valida',
     err_band: 'limite di fascia non valido',
-    export_name: 'tariffario',
     foot_privacy: 'Le tariffe restano solo su questo dispositivo · nessun dato inviato',
     nav_clients: 'Clienti',
     title_clients: 'Clienti · Italy Office',
@@ -1564,9 +1563,9 @@ const I18N = {
     install_btn: '⤓ Installa l\'app',
     install_link: 'Installa l\'app',
     company_link: 'Sei il negozio? Versione aziendale',
-    confirm_company: 'Passare alla versione aziendale su questo dispositivo? Poi importa il tuo tariffario .gcp.json dalla pagina «Tariffe».',
+    confirm_company: 'Passare alla versione aziendale su questo dispositivo? Poi carica la tua copia dei dati dalla pagina «Tariffe».',
     confirm_company_client: 'Passare alla versione aziendale? Il listino di {name} verrà tolto da questo dispositivo.',
-    company_on: 'Versione aziendale attiva: importa il tuo tariffario .gcp.json',
+    company_on: 'Versione aziendale attiva: carica la tua copia dei dati',
     paste_clip: '📋 Incolla e crea',
     paste_clip_fail: 'Non riesco a leggere gli appunti: tieni premuto nel riquadro e scegli «Incolla»',
     inst_eyebrow: 'App',
@@ -1588,7 +1587,7 @@ const I18N = {
     inst_iphone: 'Pulsante <strong>Condividi</strong> (□↑) → <strong>Aggiungi alla schermata Home</strong>.',
     inst_android_t: 'Android · Chrome',
     inst_android: 'Menu <strong>⋮ → Installa app</strong> (o <em>Aggiungi a schermata Home</em>).',
-    inst_data_note: 'Le tariffe e i clienti restano nel browser in cui li hai caricati. Con Chrome ed Edge l\'app installata li condivide con il sito; se non li vedi, importa il file .gcp.json da Tariffe.',
+    inst_data_note: 'Le tariffe e i clienti restano nel browser in cui li hai caricati. Con Chrome ed Edge l\'app installata li condivide con il sito; se non li vedi, carica la copia dei dati da Tariffe.',
     title_request: 'Richiedi listino · Italy Office',
     req_eyebrow: 'Listino personale',
     req_h1: 'Richiedi il tuo <em>listino</em>',
@@ -1680,7 +1679,7 @@ const I18N = {
     confirm_q_delete: 'Eliminare il preventivo N. {n}?',
     toast_q_deleted: 'Preventivo eliminato',
     quote_archive: 'Archivio preventivi',
-    quote_archive_empty: 'Nessun preventivo salvato. Con «Salva nell\'archivio» lo ritrovi qui e nel file .gcp.json esportato.',
+    quote_archive_empty: 'Nessun preventivo salvato. Con «Salva nell\'archivio» lo ritrovi qui e nella copia dei dati.',
     q_open: 'Apri',
     q_delete: 'Elimina',
     q_current: 'aperto',
@@ -1728,7 +1727,7 @@ const I18N = {
     tag_halo: 'Coloured gem + halo',
     tag_natural: 'Natural diamonds',
     tag_total: 'Total weight',
-    notice: '<strong>Rates not set up yet.</strong> The app ships without prices: import your private <code>.gcp.json</code> file or fill in the tables.',
+    notice: '<strong>Rates not set up yet.</strong> The app ships without prices: load your <strong>data copy</strong> or fill in the tables.',
     notice_fill: 'Fill in rates',
 
     stima_eyebrow: 'Certificate estimate',
@@ -1807,8 +1806,8 @@ const I18N = {
     rates_eyebrow: 'Private price list',
     rates_h1: 'Your <em>rates</em>',
     rates_intro: 'Each table is split into carat bands (“up to”). The last band is open-ended and usually uses a per-carat price. Changes are saved automatically.',
-    btn_import: '⬆ Import .gcp.json',
-    btn_export: '⬇ Export',
+    btn_import: '⬆ Restore from a copy',
+    btn_export: '⬇ Download a copy',
     btn_reset: 'Reset',
     saved: 'Saved',
     grp_loose: 'Loose stones <small>price per carat band</small>',
@@ -1846,14 +1845,13 @@ const I18N = {
     toast_band_min: 'The band limit must be greater than zero',
     confirm_reset: 'Clear all rates? Clients and quotes are kept. Consider exporting a copy first.',
     toast_reset: 'Rates cleared',
-    toast_exported: 'Price list exported',
-    toast_imported: 'Price list imported ✓',
+    toast_exported: 'Copy downloaded',
+    toast_imported: 'Copy loaded ✓',
     toast_import_fail: 'Import failed: {msg}',
     err_old: 'this price list is from the previous version: use the new format',
     err_format: 'unrecognised format',
     err_table: 'invalid table',
     err_band: 'invalid band limit',
-    export_name: 'price-list',
     foot_privacy: 'Rates stay on this device only · no data is sent',
     nav_clients: 'Clients',
     title_clients: 'Clients · Italy Office',
@@ -1923,9 +1921,9 @@ const I18N = {
     install_btn: '⤓ Install the app',
     install_link: 'Install the app',
     company_link: 'Are you the shop? Company version',
-    confirm_company: 'Switch to the company version on this device? Then import your .gcp.json price file from the «Rates» page.',
+    confirm_company: 'Switch to the company version on this device? Then load your data copy from the «Rates» page.',
     confirm_company_client: 'Switch to the company version? {name}\'s price list will be removed from this device.',
-    company_on: 'Company version on: import your .gcp.json price file',
+    company_on: 'Company version on: load your data copy',
     paste_clip: '📋 Paste and create',
     paste_clip_fail: 'Cannot read the clipboard: long-press the box and choose «Paste»',
     inst_eyebrow: 'App',
@@ -1947,7 +1945,7 @@ const I18N = {
     inst_iphone: '<strong>Share</strong> button (□↑) → <strong>Add to Home Screen</strong>.',
     inst_android_t: 'Android · Chrome',
     inst_android: 'Menu <strong>⋮ → Install app</strong> (or <em>Add to Home screen</em>).',
-    inst_data_note: 'Rates and clients stay in the browser where you loaded them. In Chrome and Edge the installed app shares them with the site; if you don\'t see them, import your .gcp.json file from Rates.',
+    inst_data_note: 'Rates and clients stay in the browser where you loaded them. In Chrome and Edge the installed app shares them with the site; if you don\'t see them, load your data copy from Rates.',
     title_request: 'Request price list · Italy Office',
     req_eyebrow: 'Personal price list',
     req_h1: 'Request your <em>price list</em>',
@@ -2039,7 +2037,7 @@ const I18N = {
     confirm_q_delete: 'Delete quote No. {n}?',
     toast_q_deleted: 'Quote deleted',
     quote_archive: 'Quote archive',
-    quote_archive_empty: 'No saved quotes yet. «Save to archive» keeps them here and in the exported .gcp.json file.',
+    quote_archive_empty: 'No saved quotes yet. «Save to archive» keeps them here and in the data copy.',
     q_open: 'Open',
     q_delete: 'Delete',
     q_current: 'open',
@@ -2242,10 +2240,10 @@ function exportPayload() {
 function exportRates() {
   const payload = exportPayload();
   loc.set(KEY_BKLAST, nowIso());
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+  const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `${t('export_name')}-${new Date().toISOString().slice(0, 10)}.gcp.json`;
+  a.download = copyName(true);
   document.body.appendChild(a); a.click(); a.remove();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
   toast(t('toast_exported'));

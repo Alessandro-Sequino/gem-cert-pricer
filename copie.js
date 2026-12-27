@@ -4,16 +4,18 @@
    COPIE DI SICUREZZA E FILE PER IL TELEFONO
    I dati stanno nel browser di un solo PC: se il browser viene ripulito si
    perdono. Per questo l'app li salva da sola anche in una cartella del PC
-   (Chrome ed Edge): un file sempre aggiornato più una copia per ogni giorno.
+   (Chrome ed Edge): un file per ogni giorno, quello di oggi sempre aggiornato.
    Il file per il telefono è una pagina di sola lettura che si apre senza rete
    e senza JavaScript, così funziona anche nell'anteprima degli allegati.
    ═══════════════════════════════════════════════════════════════════════════ */
-const BK_FILE = 'gestionale-dati.gcp.json';
+// Un solo tipo di file, sempre completo e sempre con lo stesso nome: cambiano solo giorno e, se serve, ora
+const copyName = (time = false) => `italy-office-copia-${localDay()}${time ? '-' + new Date().toTimeString().slice(0, 8).replace(/:/g, '') : ''}.gcp.json`;
+const COPY_RE = /^(italy-office-copia|gestionale|tariffario|price-list)-.*\.gcp\.json$/;   // anche i nomi delle versioni precedenti
 const KEY_BKLAST = 'gcp3_backup_last';
 
 Object.assign(I18N.it, {
   bk_t: 'Copia di sicurezza', bk_none: 'La copia automatica <strong>non è attiva</strong>. I dati sono solo in questo browser: se viene ripulito o il PC si guasta, si perdono.', bk_ok: 'Copia automatica attiva nella cartella <strong>{dir}</strong>.', bk_ask: 'Il browser chiede di riattivare la copia automatica nella cartella <strong>{dir}</strong>.', bk_err: 'Non riesco a scrivere nella cartella <strong>{dir}</strong>: controlla che esista ancora, oppure scegline un\'altra.', bk_unsup: 'Questo browser non può salvare copie automatiche: usa Chrome o Edge, oppure scarica una copia a mano ogni settimana.',
-  bk_choose: 'Scegli cartella', bk_change: 'Cambia cartella', bk_again: 'Riattiva', bk_hint: 'L\'app aggiorna il file a ogni modifica e tiene una copia per ogni giorno. Se non vuoi dati online, non scegliere una cartella di OneDrive, Google Drive o Dropbox.', bk_last: 'Ultima copia: {when}', bk_restore: '⬆ Ripristina da una copia',
+  bk_choose: 'Scegli cartella', bk_change: 'Cambia cartella', bk_again: 'Riattiva', bk_hint: 'L\'app tiene un file per ogni giorno e aggiorna quello di oggi a ogni modifica. Per ripristinare scegli il più recente. Se non vuoi dati online, non scegliere una cartella di OneDrive, Google Drive o Dropbox.', bk_last: 'Ultima copia: {when}', bk_restore: '⬆ Ripristina da una copia',
   bk_found: 'In questa cartella c\'è già una copia dei dati, mentre qui l\'app è vuota. Vuoi ripristinarla?', bk_on: 'Copia automatica attivata', bk_restored: 'Dati ripristinati', confirm_restore: 'La copia sostituisce tutti i dati attuali: tariffe, clienti, inventario, cash, take-in, pagamenti e note. Continuare?',
   sync_bk_ok: 'Copia attiva', sync_bk_ask: 'Copia da riattivare', sync_bk_err: 'Copia non riuscita', full_err: 'Spazio del browser esaurito: la modifica non è stata salvata. Scarica subito una copia.',
   ph_btn: 'File per il telefono', ph_t: 'File per il telefono', ph_p: 'Crea una pagina con la situazione di adesso, da inviarti e aprire sul telefono anche senza rete. È di sola lettura e non si aggiorna: quando ti serve, creane un\'altra.', ph_warn: 'Chi riceve questo file può leggere tutto: mandalo solo a te stesso. Con WhatsApp o email il file passa comunque da internet; con il cavo USB no.', ph_what: 'Cosa includere', ph_make: 'Crea file', ph_done: 'File creato: lo trovi nei download',
@@ -22,7 +24,7 @@ Object.assign(I18N.it, {
 });
 Object.assign(I18N.en, {
   bk_t: 'Backup copy', bk_none: 'The automatic copy is <strong>not active</strong>. The data is only in this browser: if it is cleared or the PC breaks, the data is lost.', bk_ok: 'Automatic copy active in the folder <strong>{dir}</strong>.', bk_ask: 'The browser asks to reactivate the automatic copy in the folder <strong>{dir}</strong>.', bk_err: 'I can\'t write to the folder <strong>{dir}</strong>: check that it still exists, or choose another one.', bk_unsup: 'This browser can\'t save automatic copies: use Chrome or Edge, or download a copy by hand every week.',
-  bk_choose: 'Choose folder', bk_change: 'Change folder', bk_again: 'Reactivate', bk_hint: 'The app updates the file at every change and keeps one copy per day. If you don\'t want data online, don\'t choose a OneDrive, Google Drive or Dropbox folder.', bk_last: 'Last copy: {when}', bk_restore: '⬆ Restore from a copy',
+  bk_choose: 'Choose folder', bk_change: 'Change folder', bk_again: 'Reactivate', bk_hint: 'The app keeps one file per day and updates today\'s at every change. To restore, choose the most recent one. If you don\'t want data online, don\'t choose a OneDrive, Google Drive or Dropbox folder.', bk_last: 'Last copy: {when}', bk_restore: '⬆ Restore from a copy',
   bk_found: 'This folder already holds a copy of the data, while the app is empty here. Do you want to restore it?', bk_on: 'Automatic copy activated', bk_restored: 'Data restored', confirm_restore: 'The copy replaces all current data: rates, clients, inventory, cash, take-in, payments and notes. Continue?',
   sync_bk_ok: 'Copy active', sync_bk_ask: 'Reactivate copy', sync_bk_err: 'Copy failed', full_err: 'Browser storage is full: the change was not saved. Download a copy now.',
   ph_btn: 'File for the phone', ph_t: 'File for the phone', ph_p: 'Creates a page with the current situation, to send to yourself and open on the phone even offline. It is read-only and does not update: create another one when you need it.', ph_warn: 'Whoever receives this file can read everything: send it only to yourself. With WhatsApp or email the file still goes through the internet; with a USB cable it does not.', ph_what: 'What to include', ph_make: 'Create file', ph_done: 'File created: you will find it in your downloads',
@@ -46,6 +48,12 @@ const Backup = (() => {
   const read = async name => { try { return await (await (await B.dir.getFileHandle(name)).getFile()).text(); } catch (e) { return null; } };
   const write = async (name, text) => { const w = await (await B.dir.getFileHandle(name, { create: true })).createWritable(); await w.write(text); await w.close(); };
 
+  const latest = async () => {
+    let last = null;
+    for await (const h of B.dir.values()) if (h.kind === 'file' && COPY_RE.test(h.name)) { const f = await h.getFile(); if (!last || f.lastModified > last.lastModified) last = f; }
+    return last && last.text();
+  };
+
   B.init = async () => {
     navigator.storage?.persist?.().catch(() => { /* facoltativo */ });
     if (B.state === 'unsup' || Sync.enabled) return;
@@ -57,11 +65,11 @@ const Backup = (() => {
   B.choose = async () => {
     let dir; try { dir = await window.showDirectoryPicker({ id: 'gestionale', mode: 'readwrite' }); } catch (e) { return; }   // annullato
     B.dir = dir;
-    const old = await read(BK_FILE);
+    const old = await latest(), today = await read(copyName());
     if (old) {
       // mai scrivere dati vuoti o diversi sopra una copia buona
-      if (officeEmpty() && confirm(t('bk_found'))) { restoreText(old, true); }
-      else await write(`gestionale-precedente-${localDay()}-${new Date().toTimeString().slice(0, 8).replace(/:/g, '')}.gcp.json`, old);
+      if (officeEmpty() && confirm(t('bk_found'))) restoreText(old, true);
+      if (today) await write(copyName(true), today);
     }
     await kv('readwrite', s => s.put(dir, 'dir'));
     await B.now(); if (B.state === 'ok') toast(t('bk_on'));
@@ -72,8 +80,7 @@ const Backup = (() => {
     busy = busy.then(async () => {
       if (!B.dir) return;
       const text = JSON.stringify(exportPayload());
-      await write(BK_FILE, text);
-      await write(`gestionale-${localDay()}.gcp.json`, text);
+      await write(copyName(), text);
       loc.set(KEY_BKLAST, nowIso());
       if (B.state !== 'ok') set('ok');
     }).catch(async e => {
