@@ -8,6 +8,7 @@
    se oggi è diversa, la riga è da riportare di nuovo.
    ═══════════════════════════════════════════════════════════════════════════ */
 const LATE_DAYS = 30;   // oltre questi giorni una fattura non incassata è evidenziata
+const OFF_MAX = 5;     // fino a questi euro mancanti si può scegliere «Ignora» (resto, monete)
 const TYPE_CODES = { 'Jewelry': 'JWLRY', 'Lab Grown Jewelry': 'JWLRY LG', 'Natural Diamond': 'ND', 'Colored Stone': 'CS', 'Others': 'OTHER' };
 const XL_HEAD = ['DATE', 'DOC', 'CUST', 'TYPE', 'QTY', 'inv', 'amnt', 'paid', 'rcvd'];
 
@@ -17,7 +18,7 @@ Object.assign(I18N.it, {
   pay_eyebrow: 'Fatture', pay_h1: 'Pagamenti', pay_intro: 'Fattura, importo e incasso di ogni entrata tenuta nel Take-in.',
   pay_none: 'Prima carica le entrate dalla sezione Take-in.', pay_to_ti: 'Vai al Take-in', pay_extract: 'Estrai per Excel', pay_fill: 'Confronta con Excel',
   p_all: 'Tutte', p_noamt: 'Senza importo', p_open: 'Da incassare', p_late: 'Da incassare da oltre {n} giorni', p_paid: 'Incassate', p_state: 'Situazione', p_any_m: 'Tutti i metodi', p_method: 'Metodo', p_nom: 'Metodo non indicato', p_mix: 'Misto', p_type: 'Tipo', p_add: '+ Fattura', p_add_t: 'Aggiungi un\'altra fattura a questa entrata', p_del_inv: 'Togli questa fattura', p_del_ask: 'Togliere la fattura {n} da questa entrata?', p_invs: '{n} fatture', p_tot: 'Totale', p_wire: 'Bonifico', p_cash: 'Cash', p_any_k: 'Reception, Re-Entry e altro',
-  p_billed: 'Fatturato', p_got: 'Incassato', p_due: 'Da incassare', p_inv: 'Fattura', p_inv_ph: 'n. fattura', p_amt: 'Importo', p_full: '✓ Tutto', p_full_t: 'Segna incassato l\'intero importo', p_qty: '{n} report', p_note: 'Nota prezzi', p_late_chip: 'in ritardo', p_nocopy: 'Manca la mia copia',
+  p_billed: 'Fatturato', p_got: 'Incassato', p_due: 'Da incassare', p_inv: 'Fattura', p_inv_ph: 'n. fattura', p_amt: 'Importo', p_full: '✓ Tutto', p_off: 'Ignorata la differenza', p_off_do: 'Ignora {v}', p_off_t: 'La fattura risulta saldata anche se mancano pochi spiccioli', p_off_on: '{v} ignorati · Annulla', p_off_x: '{v} ignorati', p_full_t: 'Segna incassato l\'intero importo', p_qty: '{n} report', p_note: 'Nota prezzi', p_late_chip: 'in ritardo', p_nocopy: 'Manca la mia copia',
   act_pay: 'ha aggiornato il pagamento di', act_pay_fill: 'ha compilato i pagamenti da Excel', act_pay_exp: 'ha segnato come riportate nell\'Excel condiviso',
   x_h: 'Estrai per Excel', x_p: 'Stesse colonne del file condiviso: {c}.', x_new: 'Righe nuove', x_chg: 'Righe modificate', x_all: 'Tutto il periodo', x_what: 'Cosa estrarre', x_from: 'Dal', x_to: 'Al', x_inv: 'Solo le entrate con numero di fattura',
   x_new_p: 'Mai riportate nel file condiviso: incollale in fondo.', x_chg_p: 'Già riportate, poi cambiate qui: aggiorna le righe con lo stesso DOC.', x_all_p: 'Tutte le entrate del periodo scelto.',
@@ -35,7 +36,7 @@ Object.assign(I18N.en, {
   pay_eyebrow: 'Invoices', pay_h1: 'Payments', pay_intro: 'Invoice, amount and payment of each reception kept in Take-in.',
   pay_none: 'First load the receptions from the Take-in section.', pay_to_ti: 'Go to Take-in', pay_extract: 'Extract for Excel', pay_fill: 'Compare with Excel',
   p_all: 'All', p_noamt: 'Without amount', p_open: 'To be received', p_late: 'To be received for over {n} days', p_paid: 'Received', p_state: 'Situation', p_any_m: 'All methods', p_method: 'Method', p_nom: 'Method not set', p_mix: 'Mixed', p_type: 'Type', p_add: '+ Invoice', p_add_t: 'Add another invoice to this reception', p_del_inv: 'Remove this invoice', p_del_ask: 'Remove invoice {n} from this reception?', p_invs: '{n} invoices', p_tot: 'Total', p_wire: 'Wire', p_cash: 'Cash', p_any_k: 'Reception, Re-Entry and other',
-  p_billed: 'Invoiced', p_got: 'Received', p_due: 'To be received', p_inv: 'Invoice', p_inv_ph: 'invoice no.', p_amt: 'Amount', p_full: '✓ In full', p_full_t: 'Mark the whole amount as received', p_qty: '{n} reports', p_note: 'Price note', p_late_chip: 'late', p_nocopy: 'My copy missing',
+  p_billed: 'Invoiced', p_got: 'Received', p_due: 'To be received', p_inv: 'Invoice', p_inv_ph: 'invoice no.', p_amt: 'Amount', p_full: '✓ In full', p_off: 'Difference ignored', p_off_do: 'Ignore {v}', p_off_t: 'The invoice counts as settled even if some small change is missing', p_off_on: '{v} ignored · Undo', p_off_x: '{v} ignored', p_full_t: 'Mark the whole amount as received', p_qty: '{n} reports', p_note: 'Price note', p_late_chip: 'late', p_nocopy: 'My copy missing',
   act_pay: 'updated the payment of', act_pay_fill: 'filled in payments from Excel', act_pay_exp: 'marked as copied to the shared Excel',
   x_h: 'Extract for Excel', x_p: 'Same columns as the shared file: {c}.', x_new: 'New rows', x_chg: 'Changed rows', x_all: 'Whole period', x_what: 'What to extract', x_from: 'From', x_to: 'To', x_inv: 'Only receptions with an invoice number',
   x_new_p: 'Never copied to the shared file: paste them at the bottom.', x_chg_p: 'Already copied, then changed here: update the rows with the same DOC.', x_all_p: 'All receptions of the chosen period.',
@@ -57,8 +58,8 @@ const typeCode = e => codeOf(typeKey(e));
 /* Un'entrata può avere più fatture, ognuna con il suo importo e il suo metodo: stanno in
    e.fat (null se la fattura è una sola). no, amt, pay e rcv dell'entrata sono il riepilogo. */
 const FAT_KEYS = ['no', 'amt', 'pay', 'rcv'];
-const newInv = (p = {}) => ({ no: p.no || '', amt: p.amt ?? null, pay: p.pay || '', rcv: p.rcv ?? null, rep: p.rep ?? null });
-const invoicesOf = e => e.fat || [newInv({ no: e.no, amt: e.amt, pay: e.pay, rcv: e.rcv })];
+const newInv = (p = {}) => ({ no: p.no || '', amt: p.amt ?? null, pay: p.pay || '', rcv: p.rcv ?? null, rep: p.rep ?? null, off: p.off ?? null });
+const invoicesOf = e => e.fat || [newInv({ no: e.no, amt: e.amt, pay: e.pay, rcv: e.rcv, off: e.off })];
 const emptyInv = p => !p.no && p.amt === null && p.rcv === null;
 function fatTotals(l) {
   const add = k => (l.some(p => p[k] !== null) ? sumOf(l, p => p[k]) : null), m = [...new Set(l.map(p => p.pay).filter(Boolean))];
@@ -66,15 +67,15 @@ function fatTotals(l) {
 }
 // Riallinea il riepilogo; una fattura sola torna un'entrata normale
 function syncFat(e) {
-  if (e.fat?.length === 1) { const { no, amt, pay, rcv } = e.fat[0]; Object.assign(e, { no, amt, pay, rcv, fat: null }); }
+  if (e.fat?.length === 1) { const { no, amt, pay, rcv, off } = e.fat[0]; Object.assign(e, { no, amt, pay, rcv, off, fat: null }); }
   if (!e.fat?.length) { e.fat = null; return; }
-  Object.assign(e, fatTotals(e.fat));
+  Object.assign(e, fatTotals(e.fat), { off: null });
 }
-const fatPack = l => (l ? JSON.stringify(l.map(p => [p.no, p.amt, p.pay, p.rcv, p.rep])) : '');
+const fatPack = l => (l ? JSON.stringify(l.map(p => [p.no, p.amt, p.pay, p.rcv, p.rep, p.off])) : '');
 function fatUnpack(s) {
   try {
     const n = v => (typeof v === 'number' && Number.isFinite(v) ? v : null), l = JSON.parse(s || 'null');
-    return Array.isArray(l) && l.length > 1 ? l.filter(Array.isArray).map(a => newInv({ no: String(a[0] ?? '').slice(0, 90), amt: n(a[1]), pay: ['wire', 'cash'].includes(a[2]) ? a[2] : '', rcv: n(a[3]), rep: n(a[4]) })) : null;
+    return Array.isArray(l) && l.length > 1 ? l.filter(Array.isArray).map(a => newInv({ no: String(a[0] ?? '').slice(0, 90), amt: n(a[1]), pay: ['wire', 'cash'].includes(a[2]) ? a[2] : '', rcv: n(a[3]), rep: n(a[4]), off: n(a[5]) })) : null;
   } catch (x) { return null; }
 }
 const fatSig = l => (l ? JSON.stringify(l.map(p => FAT_KEYS.map(k => p[k]))) : '');
@@ -82,13 +83,19 @@ const fatSig = l => (l ? JSON.stringify(l.map(p => FAT_KEYS.map(k => p[k]))) : '
 function splitEntry(e) {
   if (!e.fat) return [e];
   const l = e.fat.filter(p => !emptyInv(p)); let left = Math.max(0, e.rep - sumOf(l, p => p.rep));
-  return l.map(p => { const rep = p.rep ?? left; if (p.rep === null) left = 0; return { ...e, no: p.no, amt: p.amt, pay: p.pay, rcv: p.rcv, rep, fat: null }; });
+  return l.map(p => { const rep = p.rep ?? left; if (p.rep === null) left = 0; return { ...e, no: p.no, amt: p.amt, pay: p.pay, rcv: p.rcv, off: p.off, rep, fat: null }; });
 }
 const splitAll = l => l.flatMap(splitEntry);
-const invText = p => [p.no, p.amt !== null && eur2(p.amt), p.pay && t('p_' + p.pay), p.rcv !== null && `${t('p_got').toLowerCase()} ${eur2(p.rcv)}`].filter(Boolean).join(' · ') || '—';
-const dueOf = e => (e.fat ? sumOf(e.fat, dueOf) : e.amt === null ? 0 : Math.max(0, round2(e.amt - (e.rcv || 0))));
+const invText = p => [p.no, p.amt !== null && eur2(p.amt), p.pay && t('p_' + p.pay), p.rcv !== null && `${t('p_got').toLowerCase()} ${eur2(p.rcv)}`, isOff(p) && t('p_off_x', { v: eur2(p.off) })].filter(Boolean).join(' · ') || '—';
+/* off = differenza che l'utente ha scelto di ignorare. Vale solo finché manca proprio quella
+   cifra: se importo o incassato cambiano, la fattura torna da incassare. */
+const leftOf = p => (p.amt === null ? 0 : Math.max(0, round2(p.amt - (p.rcv || 0))));
+const isOff = p => p.off > 0 && p.off === leftOf(p);
+const canOff = p => p.rcv > 0 && leftOf(p) > 0 && leftOf(p) <= OFF_MAX;
+const keepOff = (l, was) => l.forEach(p => { p.off ??= was.find(o => sameRow(o, p))?.off ?? null; });
+const dueOf = e => (e.fat ? sumOf(e.fat, dueOf) : isOff(e) ? 0 : leftOf(e));
 const isLate = e => dueOf(e) > 0 && daysSince(e.ts) > LATE_DAYS;
-const P_STATES = { all: () => true, noamt: e => e.amt === null, open: e => dueOf(e) > 0, late: isLate, paid: e => e.amt !== null && dueOf(e) === 0, nocopy: e => e.no !== '' && !e.inv };
+const P_STATES = { all: () => true, noamt: e => e.amt === null, open: e => dueOf(e) > 0, late: isLate, paid: e => e.amt !== null && dueOf(e) === 0, off: e => invoicesOf(e).some(isOff), nocopy: e => e.no !== '' && !e.inv };
 // «S.R.L.», «srl» e «S.r.l» sono lo stesso cliente
 const custKey = n => n.toLowerCase().replace(/[.'’]/g, '').replace(/[^a-z0-9à-ÿ]+/g, ' ').trim();
 const priceNote = cust => { const k = custKey(cust); return Object.values(OFFICE.prices).find(p => custKey(p.cust) === k); };
@@ -145,6 +152,8 @@ function payListHTML() {
     ${rest > 0 ? `<div class="empty-act"><button type="button" class="btn" data-pa="more">${t('ti_more', { n: Math.min(rest, TI_PAGE) })}</button></div>` : ''}`;
 }
 const fatSumText = e => `${t('p_tot')}: ${e.amt === null ? '—' : eur2(e.amt)} · ${t('p_got').toLowerCase()} ${eur2(e.rcv || 0)}`;
+const offText = p => t(isOff(p) ? 'p_off_on' : 'p_off_do', { v: eur2(leftOf(p)) });
+const offBtn = (p, x = '') => `<button type="button" class="linkish p-off" data-pa="off"${x} title="${esc(t('p_off_t'))}"${isOff(p) || canOff(p) ? '' : ' hidden'}>${offText(p)}</button>`;
 // card: la riga è nella scheda del cliente, dove il nome è già nel titolo
 function payRow(e, card = false) {
   const n = !card && priceNote(e.cust), lab = k => `${esc(t(k))} ${e.doc || ''}`;
@@ -152,14 +161,14 @@ function payRow(e, card = false) {
   const add = `<button type="button" class="linkish p-add" data-pa="addinv" title="${esc(t('p_add_t'))}">${t('p_add')}</button>`;
   const line = (p, i) => { const x = ` data-fi="${i}"`, l = k => `${lab(k)} · ${i + 1}`; return `<div class="pf-l"${x}><input class="text-in" data-pi="no"${x} value="${esc(p.no)}" placeholder="${esc(t('p_inv_ph'))}" maxlength="90" autocomplete="off" aria-label="${l('p_inv')}">
       <input class="text-in num" data-pi="amt"${x} inputmode="decimal" value="${money(p.amt)}" placeholder="0,00" autocomplete="off" aria-label="${l('p_amt')}"><div class="p-seg" role="group" aria-label="${l('p_method')}">${seg(p, x)}</div>
-      <div class="pf-r"><input class="text-in num ${dueOf(p) === 0 && p.rcv !== null ? 'ok' : ''}" data-pi="rcv"${x} inputmode="decimal" value="${money(p.rcv)}" placeholder="—" autocomplete="off" aria-label="${l('p_got')}"><button type="button" class="btn btn-sm" data-pa="full"${x} title="${esc(t('p_full_t'))}"${dueOf(p) > 0 ? '' : ' hidden'}>${t('p_full')}</button></div>
+      <div class="pf-r"><input class="text-in num ${dueOf(p) === 0 && p.rcv !== null ? 'ok' : ''}" data-pi="rcv"${x} inputmode="decimal" value="${money(p.rcv)}" placeholder="—" autocomplete="off" aria-label="${l('p_got')}"><button type="button" class="btn btn-sm" data-pa="full"${x} title="${esc(t('p_full_t'))}"${dueOf(p) > 0 ? '' : ' hidden'}>${t('p_full')}</button>${offBtn(p, x)}</div>
       <button type="button" class="pf-x" data-pa="delinv"${x} title="${esc(t('p_del_inv'))}" aria-label="${esc(t('p_del_inv'))} ${esc(p.no)}">×</button></div>`; };
   return `<tr data-k="${esc(e.k)}" class="${isLate(e) ? 'is-late' : ''}"><th scope="row">${e.doc || `<small>${t('ti_no_doc')}</small>`}<small>${esc(tiWhen(e))}</small></th>
     <td class="ti-c">${card ? '' : `<b>${custLink(e.cust)}</b>`}<small>${esc(typeCode(e))} · ${esc(t('p_qty', { n: e.rep }))}${tiKind(e) === 'reception' ? '' : ` · ${esc(e.kind)}`} <span class="late-tag">${t('p_late_chip')}</span></small>${n ? `<small class="p-note" title="${esc(n.note)}"><b>${t('p_note')}:</b> ${esc(n.note)}</small>` : ''}</td>
     ${e.fat ? `<td class="p-fat" colspan="4">${e.fat.map(line).join('')}<div class="pf-f"><b class="pf-t">${fatSumText(e)}</b>${add}${card ? '' : copyChip(e)}</div></td>` : `<td class="p-i" data-l="${esc(t('p_inv'))}"><input class="text-in" data-pi="no" value="${esc(e.no)}" placeholder="${esc(t('p_inv_ph'))}" maxlength="90" autocomplete="off" aria-label="${lab('p_inv')}">${card ? '' : copyChip(e)}${e.no ? add : ''}</td>
     <td class="p-a" data-l="${esc(t('p_amt'))}"><input class="text-in num" data-pi="amt" inputmode="decimal" value="${money(e.amt)}" placeholder="0,00" autocomplete="off" aria-label="${lab('p_amt')}"></td>
     <td class="p-m" data-l="${esc(t('p_method'))}"><div class="p-seg" role="group" aria-label="${lab('p_method')}">${seg(e)}</div></td>
-    <td class="p-r" data-l="${esc(t('p_got'))}"><div><input class="text-in num ${dueOf(e) === 0 && e.rcv !== null ? 'ok' : ''}" data-pi="rcv" inputmode="decimal" value="${money(e.rcv)}" placeholder="—" autocomplete="off" aria-label="${lab('p_got')}"><button type="button" class="btn btn-sm" data-pa="full" title="${esc(t('p_full_t'))}"${dueOf(e) > 0 ? '' : ' hidden'}>${t('p_full')}</button></div></td>`}${card ? `<td class="ti-w">${tiFlagsHTML(e)}</td>` : ''}</tr>`;
+    <td class="p-r" data-l="${esc(t('p_got'))}"><div><input class="text-in num ${dueOf(e) === 0 && e.rcv !== null ? 'ok' : ''}" data-pi="rcv" inputmode="decimal" value="${money(e.rcv)}" placeholder="—" autocomplete="off" aria-label="${lab('p_got')}"><button type="button" class="btn btn-sm" data-pa="full" title="${esc(t('p_full_t'))}"${dueOf(e) > 0 ? '' : ' hidden'}>${t('p_full')}</button></div>${offBtn(e)}</td>`}${card ? `<td class="ti-w">${tiFlagsHTML(e)}</td>` : ''}</tr>`;
 }
 // Ritocca la riga senza ricrearla: chi compila col tasto Tab non perde il punto
 function patchPay(row, e) {
@@ -170,6 +179,7 @@ function patchPay(row, e) {
     $('[data-pi="no"]', box).value = p.no;
     $('[data-pi="rcv"]', box).classList.toggle('ok', dueOf(p) === 0 && p.rcv !== null);
     $('[data-pa="full"]', box).hidden = dueOf(p) === 0;
+    const o = $('[data-pa="off"]', box); o.hidden = !isOff(p) && !canOff(p); o.textContent = offText(p);
     $$('[data-pm]', box).forEach(b => b.setAttribute('aria-pressed', String(b.dataset.pm === p.pay)));
   });
   if (e.fat) $('.pf-t', row).textContent = fatSumText(e);
@@ -330,8 +340,8 @@ function oldMerge(e, r) {
 }
 // Copia nell'entrata i valori del file; ks = quali
 function applyRow(e, r, ks) {
-  const was = cashOf(e);
-  if (r.fat) e.fat = r.fat.map(newInv);
+  const was = cashOf(e), old = invoicesOf(e);
+  if (r.fat) { e.fat = r.fat.map(newInv); keepOff(e.fat, old); }
   else if (ks.length) { ks.forEach(k => { e[k] = r[k]; }); e.fat = null; if (e.pay === 'mix') e.pay = ''; }
   syncFat(e); trackCash(e, was, true);
 }
@@ -582,7 +592,7 @@ const invIndex = el => (el.dataset.fi === undefined ? undefined : Number(el.data
 function bindPayRows(box, rowHTML, after = () => {}) {
   const entry = el => TAKEIN.get(el.closest('tr[data-k]')?.dataset.k);
   box.addEventListener('click', e => {
-    const m = e.target.closest('[data-pm]'), full = e.target.closest('[data-pa="full"]'), fl = e.target.closest('[data-fl]'), inv = e.target.closest('[data-pa="addinv"], [data-pa="delinv"]'), el = m || full || fl || inv; if (!el) return;
+    const m = e.target.closest('[data-pm]'), full = e.target.closest('[data-pa="full"]'), off = e.target.closest('[data-pa="off"]'), fl = e.target.closest('[data-fl]'), inv = e.target.closest('[data-pa="addinv"], [data-pa="delinv"]'), el = m || full || off || fl || inv; if (!el) return;
     const x = entry(el), row = el.closest('tr'), i = invIndex(el), p = i === undefined ? x : x?.fat?.[i]; if (!x || !p) return;
     if (fl) toggleFlag(x, fl.dataset.fl, row, rowHTML);
     else if (inv) {
@@ -592,7 +602,7 @@ function bindPayRows(box, rowHTML, after = () => {}) {
       const list = row.parentElement; row.outerHTML = rowHTML(x);
       const now = [...list.children].find(r => r.dataset.k === x.k); $$('[data-pi="no"]', now).pop().focus({ preventScroll: true });
       const tl = $('#pay-tiles'); if (tl) tl.innerHTML = payTiles(payFiltered());
-    } else { setPay(x, m ? { pay: p.pay === m.dataset.pm ? '' : m.dataset.pm } : { rcv: p.amt }, i); patchPay(row, x); }
+    } else { setPay(x, m ? { pay: p.pay === m.dataset.pm ? '' : m.dataset.pm } : off ? { off: isOff(p) ? null : leftOf(p) } : { rcv: p.amt }, i); patchPay(row, x); }
     after();
   });
   box.addEventListener('change', e => {
