@@ -580,8 +580,10 @@ small.blk { display: block; margin: .15rem 0 0 !important; color: var(--faint) !
 
 /* ─── Più fatture sulla stessa entrata ─────────────────────────────────── */
 .p-add { display: inline-block; margin: .35rem 0 0 .4rem; font-size: var(--text-xs); white-space: nowrap; }
+.p-off { font-size: var(--text-xs); white-space: nowrap; }
+.p-r > .p-off { display: block; margin-top: .35rem; } .p-off[hidden] { display: none !important; }
 .pf-l { display: grid; grid-template-columns: 160px 104px auto 1fr auto; gap: .5rem; align-items: center; padding: .2rem 0; }
-.pf-r { display: flex; gap: .4rem; align-items: center; }
+.pf-r { display: flex; flex-wrap: wrap; gap: .4rem; align-items: center; }
 .pf-x { border: 0; background: none; color: var(--muted); font-size: 1.2rem; line-height: 1; width: 32px; height: 32px; border-radius: var(--r-sm); }
 .pf-x:hover { color: var(--text); background: rgba(60,48,36,.08); }
 .pf-f { display: flex; flex-wrap: wrap; gap: .3rem .8rem; align-items: center; margin-top: .3rem; font-size: var(--text-sm); }

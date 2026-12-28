@@ -76,7 +76,7 @@ Le scelte sui nomi spettano all'amministratore e l'app le ricorda. Tutti possono
 
 ### Pagamenti, estrazione e statistiche
 
-- **Pagamenti** parte dalle entrate tenute nel Take-in e aggiunge numero di fattura, importo, metodo (bonifico o cash) e incassato. Le fatture non incassate da oltre 30 giorni sono evidenziate.
+- **Pagamenti** parte dalle entrate tenute nel Take-in e aggiunge numero di fattura, importo, metodo (bonifico o cash) e incassato. Le fatture non incassate da oltre 30 giorni sono evidenziate. Se mancano al massimo 5 € (monete per il resto), **Ignora** segna la fattura come saldata: l'incassato resta quello vero, e se importo o incassato cambiano la fattura torna da incassare.
 - **Estrai per Excel** produce le colonne `DATE, DOC, CUST, TYPE, QTY, inv, amnt, paid, rcvd`, da copiare o scaricare in `.xlsx`. Dopo *Segna come riportate* propone solo le righe nuove o modificate.
 - **Confronta con Excel** fa il contrario: legge il file condiviso, confronta totali e mesi, elenca ogni riga che non torna con il motivo e poi compila i pagamenti. Più fatture sullo stesso documento si sommano.
 - **Esamina una per una** apre ogni incongruenza con i dati dell'Excel accanto a quelli dell'app: si sceglie il valore giusto o lo si corregge, si scrive il DOC mancante o sbagliato con le entrate simili suggerite. L'app non modifica l'Excel: prepara l'elenco delle righe da correggere lì.

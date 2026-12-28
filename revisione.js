@@ -168,6 +168,7 @@ function settle(how) {
   const e = x.e, from = payText(e);
   if (!isOurs(e)) { keepHeld(e); logAct('takein', 'ti_keep', { what: tiLabel(e) }); }
   const was = cashOf(e);
+  if (v.fat) keepOff(v.fat, invoicesOf(e));
   Object.assign(e, v); if (!e.fat && e.pay === 'mix') e.pay = '';
   syncFat(e); trackCash(e, was, true);
   if (r) {
